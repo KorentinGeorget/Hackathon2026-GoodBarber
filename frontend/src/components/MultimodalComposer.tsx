@@ -1,0 +1,584 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowRight,
+  FileJson,
+  FileText,
+  Loader2,
+  Mic,
+  Paperclip,
+  Square,
+  UploadCloud,
+  X,
+} from "lucide-react";
+import type { AttachmentItem, DemoPreset } from "@/types/studio";
+import type { CreateSessionPayload } from "@/lib/api";
+
+interface MultimodalComposerProps {
+  demos: DemoPreset[];
+  isSubmitting: boolean;
+  onSubmit: (payload: CreateSessionPayload) => void;
+  onIngestOsint: (rawJson: Record<string, unknown>) => void;
+}
+
+interface LocalAttachment extends AttachmentItem {
+  id: string;
+  previewUrl?: string;
+  isJsonOsint?: boolean;
+  parsedJson?: Record<string, unknown>;
+}
+
+const FALLBACK_DEMOS: DemoPreset[] = [
+  {
+    id: "ajaccio_restaurant",
+    name: "A Cantina di u Portu",
+    city: "Ajaccio",
+    sector: "restaurant",
+    badge: "Site + Avis + Contradiction",
+    description: "Restaurant corse avec avis clients et conflit d'horaires.",
+  },
+  {
+    id: "corti_boulangerie",
+    name: "Forno di a Piazzetta",
+    city: "Corte",
+    sector: "artisan_commerce",
+    badge: "Sans site · Open Data Corsica",
+    description: "Boulangerie artisanale enrichie via Open Data Corsica.",
+  },
+];
+
+function fileToBase64(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      resolve(result.includes(",") ? result.split(",")[1] : result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+type SpeechRecognitionInstance = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: (event: {
+    resultIndex: number;
+    results: ArrayLike<{
+      isFinal: boolean;
+      0: { transcript: string };
+    }>;
+  }) => void;
+  onerror: () => void;
+  onend: () => void;
+  start: () => void;
+  stop: () => void;
+};
+
+export function MultimodalComposer({
+  demos,
+  isSubmitting,
+  onSubmit,
+  onIngestOsint,
+}: MultimodalComposerProps) {
+  const [query, setQuery] = useState("");
+  const [interimText, setInterimText] = useState("");
+  const [attachments, setAttachments] = useState<LocalAttachment[]>([]);
+  const [audioClip, setAudioClip] = useState<{
+    mime: string;
+    base64: string;
+    durationSec: number;
+  } | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const speechRef = useRef<SpeechRecognitionInstance | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordStartRef = useRef<number>(0);
+  const dragDepthRef = useRef<number>(0);
+
+  const activeDemos = demos.length > 0 ? demos : FALLBACK_DEMOS;
+
+  const processFiles = useCallback(async (fileList: FileList | File[]) => {
+    setLocalError(null);
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+
+    const added: LocalAttachment[] = [];
+
+    for (const file of files) {
+      if (file.size > 12 * 1024 * 1024) {
+        setLocalError(`"${file.name}" dépasse la limite de 12 Mo.`);
+        continue;
+      }
+
+      const isJson =
+        file.name.toLowerCase().endsWith(".json") ||
+        file.type === "application/json";
+
+      if (isJson) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text) as Record<string, unknown>;
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("Objet JSON attendu.");
+          }
+          const base64 = await fileToBase64(file);
+          added.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            filename: file.name,
+            mime_type: "application/json",
+            base64_data: base64,
+            isJsonOsint: true,
+            parsedJson: parsed,
+          });
+        } catch {
+          setLocalError(`Impossible de lire le fichier JSON "${file.name}".`);
+        }
+        continue;
+      }
+
+      const base64 = await fileToBase64(file);
+      const previewUrl = file.type.startsWith("image/")
+        ? URL.createObjectURL(file)
+        : undefined;
+
+      added.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        filename: file.name || "piece-jointe",
+        mime_type: file.type || "application/octet-stream",
+        base64_data: base64,
+        previewUrl,
+      });
+    }
+
+    if (added.length > 0) {
+      setAttachments((prev) => [...prev, ...added]);
+    }
+  }, []);
+
+  // Global window drag & drop
+  useEffect(() => {
+    const onDragEnter = (e: DragEvent) => {
+      e.preventDefault();
+      dragDepthRef.current += 1;
+      setIsDragging(true);
+    };
+    const onDragOver = (e: DragEvent) => {
+      e.preventDefault();
+    };
+    const onDragLeave = (e: DragEvent) => {
+      e.preventDefault();
+      dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+      if (dragDepthRef.current === 0) {
+        setIsDragging(false);
+      }
+    };
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault();
+      dragDepthRef.current = 0;
+      setIsDragging(false);
+      if (e.dataTransfer?.files?.length) {
+        void processFiles(e.dataTransfer.files);
+      }
+    };
+
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [processFiles]);
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    const pastedFiles: File[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.kind === "file") {
+        const f = item.getAsFile();
+        if (f) pastedFiles.push(f);
+      }
+    }
+    if (pastedFiles.length > 0) {
+      e.preventDefault();
+      void processFiles(pastedFiles);
+    }
+  };
+
+  const stopVoice = () => {
+    speechRef.current?.stop();
+    speechRef.current = null;
+    if (mediaRecorderRef.current?.state === "recording") {
+      mediaRecorderRef.current.stop();
+    }
+    setIsListening(false);
+    setInterimText("");
+  };
+
+  const handleToggleVoice = async () => {
+    setLocalError(null);
+    if (isListening) {
+      stopVoice();
+      return;
+    }
+
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance;
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+    };
+    const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
+
+    if (SpeechRec) {
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "fr-FR";
+        rec.continuous = true;
+        rec.interimResults = true;
+
+        rec.onresult = (event) => {
+          let finalChunk = "";
+          let interimChunk = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) {
+              finalChunk += res[0].transcript;
+            } else {
+              interimChunk += res[0].transcript;
+            }
+          }
+          if (finalChunk.trim()) {
+            setQuery((prev) =>
+              prev ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim()
+            );
+          }
+          setInterimText(interimChunk);
+        };
+
+        rec.onerror = () => {
+          setIsListening(false);
+          setInterimText("");
+        };
+        rec.onend = () => {
+          setIsListening(false);
+          setInterimText("");
+        };
+
+        speechRef.current = rec;
+        setIsListening(true);
+        rec.start();
+        return;
+      } catch {
+        // Fallback to MediaRecorder below
+      }
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setLocalError("Le microphone n'est pas disponible dans ce navigateur.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks: Blob[] = [];
+      recordStartRef.current = Date.now();
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: mimeType });
+        const base64 = await fileToBase64(blob);
+        const durationSec = Math.max(
+          1,
+          Math.round((Date.now() - recordStartRef.current) / 1000)
+        );
+        setAudioClip({ mime: mimeType, base64, durationSec });
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsListening(true);
+    } catch {
+      setLocalError("Accès au microphone refusé.");
+    }
+  };
+
+  const handleRemoveAttachment = (id: string) => {
+    setAttachments((prev) => {
+      const target = prev.find((a) => a.id === id);
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((a) => a.id !== id);
+    });
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    if (isListening) stopVoice();
+
+    const jsonAttachment = attachments.find(
+      (a) => a.isJsonOsint && a.parsedJson
+    );
+    if (jsonAttachment?.parsedJson) {
+      onIngestOsint(jsonAttachment.parsedJson);
+      return;
+    }
+
+    const fullQuery = [query.trim(), interimText.trim()]
+      .filter(Boolean)
+      .join(" ");
+
+    if (!fullQuery && attachments.length === 0 && !audioClip) {
+      setLocalError(
+        "Décrivez votre activité, collez une URL ou déposez un fichier."
+      );
+      return;
+    }
+
+    const payloadAttachments: AttachmentItem[] = attachments.map((a) => ({
+      filename: a.filename,
+      mime_type: a.mime_type,
+      base64_data: a.base64_data,
+    }));
+
+    onSubmit({
+      query: fullQuery || undefined,
+      attachments:
+        payloadAttachments.length > 0 ? payloadAttachments : undefined,
+      audio_base64: audioClip?.base64,
+      audio_mime: audioClip?.mime,
+    });
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-2xl">
+      {/* Full-screen Drag & Drop Overlay */}
+      <AnimatePresence>
+        {isDragging && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-gb-ink/35 p-6 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="flex flex-col items-center rounded-3xl border-2 border-dashed border-gb-primary bg-white/95 px-12 py-10 text-center shadow-2xl"
+            >
+              <UploadCloud className="h-12 w-12 text-gb-primary" />
+              <p className="mt-3 font-heading text-xl font-bold text-gb-ink">
+                Déposez vos fichiers ici
+              </p>
+              <p className="mt-1 text-sm text-gb-ink-subtle">
+                Photos, PDF, audio ou fichier JSON OSINT
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Composer Card */}
+      <form
+        onSubmit={handleFormSubmit}
+        onPaste={handlePaste}
+        className="gb-surface relative overflow-hidden p-2.5 transition-shadow duration-200 focus-within:border-gb-primary/60 focus-within:shadow-xl"
+      >
+        {/* Attachments & Audio Chips */}
+        {(attachments.length > 0 || audioClip) && (
+          <div className="mb-2 flex flex-wrap items-center gap-2 px-2 pt-1">
+            {attachments.map((att) => (
+              <div
+                key={att.id}
+                className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium ${
+                  att.isJsonOsint
+                    ? "border-gb-ai/30 bg-gb-ai/10 text-gb-ai"
+                    : "border-gb-border bg-gb-canvas text-gb-ink"
+                }`}
+              >
+                {att.previewUrl ? (
+                  <img
+                    src={att.previewUrl}
+                    alt={att.filename}
+                    className="h-6 w-6 rounded-md object-cover"
+                  />
+                ) : att.isJsonOsint ? (
+                  <FileJson className="h-4 w-4 shrink-0" />
+                ) : (
+                  <FileText className="h-4 w-4 shrink-0 text-gb-primary" />
+                )}
+                <span className="max-w-[140px] truncate">{att.filename}</span>
+                {att.isJsonOsint && (
+                  <span className="text-[11px] font-semibold">JSON OSINT</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveAttachment(att.id)}
+                  className="rounded-full p-0.5 text-gb-ink-subtle hover:bg-black/5 hover:text-gb-ink"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+
+            {audioClip && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-gb-ai/30 bg-gb-ai/10 px-2.5 py-1.5 text-xs font-medium text-gb-ai">
+                <Mic className="h-3.5 w-3.5" />
+                <span className="tabular-nums">
+                  Note vocale ({audioClip.durationSec}s)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAudioClip(null)}
+                  className="rounded-full p-0.5 hover:bg-black/5"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Input row */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 px-3 py-1.5">
+            <input
+              type="text"
+              value={interimText ? `${query}${query ? " " : ""}${interimText}` : query}
+              onChange={(e) => {
+                setInterimText("");
+                setQuery(e.target.value);
+              }}
+              disabled={isSubmitting}
+              placeholder="Nom d'activité, URL, photo, PDF ou JSON…"
+              className="w-full bg-transparent text-[15px] text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
+            />
+            {isListening && (
+              <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-gb-ai">
+                <span className="inline-flex gap-0.5">
+                  <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-gb-ai" />
+                  <span className="h-3.5 w-0.5 animate-pulse rounded-full bg-gb-primary" />
+                  <span className="h-2 w-0.5 animate-pulse rounded-full bg-gb-ai" />
+                </span>
+                <span>Écoute en direct (fr-FR)…</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 pr-1">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={handleToggleVoice}
+              disabled={isSubmitting}
+              title={isListening ? "Arrêter la dictée" : "Dicter au micro"}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors duration-150 ${
+                isListening
+                  ? "border-gb-alert bg-gb-alert-bg text-gb-alert"
+                  : "border-gb-border bg-gb-canvas text-gb-ink-muted hover:border-gb-primary/40 hover:text-gb-primary"
+              }`}
+            >
+              {isListening ? (
+                <Square className="h-4 w-4 fill-current" />
+              ) : (
+                <Mic className="h-4 w-4" />
+              )}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isSubmitting}
+              title="Ajouter fichiers (image, PDF, JSON OSINT, audio)"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
+            >
+              <Paperclip className="h-4 w-4" />
+            </motion.button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/*,.pdf,.json,application/json,audio/*,.txt"
+              onChange={(e) => {
+                if (e.target.files) void processFiles(e.target.files);
+                e.target.value = "";
+              }}
+              className="hidden"
+            />
+
+            <motion.button
+              type="submit"
+              aria-label="Créer mon app"
+              whileHover={{ scale: 1.025, y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              disabled={isSubmitting}
+              className="inline-flex h-10 shrink-0 items-center gap-2 gb-btn-primary px-3.5 sm:px-5 text-sm font-semibold  shadow-sm transition-opacity duration-150 hover:opacity-95 disabled:opacity-60"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Analyse…</span>
+                </>
+              ) : (
+                <>
+                  <span className="hidden sm:inline">Créer mon app</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </motion.button>
+          </div>
+        </div>
+      </form>
+
+      {localError && (
+        <p className="mt-2 text-center text-xs font-medium text-gb-alert">
+          {localError}
+        </p>
+      )}
+
+      {/* 2 Sober Corsican Demo Shortcuts */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="text-xs text-gb-ink-subtle">Essayer une démo :</span>
+        {activeDemos.map((demo) => (
+          <motion.button
+            key={demo.id}
+            type="button"
+            whileHover={{ scale: 1.025, y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            disabled={isSubmitting}
+            onClick={() => onSubmit({ demo_id: demo.id })}
+            className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white/90 px-3.5 py-1.5 text-xs font-medium text-gb-ink shadow-xs transition-colors duration-150 hover:border-gb-primary/50 hover:bg-gb-surface-ice-soft disabled:opacity-50"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-gb-primary" />
+            <span className="font-semibold">{demo.name}</span>
+            {demo.city && (
+              <span className="text-gb-ink-subtle">· {demo.city}</span>
+            )}
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  );
+}

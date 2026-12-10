@@ -1,0 +1,1 @@
+"""Atelier GoodBarber Backend."""

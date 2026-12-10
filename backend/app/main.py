@@ -1,0 +1,662 @@
+from __future__ import annotations
+
+import asyncio
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Literal
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from sse_starlette.sse import EventSourceResponse
+
+from app.config import get_settings
+from app.schemas.app_blueprint import (
+    GoodBarberConfigState,
+    GoodBarberOperation,
+    SessionState,
+    TelemetrySummary,
+    TimelineStep,
+)
+from app.schemas.osint import (
+    FactItem,
+    GoodBarberHost,
+    OsintBundle,
+    SeasonMode,
+)
+from app.services.architect_service import (
+    RegenerateTarget,
+    generate_app_blueprint,
+    regenerate_blueprint_target,
+)
+from app.services.goodbarber_builder import GoodBarberBuilderClient
+from app.services.goodbarber_mcp_chat import handle_mcp_chat
+from app.services.intake_service import run_multimodal_intake
+from app.services.osint_provider import (
+    DEMO_CATALOG,
+    build_bundle_from_query,
+    get_demo_bundle,
+    normalize_arbitrary_osint_json,
+)
+from app.services.telemetry import TelemetryTracker
+from app.services.trust_and_brand_service import (
+    compute_completeness,
+    detect_contradictions,
+    generate_brand_palettes,
+    generate_interview_questions,
+)
+
+settings = get_settings()
+
+app = FastAPI(
+    title="Atelier GoodBarber API",
+    version="1.0.0",
+    description="Backend FastAPI + Gemini 3.5/3.8 + GoodBarber Builder API v1 & MCP v2",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+@dataclass
+class SessionRuntime:
+    state: SessionState
+    api_key_secret: str = ""
+    events_log: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    event_signal: asyncio.Event = field(default_factory=asyncio.Event)
+    pipeline_done: bool = False
+    regen_counter: int = 0
+    tracker: TelemetryTracker | None = None
+
+    def emit(self, event_name: str, payload: dict[str, Any]) -> None:
+        self.events_log.append((event_name, payload))
+        self.event_signal.set()
+        self.event_signal = asyncio.Event()
+
+
+SESSIONS: dict[str, SessionRuntime] = {}
+
+
+# --- Request Models ---
+
+
+class AttachmentItem(BaseModel):
+    filename: str
+    mime_type: str
+    base64_data: str
+
+
+class CreateSessionRequest(BaseModel):
+    query: str | None = None
+    url: str | None = None
+    demo_id: str | None = None
+    osint_bundle: OsintBundle | None = None
+    media_base64: str | None = None
+    media_mime_type: str | None = None
+    media_filename: str | None = None
+    attachments: list[AttachmentItem] | None = None
+
+
+class ResolveSessionRequest(BaseModel):
+    contradiction_resolutions: dict[str, str] | None = None
+    interview_answers: dict[str, str] | None = None
+    selected_palette_id: str | None = None
+    active_season: SeasonMode | None = None
+    edited_facts: list[FactItem] | list[dict[str, Any]] | None = None
+
+
+class RegenerateRequest(BaseModel):
+    target: RegenerateTarget = "all"
+    instruction: str | None = None
+
+
+class GoodBarberConfigRequest(BaseModel):
+    webzine_id: str | None = None
+    api_key: str | None = None
+    host: GoodBarberHost | None = None
+    force_dry_run: bool | None = None
+
+
+class DeployRequest(BaseModel):
+    palette_id: str | None = None
+    season: SeasonMode | None = None
+
+
+class ChatRequest(BaseModel):
+    message: str = ""
+    confirm_action_id: str | None = None
+    cancel_action_id: str | None = None
+
+
+# --- Helpers ---
+
+
+def _get_runtime(session_id: str) -> SessionRuntime:
+    rt = SESSIONS.get(session_id)
+    if not rt:
+        raise HTTPException(status_code=404, detail=f"Session {session_id} introuvable")
+    return rt
+
+
+def _add_timeline(
+    rt: SessionRuntime,
+    step: str,
+    label: str,
+    status: str,
+    detail: str,
+) -> TimelineStep:
+    item = TimelineStep(
+        id=f"tl_{uuid4().hex[:8]}",
+        step=step,
+        label=label,
+        status=status,  # type: ignore[arg-type]
+        detail=detail,
+        timestamp=_now_iso(),
+    )
+    rt.state.timeline.append(item)
+    rt.emit("timeline_step", item.model_dump())
+    return item
+
+
+async def _run_session_pipeline(
+    rt: SessionRuntime,
+    req: CreateSessionRequest,
+) -> None:
+    tracker = TelemetryTracker(
+        session_id=rt.state.session_id,
+        gemini_mode=settings.gemini_mode,
+    )
+    rt.tracker = tracker
+    try:
+        rt.state.phase = "analyzing"
+        rt.emit("phase_change", {"phase": "analyzing"})
+
+        # 1. OSINT / Fixture / Query acquisition
+        _add_timeline(
+            rt,
+            "osint",
+            "Collecte OSINT & Open Data Corsica",
+            "running",
+            "Agrégation des sources publiques, INSEE SIRENE et data.corsica…",
+        )
+        if req.osint_bundle is not None:
+            bundle = req.osint_bundle.model_copy(deep=True)
+        elif req.demo_id:
+            bundle = get_demo_bundle(req.demo_id)
+        else:
+            bundle = await build_bundle_from_query(query=req.query, url=req.url)
+
+        # 2. Multimodal intake + Anti prompt-injection sanitation
+        bundle = await run_multimodal_intake(
+            bundle=bundle,
+            settings=settings,
+            telemetry=tracker,
+            media_base64=req.media_base64,
+            media_mime_type=req.media_mime_type,
+            media_filename=req.media_filename,
+            attachments=[a.model_dump() for a in req.attachments] if req.attachments else None,
+        )
+        rt.state.osint_bundle = bundle
+        inj_note = (
+            f" ({len(bundle.prompt_injection_flags)} tentative(s) filtrée(s))"
+            if bundle.prompt_injection_flags
+            else " (aucune injection détectée)"
+        )
+        _add_timeline(
+            rt,
+            "osint",
+            "Collecte OSINT & Sécurité anti-injection",
+            "warning" if bundle.prompt_injection_flags else "done",
+            f"{len(bundle.facts)} faits collectés pour {bundle.business_name}{inj_note}.",
+        )
+
+        # 3. Completeness, Contradictions & Express Interview
+        completeness = compute_completeness(bundle)
+        rt.state.completeness = completeness
+        rt.emit("completeness_update", completeness.model_dump())
+
+        contradictions = detect_contradictions(bundle)
+        rt.state.contradictions = contradictions
+        rt.emit(
+            "contradictions_ready",
+            {"contradictions": [c.model_dump() for c in contradictions]},
+        )
+
+        questions = generate_interview_questions(bundle, contradictions)
+        rt.state.interview_questions = questions
+        rt.emit(
+            "interview_ready",
+            {"interview_questions": [q.model_dump() for q in questions]},
+        )
+
+        _add_timeline(
+            rt,
+            "trust",
+            "Audit de fiabilité & Contradictions",
+            "warning" if (contradictions or questions) else "done",
+            f"Complétude {completeness.overall_score}% · Fiabilité {completeness.reliability_score}% · "
+            f"{len(contradictions)} contradiction(s) · {len(questions)} question(s).",
+        )
+
+        # 4. Brand Uplift WCAG 2.1
+        palettes = generate_brand_palettes(bundle)
+        rt.emit("brand_uplift_ready", {"palettes": [p.model_dump() for p in palettes]})
+        _add_timeline(
+            rt,
+            "brand",
+            "Brand Uplift WCAG 2.1",
+            "done",
+            f"3 ambiances générées (contraste validé jusqu'à {max(p.wcag_after_ratio for p in palettes)}:1).",
+        )
+
+        # 5. Architect Blueprint + 3 Personas Auto-QA
+        blueprint = await generate_app_blueprint(
+            bundle=bundle,
+            palettes=palettes,
+            settings=settings,
+            telemetry=tracker,
+        )
+        rt.state.blueprint = blueprint
+        rt.state.telemetry = tracker.finish()
+
+        rt.emit(
+            "personas_qa_ready",
+            {"personas_qa": [p.model_dump() for p in blueprint.personas_qa]},
+        )
+        rt.emit("blueprint_ready", blueprint.model_dump())
+
+        _add_timeline(
+            rt,
+            "architect",
+            "Blueprint GoodBarber & 3 Personas Auto-QA",
+            "done",
+            f"{len(blueprint.sections)} rubriques + Custom Code Section + Kit de lancement prêts.",
+        )
+
+        next_phase = (
+            "awaiting_validation"
+            if (contradictions or questions)
+            else "studio"
+        )
+        rt.state.phase = next_phase
+        rt.emit("phase_change", {"phase": next_phase})
+    except Exception as exc:
+        rt.emit("error", {"message": str(exc)})
+        _add_timeline(rt, "error", "Erreur pipeline", "warning", str(exc))
+    finally:
+        rt.pipeline_done = True
+        rt.event_signal.set()
+
+
+def _create_session_runtime() -> SessionRuntime:
+    session_id = f"sess_{uuid4().hex[:12]}"
+    state = SessionState(
+        session_id=session_id,
+        phase="analyzing",
+        created_at=_now_iso(),
+        goodbarber_config=GoodBarberConfigState(
+            connected=not settings.default_dry_run,
+            dry_run=settings.default_dry_run,
+            host=settings.goodbarber_host,
+            webzine_id=settings.goodbarber_webzine_id or None,
+        ),
+        telemetry=TelemetrySummary(
+            session_id=session_id,
+            gemini_mode=settings.gemini_mode,
+        ),
+    )
+    rt = SessionRuntime(state=state, api_key_secret=settings.goodbarber_api_key)
+    SESSIONS[session_id] = rt
+    return rt
+
+
+# --- Routes ---
+
+
+@app.get("/api/v1/health")
+async def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "gemini_mode": settings.gemini_mode,
+        "default_dry_run": settings.default_dry_run,
+    }
+
+
+@app.get("/api/v1/demos")
+async def list_demos() -> dict[str, Any]:
+    return {"demos": DEMO_CATALOG}
+
+
+@app.post("/api/v1/sessions")
+async def create_session(req: CreateSessionRequest) -> dict[str, Any]:
+    if req.demo_id and req.demo_id not in {d["id"] for d in DEMO_CATALOG}:
+        raise HTTPException(status_code=400, detail=f"Démo inconnue: {req.demo_id}")
+    rt = _create_session_runtime()
+    asyncio.create_task(_run_session_pipeline(rt, req))
+    return {"session_id": rt.state.session_id, "phase": rt.state.phase}
+
+
+@app.post("/api/v1/ingest/osint")
+async def ingest_osint(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        bundle = OsintBundle.model_validate(payload)
+    except Exception:
+        bundle = normalize_arbitrary_osint_json(payload)
+    rt = _create_session_runtime()
+    req = CreateSessionRequest(osint_bundle=bundle)
+    asyncio.create_task(_run_session_pipeline(rt, req))
+    return {
+        "session_id": rt.state.session_id,
+        "phase": rt.state.phase,
+        "status": "accepted",
+    }
+
+
+@app.get("/api/v1/sessions/{session_id}", response_model=SessionState)
+async def get_session(session_id: str) -> SessionState:
+    return _get_runtime(session_id).state
+
+
+@app.get("/api/v1/sessions/{session_id}/events")
+async def stream_session_events(session_id: str, request: Request) -> EventSourceResponse:
+    rt = _get_runtime(session_id)
+
+    async def event_generator():
+        cursor = 0
+        while True:
+            while cursor < len(rt.events_log):
+                event_name, payload = rt.events_log[cursor]
+                cursor += 1
+                yield {
+                    "event": event_name,
+                    "data": json.dumps(payload, ensure_ascii=False),
+                }
+            if rt.pipeline_done and cursor >= len(rt.events_log):
+                break
+            if await request.is_disconnected():
+                break
+            try:
+                await asyncio.wait_for(rt.event_signal.wait(), timeout=15.0)
+            except asyncio.TimeoutError:
+                yield {"event": "ping", "data": "{}"}
+
+    return EventSourceResponse(event_generator())
+
+
+@app.post("/api/v1/sessions/{session_id}/resolve", response_model=SessionState)
+async def resolve_session(
+    session_id: str, req: ResolveSessionRequest
+) -> SessionState:
+    rt = _get_runtime(session_id)
+    state = rt.state
+
+    if req.contradiction_resolutions:
+        for c in state.contradictions:
+            chosen_id = req.contradiction_resolutions.get(c.id)
+            if chosen_id:
+                opt = next((o for o in c.options if o.id == chosen_id), None)
+                if opt:
+                    c.resolved = True
+                    c.chosen_option_id = opt.id
+                    c.resolved_value = opt.value
+                    # Update matching fact in bundle & blueprint
+                    if state.osint_bundle:
+                        for f in state.osint_bundle.facts:
+                            if f.field == c.field:
+                                f.value = opt.value
+                                f.origin = "validated"
+                                f.status = "verified"
+                                f.confidence = 1.0
+                            elif f.field == f"{c.field}_alt":
+                                f.status = "verified"
+
+    if req.interview_answers:
+        for q in state.interview_questions:
+            ans = req.interview_answers.get(q.id)
+            if ans is not None and ans.strip():
+                q.answered = True
+                q.answer = ans.strip()
+                if state.osint_bundle:
+                    existing = next(
+                        (f for f in state.osint_bundle.facts if f.field == q.field),
+                        None,
+                    )
+                    if existing:
+                        existing.value = ans.strip()
+                        existing.origin = "validated"
+                        existing.status = "verified"
+                        existing.confidence = 1.0
+                    else:
+                        state.osint_bundle.facts.append(
+                            FactItem(
+                                id=f"fact_iq_{q.id}",
+                                category="contact" if q.field in ("phone", "opening_hours") else "services",
+                                field=q.field,
+                                label=q.question[:48],
+                                value=ans.strip(),
+                                source="Interview express client",
+                                confidence=1.0,
+                                origin="validated",
+                                status="verified",
+                            )
+                        )
+
+    if req.edited_facts is not None and state.osint_bundle:
+        is_full_fact_list = all(isinstance(item, FactItem) for item in req.edited_facts)
+        if is_full_fact_list and len(req.edited_facts) > 0:
+            full_facts = [item for item in req.edited_facts if isinstance(item, FactItem)]
+            state.osint_bundle.facts = full_facts
+            if state.blueprint:
+                state.blueprint.facts = list(full_facts)
+        else:
+            for item in req.edited_facts:
+                if isinstance(item, FactItem):
+                    fid, fval = item.id, item.value
+                elif isinstance(item, dict) and "id" in item and "value" in item:
+                    fid, fval = str(item["id"]), str(item["value"])
+                else:
+                    continue
+                for f in state.osint_bundle.facts:
+                    if f.id == fid:
+                        f.value = fval
+                        f.origin = "validated"
+                        f.status = "verified"
+                        f.confidence = 1.0
+                if state.blueprint:
+                    for f in state.blueprint.facts:
+                        if f.id == fid:
+                            f.value = fval
+                            f.origin = "validated"
+                            f.status = "verified"
+                            f.confidence = 1.0
+
+    if req.selected_palette_id and state.blueprint:
+        if any(p.id == req.selected_palette_id for p in state.blueprint.palettes):
+            state.blueprint.selected_palette_id = req.selected_palette_id
+
+    if req.active_season:
+        state.active_season = req.active_season
+
+    if state.osint_bundle:
+        state.completeness = compute_completeness(state.osint_bundle)
+        if state.blueprint:
+            state.blueprint.facts = list(state.osint_bundle.facts)
+
+    if state.phase == "awaiting_validation":
+        state.phase = "studio"
+
+    return state
+
+
+@app.post("/api/v1/sessions/{session_id}/regenerate", response_model=SessionState)
+async def regenerate_session(
+    session_id: str, req: RegenerateRequest
+) -> SessionState:
+    rt = _get_runtime(session_id)
+    if not rt.state.blueprint or not rt.state.osint_bundle:
+        raise HTTPException(status_code=400, detail="Blueprint non encore généré")
+
+    rt.regen_counter += 1
+    tracker = rt.tracker or TelemetryTracker(
+        session_id=rt.state.session_id,
+        gemini_mode=settings.gemini_mode,
+    )
+    rt.tracker = tracker
+
+    updated_bp = await regenerate_blueprint_target(
+        blueprint=rt.state.blueprint,
+        bundle=rt.state.osint_bundle,
+        target=req.target,
+        instruction=req.instruction,
+        variant_index=rt.regen_counter,
+        settings=settings,
+        telemetry=tracker,
+    )
+    rt.state.blueprint = updated_bp
+    rt.state.telemetry = tracker.finish()
+    return rt.state
+
+
+@app.post("/api/v1/sessions/{session_id}/goodbarber/config")
+async def configure_goodbarber(
+    session_id: str, req: GoodBarberConfigRequest
+) -> dict[str, Any]:
+    rt = _get_runtime(session_id)
+    cfg = rt.state.goodbarber_config
+
+    if req.host is not None:
+        cfg.host = req.host
+    if req.webzine_id is not None:
+        cfg.webzine_id = req.webzine_id.strip() or None
+    if req.api_key is not None:
+        rt.api_key_secret = req.api_key.strip()
+
+    has_creds = bool(cfg.webzine_id and rt.api_key_secret)
+    if req.force_dry_run is True:
+        cfg.dry_run = True
+        cfg.connected = False
+    elif req.force_dry_run is False and has_creds:
+        cfg.dry_run = False
+        cfg.connected = True
+    else:
+        cfg.dry_run = not has_creds
+        cfg.connected = has_creds
+
+    return cfg.model_dump()
+
+
+@app.post("/api/v1/sessions/{session_id}/deploy")
+async def deploy_session(session_id: str, req: DeployRequest) -> dict[str, Any]:
+    rt = _get_runtime(session_id)
+    if not rt.state.blueprint:
+        raise HTTPException(status_code=400, detail="Blueprint non encore généré")
+
+    cfg = rt.state.goodbarber_config
+    client = GoodBarberBuilderClient(
+        host=cfg.host,
+        webzine_id=cfg.webzine_id,
+        api_key=rt.api_key_secret,
+        dry_run=cfg.dry_run,
+    )
+    ops = await client.deploy_blueprint(
+        blueprint=rt.state.blueprint,
+        palette_id=req.palette_id or rt.state.blueprint.selected_palette_id,
+        season=req.season or rt.state.active_season,
+    )
+    rt.state.deploy_operations.extend(ops)
+    if all(o.status == "completed" for o in ops):
+        rt.state.phase = "deployed"
+    return {
+        "operations": [o.model_dump() for o in ops],
+        "session": rt.state.model_dump(),
+    }
+
+
+@app.post("/api/v1/sessions/{session_id}/deploy/{journal_id}/undo")
+async def undo_deploy_operation(session_id: str, journal_id: str) -> dict[str, Any]:
+    rt = _get_runtime(session_id)
+    cfg = rt.state.goodbarber_config
+    client = GoodBarberBuilderClient(
+        host=cfg.host,
+        webzine_id=cfg.webzine_id,
+        api_key=rt.api_key_secret,
+        dry_run=cfg.dry_run,
+    )
+    undo_op = await client.undo_journal(journal_id)
+    for op in rt.state.deploy_operations:
+        if op.journal_id == journal_id and undo_op.status == "undone":
+            op.status = "undone"
+    rt.state.deploy_operations.append(undo_op)
+    return {
+        "operation": undo_op.model_dump(),
+        "session": rt.state.model_dump(),
+    }
+
+
+@app.post("/api/v1/sessions/{session_id}/chat")
+async def chat_mcp(session_id: str, req: ChatRequest) -> dict[str, Any]:
+    rt = _get_runtime(session_id)
+    reply = await handle_mcp_chat(
+        session=rt.state,
+        message=req.message,
+        confirm_action_id=req.confirm_action_id,
+        cancel_action_id=req.cancel_action_id,
+        api_key_secret=rt.api_key_secret,
+    )
+    return {
+        "reply": reply.model_dump(),
+        "session": rt.state.model_dump(),
+    }
+
+
+@app.get("/api/v1/admin/metrics")
+async def admin_metrics() -> dict[str, Any]:
+    sessions = [rt.state for rt in SESSIONS.values()]
+    total_sessions = len(sessions)
+    deployed_sessions = sum(1 for s in sessions if s.phase == "deployed")
+    durations = [s.telemetry.generation_duration_ms for s in sessions if s.telemetry.generation_duration_ms > 0]
+    avg_ms = int(sum(durations) / len(durations)) if durations else 0
+    total_in = sum(s.telemetry.total_input_tokens for s in sessions)
+    total_out = sum(s.telemetry.total_output_tokens for s in sessions)
+    total_usd = round(sum(s.telemetry.estimated_cost_usd for s in sessions), 6)
+    total_eur = round(sum(s.telemetry.estimated_cost_eur for s in sessions), 6)
+
+    recent_ops: list[dict[str, Any]] = []
+    for s in sessions:
+        for op in s.deploy_operations[-5:]:
+            recent_ops.append(op.model_dump())
+
+    breakdown = [
+        {
+            "session_id": s.session_id,
+            "business_name": s.osint_bundle.business_name if s.osint_bundle else "N/A",
+            "phase": s.phase,
+            "generation_duration_ms": s.telemetry.generation_duration_ms,
+            "estimated_cost_eur": s.telemetry.estimated_cost_eur,
+        }
+        for s in sessions
+    ]
+
+    return {
+        "total_sessions": total_sessions,
+        "deployed_sessions": deployed_sessions,
+        "avg_generation_ms": avg_ms,
+        "total_input_tokens": total_in,
+        "total_output_tokens": total_out,
+        "total_cost_usd": total_usd,
+        "total_cost_eur": total_eur,
+        "gemini_mode": settings.gemini_mode,
+        "recent_operations": recent_ops[-20:],
+        "sessions_breakdown": breakdown,
+    }
