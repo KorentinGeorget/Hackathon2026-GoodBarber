@@ -84,6 +84,19 @@ class CompetitorItem(BaseModel):
     gap_opportunity: str
 
 
+class OsintPhoto(BaseModel):
+    url: str
+    description: str | None = None
+    kind: str | None = None
+    source_url: str | None = None
+
+
+class OsintSocial(BaseModel):
+    network: str
+    url: str | None = None
+    handle: str | None = None
+
+
 class OsintBundle(BaseModel):
     bundle_id: str
     business_name: str
@@ -99,3 +112,9 @@ class OsintBundle(BaseModel):
     competitors: list[CompetitorItem] = Field(default_factory=list)
     raw_notes: str | None = None
     prompt_injection_flags: list[str] = Field(default_factory=list)
+    logo_url: str | None = None
+    logo_background_hex: str | None = None
+    brand_colors: list[str] = Field(default_factory=list)
+    brand_fonts: list[str] = Field(default_factory=list)
+    media_photos: list[OsintPhoto] = Field(default_factory=list)
+    social_links: list[OsintSocial] = Field(default_factory=list)

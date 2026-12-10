@@ -30,6 +30,8 @@ def _isolate_test_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         goodbarber_api_key="",
         goodbarber_webzine_id="",
         goodbarber_dry_run=True,
+        osint_api_url="",
+        enable_image_generation=False,
     )
     monkeypatch.setattr(main_module, "settings", test_settings)
 
@@ -373,3 +375,172 @@ def test_agent_decodes_myapp_change_values() -> None:
                         {"intent": "fonts", "value": "Poppins:600"}]}
     values = [c["value"] for c in _prepare_args("myapp_change", args)["changes"]]
     assert values == ["#112233", {"position": 2}, 14, True, "Poppins:600"]
+
+
+def test_brandkit_osint_adapter_and_palette_anchoring() -> None:
+    wrapped_brandkit = {
+        "status": "ok",
+        "data": {
+            "identity": {
+                "name": "Boulangerie U Fornu",
+                "tagline": "Pain au levain et spécialités corses au feu de bois",
+                "description": "Artisan boulanger à Corte depuis 1984.",
+            },
+            "branding": {"logo_url": "https://ufornu.corsica/logo.png"},
+            "contact": {
+                "address": "6 Place Paoli, 20250 Corte",
+                "phone": "+33 4 95 46 11 22",
+                "website": "https://ufornu.corsica",
+            },
+            "hours": [{"day": "Mardi", "open": "06:30", "close": "19:30"}],
+            "services": [{"title": "Migliacci", "description": "Au fromage frais"}],
+            "reviews": [{"author": "Paul", "rating": 4.9, "text": "Excellent pain !", "source": "Google"}],
+            "media": {
+                "photos": [{"url": "https://ufornu.corsica/pain.jpg", "description": "Pain au levain"}]
+            },
+            "social": [{"network": "Instagram", "handle": "@ufornu", "url": "https://instagram.com/ufornu"}],
+            "brand_guidelines": {
+                "source": "website",
+                "colors": [
+                    {"hex": "#B84A27", "share": 0.6, "role": "primary"},
+                    {"hex": "#2E6B5E", "share": 0.4, "role": "accent"},
+                ],
+                "fonts": ["Playfair Display", "Inter"],
+            },
+            "meta": {"conflicts": ["Horaires dimanche incertains"]},
+        },
+        "logo": {"found_online": True, "url": "https://ufornu.corsica/logo.png"},
+    }
+    with TestClient(app) as client:
+        resp = client.post("/api/v1/ingest/osint", json=wrapped_brandkit)
+        assert resp.status_code == 200
+        state = _wait_for_blueprint(client, resp.json()["session_id"])
+        bundle = state["osint_bundle"]
+        assert bundle["business_name"] == "Boulangerie U Fornu"
+        assert bundle["city"] == "Corte"
+        assert bundle["department"] == "2B"
+        assert bundle["logo_url"] == "https://ufornu.corsica/logo.png"
+        assert bundle["brand_colors"] == ["#B84A27", "#2E6B5E"]
+        assert bundle["brand_fonts"] == ["Playfair Display", "Inter"]
+        assert len(bundle["media_photos"]) == 1
+        assert state["blueprint"]["palettes"][0]["name"] == "Identité détectée"
+        assert state["blueprint"]["palettes"][0]["wcag_after_ratio"] >= 4.5
+
+
+def test_prepare_args_resolves_media_placeholders_without_mutating() -> None:
+    from app.services.goodbarber_agent import _prepare_args
+
+    resolver = {"img://item_1": "data:image/jpeg;base64,AAAA"}
+    original = {
+        "type": "article",
+        "title": "Pain au levain",
+        "blocks": [{"kind": "photo", "image": "img://item_1", "is_thumbnail": True}],
+    }
+    prepared = _prepare_args("content_add", original, media_resolver=resolver)
+    assert prepared["blocks"][0]["image"] == "data:image/jpeg;base64,AAAA"
+    assert original["blocks"][0]["image"] == "img://item_1"
+
+
+def test_extract_candidate_text_ignores_thoughts() -> None:
+    from types import SimpleNamespace
+    from app.services.goodbarber_agent import _extract_candidate_text
+
+    cand = SimpleNamespace(
+        content=SimpleNamespace(
+            parts=[
+                SimpleNamespace(thought=True, text="Internal reasoning"),
+                SimpleNamespace(thought=False, text="J'ai mis à jour le menu en bleu marin."),
+            ]
+        )
+    )
+    assert _extract_candidate_text(cand) == "J'ai mis à jour le menu en bleu marin."
+
+
+@pytest.mark.asyncio
+async def test_chat_reply_committed_before_done_status(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.main as m
+
+    rt = m._create_session_runtime()
+    rt.state.goodbarber_config.webzine_id = "4661794"
+    rt.state.agent_status = "running"
+
+    async def fake_run_agent(*_args, **_kwargs) -> str:
+        return "Le menu a bien été passé en bleu marin."
+
+    async def fake_fetch_preview(_wid: str) -> tuple[str | None, str | None]:
+        # While fetch_preview is running, status MUST still be "running" (never prematurely "done")
+        assert rt.state.agent_status == "running"
+        return "https://preview.goodbarber.test/123", None
+
+    monkeypatch.setattr(m, "run_agent", fake_run_agent)
+    monkeypatch.setattr(m, "fetch_preview", fake_fetch_preview)
+
+    await m._run_agent_job(rt, "chat", "Passe le menu en bleu marin")
+    assert rt.state.agent_status == "done"
+    assert rt.state.preview_url == "https://preview.goodbarber.test/123"
+    assert len(rt.state.chat_history) == 1
+    assert rt.state.chat_history[0].role == "assistant"
+    assert "bleu marin" in rt.state.chat_history[0].content
+
+
+def test_daily_quota_detector() -> None:
+    from app.services.goodbarber_agent import _is_daily_or_zero_quota
+
+    assert _is_daily_or_zero_quota(RuntimeError("GenerateRequestsPerDayPerProjectPerModel-FreeTier"))
+    assert _is_daily_or_zero_quota(RuntimeError("quota limit: 0"))
+    assert not _is_daily_or_zero_quota(RuntimeError("503 Service Unavailable"))
+
+
+def test_form_payload_audio_pdf_image_and_url_routing_to_osint(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.osint_provider import normalize_brandkit_json
+
+    captured_osint: dict[str, object] = {}
+
+    async def fake_fetch_osint_brandkit(*, settings, query, url, media_base64, media_mime_type):
+        captured_osint["query"] = query
+        captured_osint["url"] = url
+        captured_osint["media_base64"] = media_base64
+        captured_osint["media_mime_type"] = media_mime_type
+        return None  # trigger INSEE/query fallback to also verify URL extraction
+
+    monkeypatch.setattr(main_module, "fetch_osint_brandkit", fake_fetch_osint_brandkit)
+
+    with TestClient(app) as client:
+        resp = client.post(
+            "/api/v1/sessions",
+            json={
+                "query": "Boulangerie U Fornu Corte https://ufornu.corsica",
+                "attachments": [
+                    {"filename": "menu.pdf", "mime_type": "application/pdf", "base64_data": "UEZG"},
+                    {"filename": "vitrine.jpg", "mime_type": "image/jpeg", "base64_data": "SU1H"},
+                ],
+                "audio_base64": "QVVE",
+                "audio_mime_type": "audio/webm",
+            },
+        )
+        assert resp.status_code == 200
+        state = _wait_for_blueprint(client, resp.json()["session_id"])
+
+        # OSINT receives the extracted URL and ONLY the image (not the PDF!)
+        assert captured_osint["url"] == "https://ufornu.corsica"
+        assert captured_osint["media_base64"] == "SU1H"
+        assert captured_osint["media_mime_type"] == "image/jpeg"
+
+        # Audio note was preserved and processed by intake
+        media_labels = [f["label"] for f in state["osint_bundle"]["facts"] if f.get("category") == "media"]
+        assert any("note_vocale" in lbl for lbl in media_labels)
+        assert state["osint_bundle"]["website_url"] == "https://ufornu.corsica"
+
+    # BrandKit photo-extracted logo (found_online=False) prefers png_base64 over internal Docker URL
+    bk = normalize_brandkit_json(
+        {
+            "status": "ok",
+            "data": {"identity": {"name": "Chez Paul"}, "contact": {"address": "20250 Corte"}},
+            "logo": {
+                "found_online": False,
+                "url": "http://osint:8001/uploads/logo_1.svg",
+                "png_base64": "data:image/png;base64,iVBORw0KGgo=",
+            },
+        }
+    )
+    assert bk.logo_url == "data:image/png;base64,iVBORw0KGgo="

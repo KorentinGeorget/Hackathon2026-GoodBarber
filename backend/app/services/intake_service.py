@@ -119,10 +119,14 @@ async def run_multimodal_intake(
         if settings.gemini_mode == "live":
             try:
                 from google import genai  # type: ignore
+                from google.genai import types  # type: ignore
 
                 client = genai.Client(
                     api_key=settings.gemini_api_key,
-                    http_options={"timeout": 20000},
+                    http_options=types.HttpOptions(
+                        timeout=20000,
+                        retry_options=types.HttpRetryOptions(attempts=1),
+                    ),
                 )
                 prompt = (
                     "Tu es un extracteur factuel sécurisé pour Atelier GoodBarber. "

@@ -223,7 +223,19 @@ def generate_interview_questions(
 def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
     """Generate 3 WCAG 2.1 AA/AAA compliant 6-color GoodBarber palettes."""
     brand_fact = next((f for f in bundle.facts if f.field == "brand_color_primary"), None)
-    raw_primary = brand_fact.value if (brand_fact and brand_fact.value.startswith("#")) else "#58B7DD"
+    detected_colors = [c for c in bundle.brand_colors if isinstance(c, str) and c.startswith("#") and len(c) == 7]
+    raw_primary = (
+        detected_colors[0]
+        if detected_colors
+        else (brand_fact.value if (brand_fact and brand_fact.value.startswith("#")) else "#58B7DD")
+    )
+    detected_accent = detected_colors[1] if len(detected_colors) >= 2 else "#863BF4"
+    palette_1_name = "Identité détectée" if detected_colors else "Azur Méditerranée"
+    palette_1_mood = (
+        "Ancrée sur la charte mesurée de votre marque, contraste vérifié"
+        if detected_colors
+        else "Lumineux, maritime et lisible en plein soleil"
+    )
 
     # Palette 1: Uplifted from client's brand or GoodBarber Signature Mediterranean
     before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
@@ -242,11 +254,11 @@ def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
     return [
         ColorPalette6(
             id="palette_mediterranee",
-            name="Azur Méditerranée",
-            mood_tagline="Lumineux, maritime et lisible en plein soleil",
+            name=palette_1_name,
+            mood_tagline=palette_1_mood,
             primary=uplifted_1,
             primary_dark="#1032CF",
-            accent="#863BF4",
+            accent=detected_accent,
             background="#F5F7F8",
             surface="#FFFFFF",
             text_primary="#1C2A39",

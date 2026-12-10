@@ -1,0 +1,65 @@
+# =============================================================================
+# Studio GoodBarber — Stack complète (1 seul .env à la racine)
+# Services : frontend (:3000), backend (:8000), osint (:8001), searxng (:8080)
+# =============================================================================
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./osint/infra/searxng:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    restart: unless-stopped
+
+  osint:
+    build:
+      context: ./osint
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    depends_on:
+      - searxng
+    environment:
+      - AGENT_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+      - AGENT_API_KEY=${GEMINI_API_KEY:-}
+      - AGENT_MODEL=${OSINT_MODEL:-gemini-3.8-flash}
+      - VISION_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+      - VISION_API_KEY=${GEMINI_API_KEY:-}
+      - VISION_MODEL=${OSINT_MODEL:-gemini-3.8-flash}
+      - SEARXNG_URL=http://searxng:8080
+      - GOOGLE_PLACES_API_KEY=${GOOGLE_PLACES_API_KEY:-}
+      - JINA_API_KEY=${JINA_API_KEY:-}
+      - CORS_ORIGINS=*
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - osint
+    env_file:
+      - .env
+    environment:
+      - OSINT_API_URL=http://osint:8001
+      - GOODBARBER_MCP_TOKEN_FILE=/app/.mcp/goodbarber_mcp.json
+    volumes:
+      - ./backend/.mcp:/app/.mcp
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

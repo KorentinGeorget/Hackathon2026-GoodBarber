@@ -476,38 +476,45 @@ async def _call_gemini_json(
     prompt: str,
 ) -> tuple[dict[str, Any] | None, str, int, int]:
     """
-    Call Gemini via client.interactions.create in a worker thread with 20s timeout,
-    proper response_format, thinking_level='low' only on thinking models, and live fallback
-    to gemini-3.5-flash-lite if the primary model fails/times out.
+    Call Gemini via client.aio.models.generate_content with fast failover (no 120s SDK retry
+    on Free Tier daily quota 429) across [architect_model, 3.6-flash, 3.5-flash, 3.5-flash-lite].
     """
     from google import genai  # type: ignore
+    from google.genai import types  # type: ignore
 
     client = genai.Client(
         api_key=settings.gemini_api_key,
-        http_options={"timeout": 20000},
+        http_options=types.HttpOptions(
+            timeout=20000,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
     )
-    models_to_try = [settings.gemini_architect_model]
-    if settings.gemini_architect_model != "gemini-3.5-flash-lite":
-        models_to_try.append("gemini-3.5-flash-lite")
+    models_to_try = list(
+        dict.fromkeys(
+            [
+                settings.gemini_architect_model,
+                "gemini-3.6-flash",
+                "gemini-3.5-flash",
+                "gemini-3.5-flash-lite",
+            ]
+        )
+    )
 
     for model_name in models_to_try:
         try:
-            kwargs: dict[str, Any] = {
-                "model": model_name,
-                "input": prompt,
-                "response_format": {
-                    "type": "text",
-                    "mime_type": "application/json",
-                },
-            }
-            if model_name.startswith(("gemini-3.8-flash", "gemini-4-")):
-                kwargs["generation_config"] = {"thinking_level": "low"}
+            cfg_kwargs: dict[str, Any] = {"response_mime_type": "application/json"}
+            if model_name.startswith(("gemini-3.8-", "gemini-4-")):
+                cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_level="LOW")
 
-            interaction = await asyncio.to_thread(client.interactions.create, **kwargs)
-            raw_text = _extract_text(interaction)
-            usage = getattr(interaction, "usage", None)
-            in_tok = int(getattr(usage, "total_input_tokens", 1200) or 1200) if usage else 1200
-            out_tok = int(getattr(usage, "total_output_tokens", 480) or 480) if usage else 480
+            resp = await client.aio.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(**cfg_kwargs),
+            )
+            raw_text = (getattr(resp, "text", None) or "").strip()
+            usage = getattr(resp, "usage_metadata", None)
+            in_tok = int(getattr(usage, "prompt_token_count", 1200) or 1200) if usage else 1200
+            out_tok = int(getattr(usage, "candidates_token_count", 480) or 480) if usage else 480
             parsed = json.loads(raw_text) if raw_text else None
             if isinstance(parsed, dict):
                 return parsed, model_name, in_tok, out_tok

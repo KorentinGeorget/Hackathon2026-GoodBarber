@@ -9,6 +9,7 @@ SDK refreshes the access token on its own afterwards.
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,7 +20,12 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.shared._httpx_utils import create_mcp_http_client
 from mcp.shared.auth import OAuthClientInformationFull, OAuthClientMetadata, OAuthToken
 
-TOKEN_FILE = Path(__file__).resolve().parents[2] / ".goodbarber_mcp.json"
+_BACKEND_ROOT = Path(__file__).resolve().parents[2]
+LEGACY_TOKEN_FILE = _BACKEND_ROOT / ".goodbarber_mcp.json"
+TOKEN_FILE = Path(
+    os.environ.get("GOODBARBER_MCP_TOKEN_FILE")
+    or str(_BACKEND_ROOT / ".mcp" / "goodbarber_mcp.json")
+)
 REDIRECT_URI = "http://127.0.0.1:8765/callback"
 
 
@@ -31,23 +37,30 @@ def mcp_url(webzine_id: str) -> str:
     return f"https://mcp.goodbarber.dev/v2/{webzine_id}/mcp"
 
 
+def _read_token_file() -> dict:
+    for path in (TOKEN_FILE, LEGACY_TOKEN_FILE):
+        try:
+            if path.is_file():
+                data = json.loads(path.read_text())
+                if isinstance(data, dict) and data:
+                    return data
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
 def is_connected() -> bool:
-    try:
-        return bool(json.loads(TOKEN_FILE.read_text()).get("tokens"))
-    except (OSError, ValueError):
-        return False
+    return bool(_read_token_file().get("tokens"))
 
 
 class FileTokenStorage(TokenStorage):
     def _read(self) -> dict:
-        try:
-            return json.loads(TOKEN_FILE.read_text())
-        except (OSError, ValueError):
-            return {}
+        return _read_token_file()
 
     def _write(self, key: str, value: dict) -> None:
         data = self._read()
         data[key] = value
+        TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
         TOKEN_FILE.write_text(json.dumps(data, indent=2))
         TOKEN_FILE.chmod(0o600)
 

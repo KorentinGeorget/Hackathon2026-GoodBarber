@@ -59,12 +59,15 @@ def main() -> None:
         def log_message(self, *_args: object) -> None:
             pass
 
-    server = HTTPServer(("127.0.0.1", 8765), Handler)
+    server = HTTPServer(("0.0.0.0", 8765), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     async def redirect(url: str) -> None:
-        print(f"\nOuverture du navigateur pour vous connecter à GoodBarber :\n{url}\n")
-        webbrowser.open(url)
+        print(f"\nOuvrez ce lien dans votre navigateur pour vous connecter à GoodBarber :\n{url}\n", flush=True)
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
 
     async def callback() -> AuthorizationCodeResult:
         return await result
@@ -72,6 +75,7 @@ def main() -> None:
     async def run() -> None:
         async with open_mcp_session(webzine_id, redirect, callback) as session:
             tools = (await session.list_tools()).tools
+            TOOLS_FILE.parent.mkdir(parents=True, exist_ok=True)
             TOOLS_FILE.write_text(
                 json.dumps([t.model_dump(mode="json", exclude_none=True) for t in tools], indent=2, ensure_ascii=False)
             )

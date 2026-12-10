@@ -413,22 +413,22 @@ export function MultimodalComposer({
         )}
       </AnimatePresence>
 
-      {/* Main Composer Card */}
+      {/* Main Composer Card (2-row full-width layout) */}
       <form
         onSubmit={handleFormSubmit}
         onPaste={handlePaste}
-        className="gb-surface relative overflow-hidden p-2.5 transition-shadow duration-200 focus-within:border-gb-primary/60 focus-within:shadow-xl"
+        className="relative overflow-hidden rounded-[24px] border border-gb-border bg-white shadow-[0_14px_38px_-24px_rgba(28,42,57,0.38)] transition-all duration-200 focus-within:border-gb-ink/35 focus-within:shadow-[0_18px_44px_-22px_rgba(28,42,57,0.45)]"
       >
         {/* Attachments & Audio Chips */}
         {(attachments.length > 0 || audioClip) && (
-          <div className="mb-2 flex flex-wrap items-center gap-2 px-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 border-b border-gb-border/60 bg-[#FCFAF8] px-4 py-2.5">
             {attachments.map((att) => (
               <div
                 key={att.id}
                 className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium ${
                   att.isJsonOsint
                     ? "border-gb-ai/30 bg-gb-ai/10 text-gb-ai"
-                    : "border-gb-border bg-gb-canvas text-gb-ink"
+                    : "border-gb-border bg-white text-gb-ink"
                 }`}
               >
                 {att.previewUrl ? (
@@ -442,13 +442,14 @@ export function MultimodalComposer({
                 ) : (
                   <FileText className="h-4 w-4 shrink-0 text-gb-primary" />
                 )}
-                <span className="max-w-[140px] truncate">{att.filename}</span>
+                <span className="max-w-[160px] truncate">{att.filename}</span>
                 {att.isJsonOsint && (
                   <span className="text-[11px] font-semibold">JSON OSINT</span>
                 )}
                 <button
                   type="button"
                   onClick={() => handleRemoveAttachment(att.id)}
+                  aria-label={`Retirer ${att.filename}`}
                   className="rounded-full p-0.5 text-gb-ink-subtle hover:bg-black/5 hover:text-gb-ink"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -465,6 +466,7 @@ export function MultimodalComposer({
                 <button
                   type="button"
                   onClick={() => setAudioClip(null)}
+                  aria-label="Retirer la note vocale"
                   className="rounded-full p-0.5 hover:bg-black/5"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -474,86 +476,66 @@ export function MultimodalComposer({
           </div>
         )}
 
-        {/* Input row */}
-        <div className="flex items-end gap-2">
-          <div className="relative flex-1 px-3 py-1.5">
-            <textarea
-              ref={textareaRef}
-              rows={1}
-              value={interimText ? `${query}${query ? " " : ""}${interimText}` : query}
-              onChange={(e) => {
-                setInterimText("");
-                setQuery(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                // Enter sends, Shift+Enter adds a line
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }}
-              disabled={isSubmitting}
-              aria-label="Décrivez votre activité"
-              placeholder="Nom de votre commerce, ce que vous faites, votre site…"
-              className="block max-h-48 w-full resize-none overflow-y-hidden bg-transparent py-1.5 text-[15px] leading-6 text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
-            />
-            {isListening && (
-              <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-gb-ai">
-                <span className="inline-flex gap-0.5">
-                  <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-gb-ai" />
-                  <span className="h-3.5 w-0.5 animate-pulse rounded-full bg-gb-primary" />
-                  <span className="h-2 w-0.5 animate-pulse rounded-full bg-gb-ai" />
-                </span>
-                <span>Écoute en direct (fr-FR)…</span>
-              </div>
-            )}
-          </div>
+        {/* Row 1: Full-width spacious textarea */}
+        <div className="px-4 pt-4 pb-2.5">
+          <textarea
+            ref={textareaRef}
+            rows={2}
+            value={interimText ? `${query}${query ? " " : ""}${interimText}` : query}
+            onChange={(e) => {
+              setInterimText("");
+              setQuery(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              // Enter sends, Shift+Enter adds a line
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            disabled={isSubmitting}
+            aria-label="Décrivez votre activité"
+            placeholder="Nom de votre commerce et ville, lien de votre site, ou ce que vous proposez…"
+            className="block max-h-48 min-h-[52px] w-full resize-none overflow-y-hidden bg-transparent text-[15px] leading-6 text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
+          />
+          {isListening && (
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-gb-ai">
+              <span className="inline-flex gap-0.5">
+                <span className="h-2.5 w-0.5 animate-pulse rounded-full bg-gb-ai" />
+                <span className="h-3.5 w-0.5 animate-pulse rounded-full bg-gb-primary" />
+                <span className="h-2 w-0.5 animate-pulse rounded-full bg-gb-ai" />
+              </span>
+              <span>Écoute en direct (fr-FR)…</span>
+            </div>
+          )}
+        </div>
 
-          <div className="flex items-center gap-1.5 pr-1">
+        {/* Row 2: Action toolbar + Primary CTA */}
+        <div className="flex items-center justify-between gap-2 border-t border-gb-border/60 bg-[#FCFAF8]/80 px-3 py-2.5">
+          <div className="flex items-center gap-1.5">
             <motion.button
               type="button"
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={handleToggleVoice}
-              disabled={isSubmitting}
-              title={isListening ? "Arrêter la dictée" : "Dicter au micro"}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors duration-150 ${
-                isListening
-                  ? "border-gb-alert bg-gb-alert-bg text-gb-alert"
-                  : "border-gb-border bg-gb-canvas text-gb-ink-muted hover:border-gb-primary/40 hover:text-gb-primary"
-              }`}
-            >
-              {isListening ? (
-                <Square className="h-4 w-4 fill-current" />
-              ) : (
-                <Mic className="h-4 w-4" />
-              )}
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => {
                 // Phones: native camera via capture. Computers: webcam in a modal.
                 const isPhone = window.matchMedia("(pointer: coarse)").matches;
-                // mediaDevices is missing on non-HTTPS origins other than localhost
                 if (!isPhone && "mediaDevices" in navigator) setWebcamOpen(true);
                 else cameraInputRef.current?.click();
               }}
               disabled={isSubmitting}
               aria-label="Prendre une photo"
               title="Prendre une photo (devanture, carte de visite, menu…)"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gb-border bg-white px-3 text-xs font-medium text-gb-ink-muted transition-colors duration-150 hover:border-gb-ink/30 hover:text-gb-ink disabled:opacity-50"
             >
-              <Camera className="h-4 w-4" />
+              <Camera className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Photo</span>
             </motion.button>
             <WebcamCaptureModal
               open={webcamOpen}
               onClose={() => setWebcamOpen(false)}
               onCapture={(file) => void processFiles([file])}
             />
-            {/* capture opens the rear camera on phones */}
             <input
               ref={cameraInputRef}
               type="file"
@@ -568,15 +550,16 @@ export function MultimodalComposer({
 
             <motion.button
               type="button"
-              whileHover={{ scale: 1.04, y: -1 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => fileInputRef.current?.click()}
               disabled={isSubmitting}
               aria-label="Joindre un fichier"
-              title="Joindre une photo ou un document"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
+              title="Joindre une photo, un PDF de menu ou un JSON OSINT"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gb-border bg-white px-3 text-xs font-medium text-gb-ink-muted transition-colors duration-150 hover:border-gb-ink/30 hover:text-gb-ink disabled:opacity-50"
             >
-              <Paperclip className="h-4 w-4" />
+              <Paperclip className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Fichier</span>
             </motion.button>
             <input
               ref={fileInputRef}
@@ -591,26 +574,53 @@ export function MultimodalComposer({
             />
 
             <motion.button
-              type="submit"
-              aria-label="Créer mon app"
-              whileHover={{ scale: 1.025, y: -1 }}
+              type="button"
+              whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
+              onClick={handleToggleVoice}
               disabled={isSubmitting}
-              className="inline-flex h-10 shrink-0 items-center gap-2 gb-btn-primary px-3.5 sm:px-5 text-sm font-semibold  shadow-sm transition-opacity duration-150 hover:opacity-95 disabled:opacity-60"
+              aria-label={isListening ? "Arrêter la dictée" : "Dicter au micro"}
+              title={isListening ? "Arrêter la dictée" : "Dicter au micro"}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 disabled:opacity-50 ${
+                isListening
+                  ? "border-gb-alert bg-gb-alert-bg text-gb-alert"
+                  : "border-gb-border bg-white text-gb-ink-muted hover:border-gb-ink/30 hover:text-gb-ink"
+              }`}
             >
-              {isSubmitting ? (
+              {isListening ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Analyse…</span>
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span className="hidden sm:inline">Stop</span>
                 </>
               ) : (
                 <>
-                  <span className="hidden sm:inline">Créer mon app</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <Mic className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Micro</span>
                 </>
               )}
             </motion.button>
           </div>
+
+          <motion.button
+            type="submit"
+            aria-label="Créer mon app"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            disabled={isSubmitting}
+            className="gb-btn-primary inline-flex h-10 shrink-0 items-center gap-2 px-5 text-sm font-semibold shadow-sm transition-opacity duration-150 hover:opacity-95 disabled:opacity-60"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Analyse…</span>
+              </>
+            ) : (
+              <>
+                <span>Créer mon app</span>
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </motion.button>
         </div>
       </form>
 

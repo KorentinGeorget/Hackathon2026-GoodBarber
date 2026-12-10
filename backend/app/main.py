@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 import json
+import logging
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -36,12 +37,21 @@ from app.services.architect_service import (
 )
 from app.services.goodbarber_builder import GoodBarberBuilderClient, fetch_app_identity
 from app.services.approach import draft_approach
-from app.services.goodbarber_agent import BASE_RULES, BUILD_TASK, CHAT_TASK, CHECK_TASK, RESET_TASK, RESUME_TASK, build_context, fetch_preview, run_agent
+from app.services.goodbarber_agent import (
+    BASE_RULES,
+    CHAT_TASK,
+    RESUME_TASK,
+    build_context,
+    build_goodbarber_app,
+    fetch_preview,
+    run_agent,
+)
 from app.services.goodbarber_mcp import McpNotConnectedError, is_connected
 from app.services.intake_service import run_multimodal_intake
 from app.services.osint_provider import (
     DEMO_CATALOG,
     build_bundle_from_query,
+    fetch_osint_brandkit,
     get_demo_bundle,
     normalize_arbitrary_osint_json,
 )
@@ -85,6 +95,7 @@ class SessionRuntime:
     tracker: TelemetryTracker | None = None
     agent_contents: list[Any] = field(default_factory=list)  # Gemini conversation with the MCP agent
     agent_job: asyncio.Task[None] | None = None
+    media_resolver: dict[str, str] = field(default_factory=dict)  # img://... -> base64 / https URL
 
     def emit(self, event_name: str, payload: dict[str, Any]) -> None:
         self.events_log.append((event_name, payload))
@@ -113,7 +124,30 @@ class CreateSessionRequest(BaseModel):
     media_base64: str | None = None
     media_mime_type: str | None = None
     media_filename: str | None = None
+    audio_base64: str | None = None
+    audio_mime_type: str | None = None
     attachments: list[AttachmentItem] | None = None
+
+
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s<>\"']+", re.I)
+
+
+def _extract_url_from_query(query: str | None) -> str | None:
+    if not query:
+        return None
+    m = _URL_IN_TEXT_RE.search(query)
+    return m.group(0).rstrip(".,);") if m else None
+
+
+def _pick_first_image_media(req: CreateSessionRequest) -> tuple[str | None, str | None]:
+    """Return (base64, mime_type) of the first image attachment for OSINT Vision (never a PDF/audio)."""
+    if req.attachments:
+        for att in req.attachments:
+            if att.mime_type.lower().startswith("image/") and att.base64_data:
+                return att.base64_data, att.mime_type
+    if req.media_base64 and (req.media_mime_type or "").lower().startswith("image/"):
+        return req.media_base64, req.media_mime_type
+    return None, None
 
 
 class ResolveSessionRequest(BaseModel):
@@ -211,9 +245,30 @@ async def _run_session_pipeline(
         elif req.demo_id:
             bundle = get_demo_bundle(req.demo_id)
         else:
-            bundle = await build_bundle_from_query(query=req.query, url=req.url)
+            extracted_url = req.url or _extract_url_from_query(req.query)
+            osint_img_b64, osint_img_mime = _pick_first_image_media(req)
+            brandkit_bundle = await fetch_osint_brandkit(
+                settings=settings,
+                query=req.query,
+                url=extracted_url,
+                media_base64=osint_img_b64,
+                media_mime_type=osint_img_mime,
+            )
+            bundle = brandkit_bundle or await build_bundle_from_query(
+                query=req.query,
+                url=extracted_url,
+            )
 
         # 2. Multimodal intake + Anti prompt-injection sanitation
+        intake_attachments = [a.model_dump() for a in req.attachments] if req.attachments else []
+        if req.audio_base64:
+            intake_attachments.append(
+                {
+                    "filename": "note_vocale.webm",
+                    "mime_type": req.audio_mime_type or "audio/webm",
+                    "base64_data": req.audio_base64,
+                }
+            )
         bundle = await run_multimodal_intake(
             bundle=bundle,
             settings=settings,
@@ -221,7 +276,7 @@ async def _run_session_pipeline(
             media_base64=req.media_base64,
             media_mime_type=req.media_mime_type,
             media_filename=req.media_filename,
-            attachments=[a.model_dump() for a in req.attachments] if req.attachments else None,
+            attachments=intake_attachments or None,
         )
         rt.state.osint_bundle = bundle
         inj_note = (
@@ -657,7 +712,7 @@ async def undo_deploy_operation(session_id: str, journal_id: str) -> dict[str, A
 
 
 async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], message: str, resume: bool = False) -> None:
-    """Background job: Gemini drives the GoodBarber MCP; each tool call lands in agent_steps."""
+    """Background job: Gemini drives the GoodBarber MCP; milestones & reply commit BEFORE status=done."""
     state = rt.state
 
     def on_step(step_id: str, label_or_status: str, detail: str) -> str:
@@ -671,46 +726,99 @@ async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], mes
                 st.detail = detail
         return step_id
 
+    def on_milestone(key: str, label: str, status: str, detail: str) -> None:
+        existing = next((m for m in state.agent_milestones if m.id == key), None)
+        item = AgentStep(
+            id=key,
+            label=label,
+            status=status,  # type: ignore[arg-type]
+            detail=detail,
+            timestamp=_now_iso(),
+        )
+        if existing is not None:
+            state.agent_milestones[state.agent_milestones.index(existing)] = item
+        else:
+            state.agent_milestones.append(item)
+
     from google.genai import types
 
-    if task == "build" and resume and rt.agent_contents:
-        prompt = RESUME_TASK
-    elif task == "build":
-        rt.agent_contents = []  # a rebuild starts a fresh conversation
-        prompt = f"{RESET_TASK}\n\nApproche écrite par le commerçant :\n{state.approach or ''}\n\nDonnées :\n{build_context(state)}"
-    else:
-        prompt = f"Demande : {message}"
-        if not rt.agent_contents:
-            prompt = f"{CHAT_TASK}\n\nApproche :\n{state.approach or ''}\n\nDonnées :\n{build_context(state)}\n\n{prompt}"
-    rt.agent_contents.append(types.Content(role="user", parts=[types.Part.from_text(text=prompt)]))
-
     webzine_id = state.goodbarber_config.webzine_id or ""
+    final_status: Literal["done", "failed"] = "done"
+    built_ok = False
     try:
-        reply = await run_agent(settings, webzine_id, BASE_RULES, rt.agent_contents, on_step)
-        if task == "build" and prompt != RESUME_TASK:  # second turn: the model tends to stop after the reset
-            for follow_up in (BUILD_TASK, CHECK_TASK):  # the model skips steps: build, then check its own work
-                rt.agent_contents.append(types.Content(role="user", parts=[types.Part.from_text(text=follow_up)]))
-                reply = await run_agent(settings, webzine_id, BASE_RULES, rt.agent_contents, on_step)
-        state.agent_status = "done"
-        if task == "build":
-            state.app_built = True
+        if task == "build" and not resume:
+            rt.agent_contents = []
+            reply, rt.agent_contents = await build_goodbarber_app(
+                settings=settings,
+                webzine_id=webzine_id,
+                state=state,
+                on_milestone=on_milestone,
+                on_step=on_step,
+                media_resolver=rt.media_resolver,
+            )
+            built_ok = True
+        elif task == "build" and resume:
+            prompt = RESUME_TASK
+            rt.agent_contents.append(types.Content(role="user", parts=[types.Part.from_text(text=prompt)]))
+            reply = await run_agent(
+                settings,
+                webzine_id,
+                BASE_RULES,
+                rt.agent_contents,
+                on_step,
+                media_resolver=rt.media_resolver,
+                allow_image_tool=True,
+            )
+            built_ok = True
+        else:
+            prompt = f"Demande : {message}"
+            if not rt.agent_contents:
+                prompt = f"{CHAT_TASK}\n\nApproche :\n{state.approach or ''}\n\nDonnées :\n{build_context(state)}\n\n{prompt}"
+            rt.agent_contents.append(types.Content(role="user", parts=[types.Part.from_text(text=prompt)]))
+            reply = await run_agent(
+                settings,
+                webzine_id,
+                BASE_RULES,
+                rt.agent_contents,
+                on_step,
+                media_resolver=rt.media_resolver,
+                allow_image_tool=True,
+            )
     except McpNotConnectedError as exc:
-        reply, state.agent_status = str(exc), "failed"
+        reply, final_status = str(exc), "failed"
     except Exception as exc:  # surfaced in the chat, the job must not die silently
         while isinstance(exc, BaseExceptionGroup) and exc.exceptions:  # MCP/anyio wrap the real cause
             exc = exc.exceptions[0]
         logger.exception("GoodBarber agent failed", exc_info=exc)
-        reply, state.agent_status = f"L'agent s'est arrêté sur une erreur : {type(exc).__name__}: {exc}", "failed"
+        reply, final_status = f"L'agent s'est arrêté sur une erreur : {type(exc).__name__}: {exc}", "failed"
+
     for st in state.agent_steps:  # a step cut by an error must not spin forever
         if st.status == "running":
             st.status = "failed"
+    for ms in state.agent_milestones:
+        if ms.status == "running":
+            ms.status = "failed" if final_status == "failed" else "done"
+
     try:
         state.preview_url, state.preview_expires_at = await fetch_preview(webzine_id)
     except Exception:
         pass
+
+    # CRITICAL: append assistant reply & preview_url BEFORE marking agent_status done/failed,
+    # so frontend polling never stops before receiving the assistant's response.
+    clean_reply = (reply or "").strip() or "Modifications appliquées dans GoodBarber."
     state.chat_history.append(
-        McpChatMessage(id=f"msg_{uuid4().hex[:8]}", role="assistant", content=reply, timestamp=_now_iso(), dry_run=False)
+        McpChatMessage(
+            id=f"msg_{uuid4().hex[:8]}",
+            role="assistant",
+            content=clean_reply,
+            timestamp=_now_iso(),
+            dry_run=False,
+        )
     )
+    if built_ok:
+        state.app_built = True
+    state.agent_status = final_status
 
 
 def _start_agent(rt: SessionRuntime, task: Literal["build", "chat"], message: str = "", resume: bool = False) -> None:
@@ -728,6 +836,8 @@ def _start_agent(rt: SessionRuntime, task: Literal["build", "chat"], message: st
     rt.state.agent_task = task
     if not resume:
         rt.state.agent_steps = []
+        if task == "build":
+            rt.state.agent_milestones = []
     rt.agent_job = asyncio.create_task(_run_agent_job(rt, task, message, resume))
 
 
@@ -747,10 +857,10 @@ async def chat_agent(session_id: str, req: ChatRequest) -> SessionState:
     message = req.message.strip()
     if not message:
         raise HTTPException(status_code=400, detail="Message vide.")
-    _start_agent(rt, "chat", message)
     rt.state.chat_history.append(
         McpChatMessage(id=f"msg_{uuid4().hex[:8]}", role="user", content=message, timestamp=_now_iso(), dry_run=False)
     )
+    _start_agent(rt, "chat", message)
     return rt.state
 
 
