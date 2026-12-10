@@ -92,6 +92,72 @@ class BrandGuidelines(BaseModel):
     fonts: list[str] = Field(default_factory=list)
 
 
+class Competitor(BaseModel):
+    """Concurrent ou entreprise de référence. Les champs « mesurés » sont remplis par l'application, pas par l'IA."""
+    name: str
+    website: Optional[str] = None
+    address: Optional[str] = None
+    match: Optional[str] = None               # direct (mêmes services) | similar (services proches)
+    services: list[str] = Field(default_factory=list)          # services proposés, libellés courts et normalisés
+    positioning: Optional[str] = None         # promesse / positionnement / cible
+    strengths: list[str] = Field(default_factory=list)
+    weaknesses: list[str] = Field(default_factory=list)
+    price_level: Optional[str] = None         # €, €€, €€€ ou « non communiqué »
+    tone: Optional[str] = None                # ton éditorial (chaleureux, expert, premium...)
+    site_features: list[str] = Field(default_factory=list)     # rubriques / fonctions du site (devis en ligne, galerie, prise de RDV...)
+    standout: list[str] = Field(default_factory=list)          # ce qui est réutilisable chez cette entreprise (références uniquement)
+    social: list[Social] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+    # --- mesuré par l'application
+    rank: Optional[int] = None
+    distance_km: Optional[float] = None
+    rating: Optional[float] = None
+    rating_count: Optional[int] = None
+    popularity_score: Optional[float] = None  # 0..1
+    proximity_score: Optional[float] = None   # 0..1
+    rank_score: Optional[float] = None        # 0..1
+    maps_url: Optional[str] = None
+    colors: list[GuidelineColor] = Field(default_factory=list)
+    fonts: list[str] = Field(default_factory=list)
+
+
+class SectorInsights(BaseModel):
+    """Synthèse : ce qu'il faut retenir pour le projet du client."""
+    summary: Optional[str] = None
+    common_services: list[str] = Field(default_factory=list)
+    services_missing_for_client: list[str] = Field(default_factory=list)
+    typical_site_sections: list[str] = Field(default_factory=list)
+    tone_of_voice: Optional[str] = None
+    price_positioning: Optional[str] = None
+    design_trends: list[str] = Field(default_factory=list)
+    differentiators: list[str] = Field(default_factory=list)   # ce qui pourrait distinguer le client
+    gaps_opportunities: list[str] = Field(default_factory=list)
+    recommendations: list[str] = Field(default_factory=list)   # idées concrètes à reprendre pour le site / les supports
+    # --- mesuré par l'application
+    color_trends: list[dict] = Field(default_factory=list)     # familles de couleurs dominantes
+    font_trends: list[str] = Field(default_factory=list)
+    client_color_position: Optional[str] = None
+
+
+class Competition(BaseModel):
+    area: Optional[str] = None
+    criteria: Optional[str] = None
+    competitors: list[Competitor] = Field(default_factory=list)
+    insights: SectorInsights = Field(default_factory=SectorInsights)
+
+
+class BestInSector(BaseModel):
+    criteria: Optional[str] = None
+    companies: list[Competitor] = Field(default_factory=list)
+    insights: SectorInsights = Field(default_factory=SectorInsights)
+
+
+class Inspiration(BaseModel):
+    competition: Optional[Competition] = None
+    best_in_sector: Optional[BestInSector] = None
+    notes: Optional[str] = None
+
+
 class SourceImage(BaseModel):
     raw_text: Optional[str] = None
     logo_local_path: Optional[str] = None
@@ -116,6 +182,7 @@ class BrandKit(BaseModel):
     social: list[Social] = Field(default_factory=list)
     source_image: Optional[SourceImage] = None
     brand_guidelines: Optional[BrandGuidelines] = None   # null si ni site, ni logo exploitable
+    inspiration: Optional[Inspiration] = None             # concurrence + meilleurs du secteur (calculé après l'agent)
     meta: Meta = Field(default_factory=Meta)
 
 
@@ -125,8 +192,25 @@ SERVER_BRANDING_FIELDS = ("logo_source", "logo_svg_url", "logo_svg", "logo_png_u
 def reset_server_fields(kit: "BrandKit") -> None:
     """Efface ce que l'IA aurait pu écrire dans les champs calculés par l'application."""
     kit.brand_guidelines = None
+    kit.inspiration = None
     for f in SERVER_BRANDING_FIELDS:
         setattr(kit.branding, f, None)
+
+
+SERVER_COMPETITOR_FIELDS = ("rank", "distance_km", "rating", "rating_count", "popularity_score", "proximity_score",
+                            "rank_score", "maps_url", "colors", "fonts")
+SERVER_INSIGHT_FIELDS = ("color_trends", "font_trends", "client_color_position")
+
+
+def inspiration_draft_schema() -> dict:
+    """Schéma que l'IA remplit pour la phase « inspiration » (sans les champs mesurés par l'application)."""
+    schema = Inspiration.model_json_schema()
+    defs = schema.get("$defs", {})
+    for f in SERVER_COMPETITOR_FIELDS:
+        defs["Competitor"]["properties"].pop(f, None)
+    for f in SERVER_INSIGHT_FIELDS:
+        defs["SectorInsights"]["properties"].pop(f, None)
+    return _flatten(schema, defs)
 
 
 def simplified_json_schema() -> dict:
@@ -136,9 +220,14 @@ def simplified_json_schema() -> dict:
     # champs calculés par l'application : on ne les montre pas à l'IA
     schema["properties"].pop("brand_guidelines", None)
     schema["properties"].pop("source_image", None)
+    schema["properties"].pop("inspiration", None)
     for f in SERVER_BRANDING_FIELDS:
         defs["Branding"]["properties"].pop(f, None)
 
+    return _flatten(schema, defs)
+
+
+def _flatten(schema: dict, defs: dict) -> dict:
     def clean(node):
         if isinstance(node, list):
             return [clean(x) for x in node]

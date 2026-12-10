@@ -96,8 +96,21 @@ async def analyze_image(image_bytes: bytes, mime: str = "image/jpeg") -> dict:
             area = (box[2] - box[0]) * (box[3] - box[1])
             if area > 0.85 and image_type != "logo":  # toute la carte : ce n'est pas le logo
                 return False
-            crop = crop_box(full, box, 0.06)
-            if min(crop.size) < 30 or not _logo_crop_ok(crop):
+            crop = None
+            for margin in (0.06, 0.15, 0.30):  # on élargit tant que le logo touche le bord (donc coupé)
+                c = crop_box(full, box, margin)
+                if min(c.size) < 30:
+                    return False
+                try:
+                    touches = prepare(c).get("touches_border", False)
+                except Exception:  # noqa: BLE001
+                    continue
+                if crop is None:
+                    crop = c
+                if not touches:
+                    crop = c
+                    break
+            if crop is None:
                 return False
             name = f"logo_{uuid.uuid4().hex[:8]}.png"
             crop.save(UPLOAD_DIR / name)
