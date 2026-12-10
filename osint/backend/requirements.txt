@@ -10,3 +10,5 @@ crawl4ai
 yt-dlp
 numpy
 vtracer>=1.0
+scipy>=1.10
+potracer>=0.0.4

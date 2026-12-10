@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from llm import agent_client, AGENT_MODEL
 from schema import BrandKit, SourceImage, reset_server_fields
 from branding import enrich_branding
+from inspiration import build_inspiration
 from tools.registry import TOOLS, run_tool, to_text
 
 MAX_STEPS = 14
@@ -104,6 +105,10 @@ async def run_agent(user_text: str, image_facts: dict | None, emit) -> BrandKit 
                         await enrich_branding(kit, image_facts, emit)
                     except Exception as e:  # noqa: BLE001 - jamais bloquant : on livre la fiche quoi qu'il arrive
                         await emit({"type": "info", "msg": f"Logo / charte graphique non calculés : {type(e).__name__}: {str(e)[:150]}"})
+                    try:
+                        await build_inspiration(kit, emit)
+                    except Exception as e:  # noqa: BLE001 - section facultative
+                        await emit({"type": "info", "msg": f"Inspiration non calculée : {type(e).__name__}: {str(e)[:150]}"})
                     await emit({"type": "final", "data": kit.model_dump()})
                     return kit
                 except ValidationError as e:
