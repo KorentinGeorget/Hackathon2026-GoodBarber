@@ -65,9 +65,9 @@ async def health():
         pass
     vector, vector_error = True, None
     try:
-        import vtracer  # noqa: F401
+        import potrace, scipy  # noqa: F401,E401
     except Exception as e:  # noqa: BLE001
-        vector, vector_error = False, f"{type(e).__name__}: {e} -> lance : pip install vtracer (dans le .venv du projet)"
+        vector, vector_error = False, f"{type(e).__name__}: {e} -> lance : pip install potracer scipy (dans le .venv du projet)"
     return {"searxng": searx, "vectorizer": vector, "vectorizer_error": vector_error,
             "agent_model": bool(llm.AGENT_MODEL and llm.agent_client.api_key not in ("", "none")),
             "vision_model": bool(llm.VISION_MODEL and llm.vision_client.api_key not in ("", "none")),

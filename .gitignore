@@ -40,5 +40,12 @@ Thumbs.db
 *.log
 
 # GoodBarber MCP OAuth tokens (one-time sign-in) and tool dump
+backend/.mcp/
 backend/.goodbarber_mcp.json
 backend/.goodbarber_mcp_tools.json
+
+# OSINT local runtime
+osint/.venv/
+osint/.env
+osint/backend/uploads/*
+!osint/backend/uploads/.gitkeep

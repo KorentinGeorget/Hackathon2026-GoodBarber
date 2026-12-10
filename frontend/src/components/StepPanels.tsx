@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
@@ -674,31 +674,70 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
 /* ============================================================================
  * Agent (GoodBarber MCP): live steps, build, chat
  * ========================================================================== */
-function AgentSteps({ session }: { session: SessionState }) {
-  const steps = session.agent_steps;
-  if (steps.length === 0) return null;
+function BuildMilestones({ session }: { session: SessionState }) {
+  const milestones = session.agent_milestones ?? [];
+  if (milestones.length === 0) return null;
   return (
-    <Card className="no-scrollbar max-h-[320px] divide-y divide-gb-line overflow-y-auto">
-      {steps.map((st) => (
-        <div key={st.id} className="flex items-start gap-3 px-5 py-3">
-          <span className="mt-0.5 shrink-0">
-            {st.status === "done" ? (
+    <Card className="divide-y divide-gb-line">
+      {milestones.map((ms) => (
+        <div key={ms.id} className="flex items-start gap-3.5 px-5 py-3.5">
+          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+            {ms.status === "done" ? (
               <Check className="h-4 w-4 text-gb-coral-text" strokeWidth={3} />
-            ) : st.status === "failed" ? (
+            ) : ms.status === "failed" ? (
               <X className="h-4 w-4 text-gb-alert-text" strokeWidth={2.5} />
+            ) : ms.status === "running" ? (
+              <Loader2 className="h-4 w-4 animate-spin text-gb-coral-text" />
             ) : (
-              <Loader2 className="h-4 w-4 animate-spin text-gb-ink-subtle" />
+              <span className="h-2.5 w-2.5 rounded-full border-2 border-gb-border" />
             )}
           </span>
           <div className="min-w-0">
-            <p className="text-sm text-gb-ink">{st.label}</p>
-            {st.status === "failed" && st.detail && (
-              <p className="mt-0.5 line-clamp-2 text-xs text-gb-ink-subtle">{st.detail}</p>
-            )}
+            <p
+              className={`text-[15px] font-semibold ${
+                ms.status === "pending" ? "text-gb-ink-subtle" : "text-gb-ink"
+              }`}
+            >
+              {ms.label}
+            </p>
+            {ms.detail && <p className="mt-0.5 text-sm text-gb-ink-muted">{ms.detail}</p>}
           </div>
         </div>
       ))}
     </Card>
+  );
+}
+
+function AgentSteps({ session }: { session: SessionState }) {
+  const steps = session.agent_steps;
+  if (steps.length === 0) return null;
+  return (
+    <details className="group/log rounded-[20px] border border-gb-line bg-white">
+      <summary className="cursor-pointer select-none px-5 py-3 text-sm font-medium text-gb-ink-muted hover:text-gb-ink">
+        Détails techniques
+      </summary>
+      <div className="no-scrollbar max-h-[220px] divide-y divide-gb-line overflow-y-auto border-t border-gb-line">
+        {steps.map((st) => (
+          <div key={st.id} className="flex items-start gap-3 px-5 py-2.5">
+            <span className="mt-0.5 shrink-0">
+              {st.status === "done" ? (
+                <Check className="h-3.5 w-3.5 text-gb-coral-text" strokeWidth={3} />
+              ) : st.status === "failed" ? (
+                <X className="h-3.5 w-3.5 text-gb-alert-text" strokeWidth={2.5} />
+              ) : (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-gb-ink-subtle" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs text-gb-ink-muted">{st.label}</p>
+              {st.status === "failed" && st.detail && (
+                <p className="mt-0.5 line-clamp-2 text-xs text-gb-ink-subtle">{st.detail}</p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -765,8 +804,8 @@ export function StepBuildPanel({
       <Card className="bg-gb-peach-card p-7">
         <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-7 w-auto" />
         <p className="mt-3 text-[15px] text-gb-ink-muted">
-          L&apos;agent remet « {appName} » à zéro (les pages actuelles sont retirées), puis construit
-          votre app en suivant votre approche. Comptez quelques minutes.
+          L&apos;agent prépare « {appName} » directement dans GoodBarber : visuels, identité,
+          navigation, rubriques et page d&apos;accueil.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button
@@ -816,6 +855,7 @@ export function StepBuildPanel({
         </Card>
       )}
 
+      <BuildMilestones session={session} />
       <AgentSteps session={session} />
     </PanelShell>
   );
@@ -952,7 +992,7 @@ export function StepChatPanel({
           </div>
         ) : (
           <div className="space-y-4">
-            {session.chat_history.map((msg) =>
+            {session.chat_history.map((msg, idx) =>
               msg.role === "user" ? (
                 <motion.div
                   key={msg.id}
@@ -975,8 +1015,28 @@ export function StepChatPanel({
                   <AgentAvatar />
                   <div className="min-w-0">
                     <p className="mb-1.5 text-[13px] font-semibold text-gb-ink-subtle">Agent GoodBarber</p>
-                    <div className="rounded-[20px] rounded-tl-md bg-gb-peach-card px-5 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap text-gb-ink">
-                      {msg.content}
+                    <div className="rounded-[20px] rounded-tl-md bg-gb-peach-card px-5 py-3.5 text-[15px] leading-relaxed text-gb-ink">
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      {/* Last reply, once the agent is done: confirm it landed in GoodBarber */}
+                      {idx === session.chat_history.length - 1 && !running && (
+                        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[#F3DCCB] pt-2.5 text-[13px]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-gb-coral-text">
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                            Appliqué dans GoodBarber
+                          </span>
+                          {session.preview_url && (
+                            <a
+                              href={session.preview_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-gb-ink hover:underline"
+                            >
+                              Voir l&apos;aperçu
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -993,18 +1053,32 @@ export function StepChatPanel({
                   <p className="mb-1.5 text-[13px] font-semibold text-gb-ink-subtle">
                     Agent GoodBarber · travaille dans votre app
                   </p>
-                  <div className="inline-flex items-center gap-1.5 rounded-[20px] rounded-tl-md bg-gb-peach-card px-5 py-4" aria-label="L'agent travaille">
-                    {[0, 1, 2].map((d) => (
+                  <div className="inline-flex max-w-full items-center gap-3 rounded-[20px] rounded-tl-md bg-gb-peach-card px-5 py-3.5">
+                    <span className="inline-flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                      {[0, 1, 2].map((d) => (
+                        <motion.span
+                          key={d}
+                          className="h-2 w-2 rounded-full bg-gb-coral"
+                          animate={reduced ? undefined : { y: [0, -5, 0], opacity: [0.5, 1, 0.5] }}
+                          transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15, ease: "easeInOut" }}
+                        />
+                      ))}
+                    </span>
+                    {/* What the agent is doing right now (latest step) */}
+                    <AnimatePresence mode="wait" initial={false}>
                       <motion.span
-                        key={d}
-                        className="h-2 w-2 rounded-full bg-gb-coral"
-                        animate={reduced ? undefined : { y: [0, -5, 0], opacity: [0.5, 1, 0.5] }}
-                        transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15, ease: "easeInOut" }}
-                      />
-                    ))}
-                  </div>
-                  <div className="mt-3">
-                    <AgentSteps session={session} />
+                        key={session.agent_steps.length}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="truncate text-sm text-gb-ink-muted"
+                      >
+                        {session.agent_steps.length > 0
+                          ? session.agent_steps[session.agent_steps.length - 1].label
+                          : "L'agent applique votre demande dans GoodBarber…"}
+                      </motion.span>
+                    </AnimatePresence>
                   </div>
                 </div>
               </motion.div>

@@ -111,6 +111,58 @@ function handle(ev) {
   else if (ev.type === "final") { lastResult = ev.data; render(ev.data); }
 }
 
+
+// ---------- inspiration : concurrence + meilleurs du secteur ----------
+const list = a => (a || []).length ? `<ul class="list-disc pl-5 space-y-0.5">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+function insightsHtml(ins) {
+  if (!ins) return "";
+  const row = (t, body) => body ? `<div class="mt-2"><div class="text-xs font-semibold text-slate-500 uppercase">${t}</div><div class="text-sm text-slate-700">${body}</div></div>` : "";
+  const trends = (ins.color_trends || []).filter(t => /^#[0-9a-f]{6}$/i.test(t.typical_hex || "")).map(t =>
+    `<span class="inline-flex items-center gap-1 mr-3"><span class="inline-block w-4 h-4 rounded border" style="background:${esc(t.typical_hex)}"></span>${esc(t.family)} <span class="text-slate-500">${esc(t.used_by)}/${esc(t.out_of)}</span></span>`).join("");
+  return `<div class="mt-3 rounded-lg bg-amber-50 border border-amber-200 p-3">
+    <div class="font-medium text-amber-900 text-sm">À retenir</div>
+    ${ins.summary ? `<p class="text-sm text-slate-700 mt-1">${esc(ins.summary)}</p>` : ""}
+    ${row("Couleurs dominantes (mesurées)", trends)}
+    ${row("Position de la couleur du client", esc(ins.client_color_position))}
+    ${row("Polices fréquentes", (ins.font_trends || []).map(esc).join(", "))}
+    ${row("Services courants", list(ins.common_services))}
+    ${row("Services absents chez le client", list(ins.services_missing_for_client))}
+    ${row("Rubriques typiques du site", list(ins.typical_site_sections))}
+    ${row("Ton", esc(ins.tone_of_voice))}${row("Prix", esc(ins.price_positioning))}
+    ${row("Tendances visuelles", list(ins.design_trends))}
+    ${row("Pour se différencier", list(ins.differentiators))}
+    ${row("Opportunités", list(ins.gaps_opportunities))}
+    ${row("Recommandations", list(ins.recommendations))}</div>`;
+}
+function companyCard(c, ref) {
+  const sw = (c.colors || []).filter(x => /^#[0-9a-f]{6}$/i.test(x.hex || "")).map(x => `<span class="inline-block w-5 h-5 rounded border" title="${esc(x.hex)}" style="background:${esc(x.hex)}"></span>`).join("");
+  const meta = [c.rank ? "#" + c.rank : "", c.match ? (c.match === "direct" ? "concurrent direct" : "services proches") : "",
+    c.distance_km != null ? c.distance_km + " km" : "", c.rating ? c.rating + "/5 (" + (c.rating_count || "?") + " avis)" : "",
+    c.price_level || ""].filter(Boolean).map(esc).join(" · ");
+  return `<div class="border rounded-lg p-3 bg-white"><div class="flex justify-between gap-2"><div class="font-semibold">${esc(c.name)}</div><div class="text-xs text-slate-500 text-right">${meta}</div></div>
+    <div class="text-xs">${safeUrl(c.website) ? link(c.website) : ""} ${safeUrl(c.maps_url) ? " · " + link(c.maps_url, "carte") : ""}</div>
+    ${c.address ? `<div class="text-xs text-slate-500">${esc(c.address)}</div>` : ""}
+    ${c.positioning ? `<p class="text-sm mt-1">${esc(c.positioning)}</p>` : ""}
+    ${(c.services || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Services :</span> ${c.services.map(esc).join(", ")}</div>` : ""}
+    ${(c.strengths || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Points forts :</span> ${c.strengths.map(esc).join(" ; ")}</div>` : ""}
+    ${(c.weaknesses || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Faiblesses :</span> ${c.weaknesses.map(esc).join(" ; ")}</div>` : ""}
+    ${(c.site_features || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Site :</span> ${c.site_features.map(esc).join(", ")}</div>` : ""}
+    ${(c.standout || []).length ? `<div class="text-xs mt-1 text-emerald-800"><span class="font-medium">À réutiliser :</span> ${c.standout.map(esc).join(" ; ")}</div>` : ""}
+    ${c.tone ? `<div class="text-xs mt-1"><span class="text-slate-500">Ton :</span> ${esc(c.tone)}</div>` : ""}
+    ${sw ? `<div class="flex gap-1 mt-2 items-center">${sw}<span class="text-xs text-slate-500 ml-1">${(c.fonts || []).map(esc).join(", ")}</span></div>` : ""}</div>`;
+}
+function inspirationHtml(insp) {
+  if (!insp) return "";
+  let h = "";
+  const co = insp.competition, bs = insp.best_in_sector;
+  if (co && (co.competitors || []).length) h += sec("Inspiration · Concurrence", `<div class="text-xs text-slate-500 mb-2">${esc(co.criteria || "")}${co.area ? " Zone : " + esc(co.area) + "." : ""}</div>
+    <div class="grid gap-3">${co.competitors.map(c => companyCard(c)).join("")}</div>${insightsHtml(co.insights)}`);
+  if (bs && (bs.companies || []).length) h += sec("Inspiration · Meilleurs du secteur", `<div class="text-xs text-slate-500 mb-2">${esc(bs.criteria || "")}</div>
+    <div class="grid gap-3">${bs.companies.map(c => companyCard(c, true)).join("")}</div>${insightsHtml(bs.insights)}`);
+  if (insp.notes) h += `<p class="text-xs text-slate-500 mt-2">${esc(insp.notes)}</p>`;
+  return h;
+}
+
 // ---------- rendu Brand Kit ----------
 const sec = (title, body) => body ? `<section class="mt-5"><h3 class="font-semibold text-slate-700 mb-2">${title}</h3>${body}</section>` : "";
 function render(d) {
@@ -172,6 +224,7 @@ function render(d) {
   h += sec("Coordonnées", rows.length ? `<dl class="text-sm grid grid-cols-[110px_1fr] gap-y-1">${rows.map(r => `<dt class="text-slate-500">${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>` : "");
   h += sec("Horaires", (d.hours || []).length ? `<table class="text-sm">${d.hours.map(x => `<tr><td class="pr-4 text-slate-500">${esc(x.day)}</td><td>${esc([x.open, x.close].filter(Boolean).join(" – ") || "Fermé / non précisé")}</td></tr>`).join("")}</table>` : "");
   h += sec("Services", (d.services || []).length ? `<ul class="text-sm space-y-1">${d.services.map(s => `<li><b>${esc(s.title)}</b>${s.description ? " — " + esc(s.description) : ""}</li>`).join("")}</ul>` : "");
+  h += inspirationHtml(d.inspiration);
   h += sec("Réseaux sociaux", (d.social || []).length ? `<div class="flex flex-wrap gap-2">${d.social.map(s => `<span class="px-2 py-1 rounded-full bg-indigo-50 text-sm">${esc(s.network)} : ${safeUrl(s.url) ? link(s.url, s.handle || s.url) : esc(s.handle)}</span>`).join("")}</div>` : "");
   h += sec("Photos", (md.photos || []).length ? `<div class="grid grid-cols-2 md:grid-cols-3 gap-3">${md.photos.map(p => `<figure class="text-xs">
       ${safeUrl(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(p.url)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="h-28 w-full object-cover rounded border"></a>` : ""}

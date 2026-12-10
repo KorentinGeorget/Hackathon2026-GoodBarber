@@ -101,6 +101,19 @@ export interface CompetitorItem {
   gap_opportunity: string;
 }
 
+export interface OsintPhoto {
+  url: string;
+  description?: string | null;
+  kind?: string | null;
+  source_url?: string | null;
+}
+
+export interface OsintSocial {
+  network: string;
+  url?: string | null;
+  handle?: string | null;
+}
+
 export interface OsintBundle {
   bundle_id: string;
   business_name: string;
@@ -116,6 +129,12 @@ export interface OsintBundle {
   competitors: CompetitorItem[];
   raw_notes: string | null;
   prompt_injection_flags: string[];
+  logo_url?: string | null;
+  logo_background_hex?: string | null;
+  brand_colors?: string[];
+  brand_fonts?: string[];
+  media_photos?: OsintPhoto[];
+  social_links?: OsintSocial[];
 }
 
 export interface CategoryCompleteness {
@@ -311,6 +330,7 @@ export interface SessionState {
   agent_status: "idle" | "running" | "done" | "failed";
   agent_task: "build" | "chat" | null;
   agent_steps: AgentStep[];
+  agent_milestones?: AgentStep[];
   app_built: boolean;
   preview_url: string | null;
   preview_expires_at: string | null;
@@ -320,7 +340,7 @@ export interface SessionState {
 export interface AgentStep {
   id: string;
   label: string;
-  status: "running" | "done" | "failed";
+  status: "pending" | "running" | "done" | "failed";
   detail: string;
   timestamp: string;
 }

@@ -108,6 +108,26 @@ def auto_locate_logo(img: Image.Image) -> Box | None:
     mx, mn = rgb.max(axis=2), rgb.min(axis=2)
     sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
 
+    # 1) priorité aux aplats franchement colorés (logo sur carte blanche/moquette/bureau gris)
+    chroma_raw = np.asarray(Image.fromarray((((sat > 0.35) & (mx > 40)) * 255).astype(np.uint8), "L")
+                            .filter(ImageFilter.MedianFilter(3))) > 127
+    chroma = np.asarray(Image.fromarray((chroma_raw * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(3))) > 127
+    cbest, cscore = None, 0.0
+    for comp in _components(chroma):
+        ys, xs = np.divmod(comp, w)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        bw, bh = x1 - x0, y1 - y0
+        solid = float(chroma_raw[y0:y1, x0:x1].sum())
+        frac = solid / (h * w)
+        if frac < 0.004 or frac > 0.5 or max(bw / bh, bh / bw) > 4.5 or solid / (bw * bh) < 0.4:
+            continue  # un aplat plein (logo), pas un dessin au trait
+        touches = x0 <= 0 or y0 <= 0 or x1 >= w or y1 >= h
+        score = frac * (0.5 if touches else 1.0)
+        if score > cscore:
+            cbest, cscore = (float(x0 / w), float(y0 / h), float(x1 / w), float(y1 / h)), score
+    if cbest:
+        return cbest
+
     best, best_score = None, 0.0
     for comp in _components(merged):
         ys, xs = np.divmod(comp, w)

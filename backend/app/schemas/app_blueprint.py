@@ -187,11 +187,11 @@ class TimelineStep(BaseModel):
 
 
 class AgentStep(BaseModel):
-    """One MCP tool call made by the GoodBarber agent, shown live in the studio."""
+    """One MCP tool call or build milestone, shown live in the studio."""
 
     id: str
     label: str
-    status: Literal["running", "done", "failed"]
+    status: Literal["pending", "running", "done", "failed"]
     detail: str = ""
     timestamp: str
 
@@ -228,6 +228,7 @@ class SessionState(BaseModel):
     agent_status: Literal["idle", "running", "done", "failed"] = "idle"
     agent_task: Literal["build", "chat"] | None = None
     agent_steps: list[AgentStep] = Field(default_factory=list)
+    agent_milestones: list[AgentStep] = Field(default_factory=list)
     app_built: bool = False
     preview_url: str | None = None
     preview_expires_at: str | None = None

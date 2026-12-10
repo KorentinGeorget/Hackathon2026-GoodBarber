@@ -5,7 +5,7 @@ from llm import GOOGLE_PLACES_API_KEY, USER_AGENT
 FIELDS = ",".join([
     "places.id", "places.displayName", "places.formattedAddress", "places.nationalPhoneNumber",
     "places.websiteUri", "places.googleMapsUri", "places.rating", "places.userRatingCount",
-    "places.regularOpeningHours.weekdayDescriptions", "places.reviews",
+    "places.regularOpeningHours.weekdayDescriptions", "places.reviews", "places.location",
 ])
 
 
@@ -31,6 +31,8 @@ async def _google(query: str) -> dict:
             "rating_count": p.get("userRatingCount"),
             "opening_hours": (p.get("regularOpeningHours") or {}).get("weekdayDescriptions"),
             "reviews": reviews,
+            "latitude": (p.get("location") or {}).get("latitude"),
+            "longitude": (p.get("location") or {}).get("longitude"),
         })
     return {"source": "google_places", "places": out}
 

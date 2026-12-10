@@ -44,7 +44,7 @@ else:
 section("Modules Python")
 MODULES = [("fastapi", "fastapi"), ("uvicorn", "uvicorn"), ("multipart", "python-multipart"), ("openai", "openai"),
            ("httpx", "httpx"), ("pydantic", "pydantic"), ("dotenv", "python-dotenv"), ("PIL", "pillow"),
-           ("numpy", "numpy"), ("vtracer", "vtracer"), ("playwright", "playwright"), ("crawl4ai", "crawl4ai"),
+           ("numpy", "numpy"), ("scipy", "scipy"), ("potrace", "potracer"), ("vtracer", "vtracer"), ("playwright", "playwright"), ("crawl4ai", "crawl4ai"),
            ("yt_dlp", "yt-dlp")]
 for mod, pipname in MODULES:
     try:
@@ -61,13 +61,14 @@ for mod, pipname in MODULES:
 section("Vectorisation du logo (SVG)")
 try:
     import numpy as np
-    from tools.logo_vector import trace_svg
-    px = np.zeros((40, 40, 4), dtype=np.uint8)
-    px[8:32, 8:32] = (200, 30, 30, 255)
-    svg = trace_svg(px)
-    ok("vtracer trace un test correctement") if svg.startswith("<svg") else ko("vtracer renvoie un SVG inattendu", "pip install -U vtracer")
+    from tools.logo_vector import trace_geometric
+    labels = -np.ones((60, 60), dtype=np.int32)
+    labels[10:50, 10:50] = 0
+    labels[22:38, 22:38] = 1
+    svg = trace_geometric(labels, [{"hex": "#C81E1E"}, {"hex": "#111111"}])
+    ok("tracé géométrique (potracer + scipy) fonctionne") if svg.startswith("<svg") and "<path" in svg else ko("tracé géométrique : SVG inattendu", "pip install -U potracer scipy")
 except Exception as e:  # noqa: BLE001
-    ko(f"trace SVG impossible : {type(e).__name__}: {e}", "python -m pip install -U vtracer")
+    ko(f"tracé géométrique impossible : {type(e).__name__}: {e}", "python -m pip install -U potracer scipy   (ou relance install.bat)")
 
 # --------------------------------------------------------------------------- navigateur
 section("Navigateur Playwright (couleurs du site, Crawl4AI)")

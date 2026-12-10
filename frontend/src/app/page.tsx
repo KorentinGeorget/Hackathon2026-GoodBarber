@@ -292,15 +292,29 @@ export default function HomePage() {
   const handleSendChat = (message: string) =>
     session && runAgent(() => sendAgentMessage(session.session_id, message), "Message non envoyé.");
 
-  // Poll the session while the agent works in GoodBarber (live step list).
+  // Poll the session while the agent works in GoodBarber (anti-stale sequence guard).
   const agentRunning = session?.agent_status === "running";
   const sessionId = session?.session_id;
   useEffect(() => {
     if (!agentRunning || !sessionId) return;
-    const timer = setInterval(() => {
-      getSession(sessionId).then(setSession).catch(() => {});
-    }, 1500);
-    return () => clearInterval(timer);
+    let cancelled = false;
+    let lastSent = 0;
+    let lastApplied = 0;
+    const poll = () => {
+      const seq = ++lastSent;
+      getSession(sessionId)
+        .then((fresh) => {
+          if (cancelled || seq < lastApplied) return;
+          lastApplied = seq;
+          setSession(fresh);
+        })
+        .catch(() => {});
+    };
+    const timer = setInterval(poll, 1200);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, [agentRunning, sessionId]);
 
   const canGoNext =

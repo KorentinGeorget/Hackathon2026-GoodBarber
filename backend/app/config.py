@@ -18,7 +18,13 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_intake_model: str = "gemini-3.5-flash-lite"
     gemini_architect_model: str = "gemini-3.8-flash"
+    gemini_image_model: str = "gemini-3.1-flash-image"
+    enable_image_generation: bool = True
     enable_gemini_grounding: bool = False
+
+    # OSINT BrandKit API (optional local/remote colleague service)
+    osint_api_url: str = ""
+    osint_api_key: str = ""
 
     # GoodBarber Builder API v1 & MCP v2
     goodbarber_api_key: str = ""
