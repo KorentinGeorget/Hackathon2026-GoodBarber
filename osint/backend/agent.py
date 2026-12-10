@@ -7,6 +7,7 @@ from schema import BrandKit, SourceImage, reset_server_fields
 from branding import enrich_branding
 from inspiration import build_inspiration
 from news_search import enrich_news
+from client_research import research_client
 from tools.registry import TOOLS, run_tool, to_text
 
 MAX_STEPS = 22
@@ -41,6 +42,7 @@ Règles strictes :
 - contact.website : le site OFFICIEL de l'entreprise (pas Facebook, Instagram, annuaire...), sinon null.
 - La charte graphique (couleurs, polices) est calculée automatiquement après ta réponse : ne cherche pas les couleurs.
 - Remplis meta.sources avec les URLs réellement utilisées, et meta.confidence entre 0 et 1.
+- identity.aliases : note les autres noms de l'entreprise (enseigne, groupe, ancien nom) : ils servent à retrouver articles et profils.
 - Adapte la langue de recherche (paramètre language des outils) et le contexte au PAYS de l'entreprise : elle n'est pas forcément française.
 - Réponds en français. Sois économe : pas d'appels d'outils inutiles ni répétés."""
 
@@ -113,11 +115,12 @@ async def run_agent(user_text: str, image_facts: dict | None, emit) -> BrandKit 
                         await enrich_branding(kit, image_facts, emit)
                     except Exception as e:  # noqa: BLE001 - jamais bloquant : on livre la fiche quoi qu'il arrive
                         await emit({"type": "info", "msg": f"Logo / charte graphique non calculés : {type(e).__name__}: {str(e)[:150]}"})
-                    await enrich_news(kit, emit)
                     try:
                         await build_inspiration(kit, emit)
                     except Exception as e:  # noqa: BLE001 - section facultative
-                        await emit({"type": "info", "msg": f"Inspiration non calculée : {type(e).__name__}: {str(e)[:150]}"})
+                        await emit({"type": "info", "msg": f"Inspiration non calculée : {type(e).__name__}: {str(e)[:300]}"})
+                    await research_client(kit, emit)
+                    await enrich_news(kit, emit)
                     await emit({"type": "final", "data": kit.model_dump()})
                     return kit
                 except ValidationError as e:

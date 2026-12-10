@@ -9,13 +9,13 @@ FIELDS = ",".join([
 ])
 
 
-async def _google(query: str, lang: str = "fr") -> dict:
+async def _google(query: str, lang: str = "fr", limit: int = 3) -> dict:
     async with httpx.AsyncClient(timeout=25) as client:
         r = await client.post(
             "https://places.googleapis.com/v1/places:searchText",
             headers={"X-Goog-Api-Key": GOOGLE_PLACES_API_KEY, "X-Goog-FieldMask": FIELDS,
                      "Content-Type": "application/json"},
-            json={"textQuery": query, "languageCode": lang, "maxResultCount": 3},
+            json={"textQuery": query, "languageCode": lang, "maxResultCount": max(1, min(int(limit), 20))},
         )
     r.raise_for_status()
     out = []
@@ -37,10 +37,10 @@ async def _google(query: str, lang: str = "fr") -> dict:
     return {"source": "google_places", "places": out}
 
 
-async def _osm(query: str) -> dict:
+async def _osm(query: str, limit: int = 3) -> dict:
     async with httpx.AsyncClient(timeout=25, headers={"User-Agent": USER_AGENT}) as client:
         r = await client.get("https://nominatim.openstreetmap.org/search", params={
-            "q": query, "format": "jsonv2", "addressdetails": 1, "extratags": 1, "limit": 3})
+            "q": query, "format": "jsonv2", "addressdetails": 1, "extratags": 1, "limit": max(1, min(int(limit), 20))})
     r.raise_for_status()
     out = []
     for p in r.json():
@@ -58,17 +58,17 @@ async def _osm(query: str) -> dict:
     return {"source": "openstreetmap", "places": out}
 
 
-async def places_lookup(query: str, language: str = "fr") -> dict:
+async def places_lookup(query: str, language: str = "fr", limit: int = 3) -> dict:
     import re
     language = language if re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2})?", language or "") else "fr"
     try:
         if GOOGLE_PLACES_API_KEY:
-            return await _google(query, language)
-        return await _osm(query)
+            return await _google(query, language, limit)
+        return await _osm(query, limit)
     except Exception as e:  # noqa: BLE001
         if GOOGLE_PLACES_API_KEY:
             try:
-                return await _osm(query)
+                return await _osm(query, limit)
             except Exception:  # noqa: BLE001
                 pass
         return {"error": f"Recherche de lieu impossible : {str(e)[:200]}"}

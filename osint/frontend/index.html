@@ -199,6 +199,52 @@ function clientExtrasHtml(d) {
       ${n.seasonality?.length ? `<div><b>Saisonnalité</b>${list(n.seasonality)}</div>` : ""}${n.events?.length ? `<div><b>Événements</b>${list(n.events)}</div>` : ""}</div>`);
   return h;
 }
+
+function clientResearchHtml(d) {
+  let h = "";
+  const ul = a => list(a);
+  if ((d.trust_signals || []).length) h += sec("Éléments de confiance", `<ul class="text-sm space-y-1">${d.trust_signals.map(t => `<li><b>${esc(t.label)}</b> ${t.kind ? `<span class="text-xs px-1.5 rounded bg-slate-100">${esc(t.kind)}</span>` : ""}${t.detail ? " — " + esc(t.detail) : ""}${t.quote ? `<div class="text-xs text-slate-500 italic">« ${esc(t.quote)} » ${safeUrl(t.source_url) ? link(t.source_url, "source") : ""}</div>` : ""}</li>`).join("")}</ul>`);
+  const cj = d.contact_journey;
+  if (cj && (cj.channels?.length || cj.cta_texts?.length)) h += sec("Parcours de contact", `<div class="text-sm space-y-1">
+    ${cj.channels?.length ? `<div><span class="text-slate-500">Moyens :</span> ${cj.channels.map(esc).join(", ")}</div>` : ""}
+    ${cj.phones?.length ? `<div><span class="text-slate-500">Téléphones :</span> ${cj.phones.map(esc).join(", ")}</div>` : ""}${cj.emails?.length ? `<div><span class="text-slate-500">E-mails :</span> ${cj.emails.map(esc).join(", ")}</div>` : ""}
+    ${cj.booking_links?.length ? `<div><span class="text-slate-500">Réservation :</span> ${cj.booking_links.map(u => link(u)).join(", ")}</div>` : ""}
+    ${cj.forms?.length ? `<div><span class="text-slate-500">Formulaires :</span> ${cj.forms.map(esc).join(" ; ")}</div>` : ""}
+    ${cj.cta_texts?.length ? `<div><span class="text-slate-500">Boutons d'action :</span> ${cj.cta_texts.map(esc).join(" · ")}</div>` : ""}
+    ${cj.response_time_claims?.length ? `<div><span class="text-slate-500">Délais annoncés :</span> ${cj.response_time_claims.map(esc).join(" ; ")}</div>` : ""}${cj.notes ? `<div class="text-xs text-slate-500">${esc(cj.notes)}</div>` : ""}</div>`);
+  const hw = d.how_it_works;
+  if (hw && (hw.steps?.length || hw.terms?.length)) h += sec("Fonctionnement", `<ol class="list-decimal pl-5 text-sm space-y-0.5">${(hw.steps || []).map(x => `<li><b>${esc(x.title)}</b>${x.description ? " — " + esc(x.description) : ""}</li>`).join("")}</ol>${hw.terms?.length ? `<div class="mt-1 text-sm"><span class="text-slate-500">Conditions :</span> ${hw.terms.map(esc).join(" ; ")}</div>` : ""}${safeUrl(hw.source_url) ? `<div class="text-xs">${link(hw.source_url, "source")}</div>` : ""}`);
+  const ab = d.about;
+  if (ab && (ab.history || ab.team?.length || ab.values?.length || ab.mission)) h += sec("Histoire, équipe et valeurs", `<div class="text-sm space-y-1">
+    ${ab.founded_year ? `<div><span class="text-slate-500">Depuis :</span> ${esc(ab.founded_year)}</div>` : ""}${ab.history ? `<p>${esc(ab.history)}</p>` : ""}${ab.mission ? `<div><span class="text-slate-500">Mission :</span> ${esc(ab.mission)}</div>` : ""}
+    ${ab.values?.length ? `<div><span class="text-slate-500">Valeurs :</span> ${ab.values.map(esc).join(", ")}</div>` : ""}
+    ${ab.team?.length ? `<div><span class="text-slate-500">Équipe :</span> ${ab.team.map(p => esc(p.name + (p.role ? " (" + p.role + ")" : ""))).join(", ")}</div>` : ""}${safeUrl(ab.source_url) ? `<div class="text-xs">${link(ab.source_url, "source")}</div>` : ""}</div>`);
+  const bv = d.brand_voice;
+  if (bv && (bv.tone?.length || bv.signature_phrases?.length || bv.taglines?.length || bv.style_notes)) h += sec("Voix de marque observée", `<div class="text-sm space-y-1">
+    ${bv.tone?.length ? `<div><span class="text-slate-500">Ton :</span> ${bv.tone.map(esc).join(", ")}${bv.address_form ? " · " + esc(bv.address_form) : ""}</div>` : ""}${bv.style_notes ? `<div>${esc(bv.style_notes)}</div>` : ""}
+    ${[...(bv.taglines || []), ...(bv.signature_phrases || [])].map(q => `<blockquote class="border-l-4 border-indigo-200 pl-3 italic">${esc(q.text)} ${safeUrl(q.source_url) ? `<span class="not-italic text-xs">${link(q.source_url, "source")}</span>` : ""}</blockquote>`).join("")}</div>`);
+  if ((d.social_activity || []).length) h += sec("Activité sur les réseaux sociaux", `<div class="grid gap-2">${d.social_activity.map(s => `<div class="border rounded p-2 text-sm"><b>${esc(s.network)}</b> ${link(s.url)}
+    ${s.accessible ? "" : `<div class="text-xs text-amber-700">${esc(s.notes || "Page non lisible publiquement.")}</div>`}
+    <div class="text-xs text-slate-600">${[s.followers, s.posting_frequency, s.last_post_date && "dernier post : " + s.last_post_date].filter(Boolean).map(esc).join(" · ")}</div>
+    ${s.content_types?.length ? `<div class="text-xs"><span class="text-slate-500">Contenus :</span> ${s.content_types.map(esc).join(", ")}</div>` : ""}${s.themes?.length ? `<div class="text-xs"><span class="text-slate-500">Thèmes :</span> ${s.themes.map(esc).join(", ")}</div>` : ""}
+    ${s.hashtags?.length ? `<div class="text-xs"><span class="text-slate-500">Hashtags :</span> ${s.hashtags.map(esc).join(" ")}</div>` : ""}</div>`).join("")}</div>`);
+  const pr = d.presence;
+  if (pr && (pr.listings?.length || pr.not_found_on?.length)) h += sec("Annuaires et plateformes", `<div class="text-sm space-y-1">
+    ${(pr.listings || []).map(l => `<div><b>${esc(l.platform)}</b> ${link(l.url, "fiche")} <span class="text-xs text-slate-500">${[l.rating && l.rating + "/5", l.rating_count && l.rating_count + " avis"].filter(Boolean).map(esc).join(" · ")}</span> ${l.phone_matches === false ? "⚠️ téléphone différent" : ""} ${l.address_matches === false ? "⚠️ adresse différente" : ""}</div>`).join("")}
+    ${(pr.nap_notes || []).map(n => `<div class="text-xs text-amber-700">⚠️ ${esc(n)}</div>`).join("")}
+    ${pr.not_found_on?.length ? `<div class="text-xs text-slate-500">Non trouvé sur : ${pr.not_found_on.map(esc).join(", ")} (la fiche peut exister)</div>` : ""}</div>`);
+  const lc = d.languages_clientele;
+  if (lc && (lc.site_languages?.length || lc.languages_offered?.length || lc.clientele?.length)) h += sec("Langues et clientèle", `<div class="text-sm space-y-1">
+    ${lc.site_languages?.length ? `<div><span class="text-slate-500">Langues du site :</span> ${lc.site_languages.map(esc).join(", ")}</div>` : ""}${lc.languages_offered?.length ? `<div><span class="text-slate-500">Langues du service :</span> ${lc.languages_offered.map(esc).join(", ")}</div>` : ""}
+    ${lc.clientele?.length ? `<div><span class="text-slate-500">Clientèle :</span> ${lc.clientele.map(esc).join(", ")}</div>` : ""}${lc.evidence?.length ? `<div class="text-xs text-slate-500">${lc.evidence.map(e => "« " + esc(e) + " »").join(" ")}</div>` : ""}</div>`);
+  const es = d.existing_site;
+  if (es) h += sec("État des lieux du site existant", es.reachable === false ? `<p class="text-sm text-amber-700">${(es.issues || []).map(esc).join(" ")}</p>` : `<div class="text-sm space-y-2">
+    <div class="text-xs text-slate-600">${[es.https != null && (es.https ? "HTTPS" : "pas HTTPS"), es.response_ms != null && es.response_ms + " ms", es.page_weight_kb != null && es.page_weight_kb + " Ko", es.cms, es.language && "langue : " + es.language, es.copyright_year && "© " + es.copyright_year].filter(Boolean).map(esc).join(" · ")}</div>
+    ${es.nav?.length ? `<div><span class="text-slate-500">Menu :</span> ${es.nav.map(esc).join(" · ")}</div>` : ""}
+    ${es.strengths?.length ? `<div><b>Points solides</b>${ul(es.strengths)}</div>` : ""}${es.issues?.length ? `<div><b>À corriger</b>${ul(es.issues)}</div>` : ""}
+    ${es.pages?.length ? `<details><summary class="cursor-pointer text-slate-500">${es.pages.length} page(s) lue(s)</summary>${es.pages.map(p => `<div class="text-xs mt-1">${link(p.url)} — ${esc(p.title || "sans titre")} (${esc(p.words)} mots)</div>`).join("")}</details>` : ""}</div>`);
+  return h;
+}
 function inspirationHtml(insp) {
   if (!insp) return "";
   let h = "";
@@ -272,8 +318,8 @@ function render(d) {
   h += sec("Coordonnées", rows.length ? `<dl class="text-sm grid grid-cols-[110px_1fr] gap-y-1">${rows.map(r => `<dt class="text-slate-500">${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>` : "");
   h += sec("Horaires", (d.hours || []).length ? `<table class="text-sm">${d.hours.map(x => `<tr><td class="pr-4 text-slate-500">${esc(x.day)}</td><td>${esc([x.open, x.close].filter(Boolean).join(" – ") || "Fermé / non précisé")}</td></tr>`).join("")}</table>` : "");
   h += sec("Services", (d.services || []).length ? `<ul class="text-sm space-y-1">${d.services.map(s => `<li><b>${esc(s.title)}</b>${s.description ? " — " + esc(s.description) : ""}</li>`).join("")}</ul>` : "");
-  h += clientExtrasHtml(d) + adviceHtml(d) + inspirationHtml(d.inspiration);
-  h += sec("Réseaux sociaux", (d.social || []).length ? `<div class="flex flex-wrap gap-2">${d.social.map(s => `<span class="px-2 py-1 rounded-full bg-indigo-50 text-sm">${esc(s.network)} : ${safeUrl(s.url) ? link(s.url, s.handle || s.url) : esc(s.handle)}</span>`).join("")}</div>` : "");
+  h += clientResearchHtml(d) + clientExtrasHtml(d) + adviceHtml(d) + inspirationHtml(d.inspiration);
+  h += sec("Réseaux sociaux", (d.social || []).length ? `<div class="flex flex-wrap gap-2">${d.social.map(s => `<span class="px-2 py-1 rounded-full bg-indigo-50 text-sm">${esc(s.network)} : ${safeUrl(s.url) ? link(s.url, s.handle || s.url) : esc(s.handle)}${s.found_via ? ` <small class="text-slate-500">(${esc(s.found_via)})</small>` : ""}</span>`).join("")}</div>` : "");
   h += sec("Photos", (md.photos || []).length ? `<div class="grid grid-cols-2 md:grid-cols-3 gap-3">${md.photos.map(p => `<figure class="text-xs">
       ${safeUrl(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(p.url)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="h-28 w-full object-cover rounded border"></a>` : ""}
       <figcaption class="mt-1 text-slate-600">${esc(p.description || "")}${p.kind ? ` <span class="text-slate-400">(${esc(p.kind)})</span>` : ""}</figcaption></figure>`).join("")}</div>` : "");

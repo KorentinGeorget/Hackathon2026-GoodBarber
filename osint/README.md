@@ -136,3 +136,24 @@ Compte ~2 à 4 minutes et quelques dizaines d'appels IA de plus par recherche.
 ### Logo en ligne et presse locale (v3)
 - **Logo en ligne** : l'application le cherche elle-même (elle ne se fie plus à l'IA) : données structurées du site (JSON-LD), image « logo » de l'en-tête, icône Apple/SVG, page rendue (sites en JavaScript), Wikidata, puis recherche d'images limitée au site officiel. Chaque candidat est téléchargé et vérifié. L'URL proposée par l'IA est aussi vérifiée. Désactivable : `LOGO_SEARCH=0`.
 - **Actualité locale** : repère les journaux de la ville/région (dans la langue du pays), cherche le client dans l'actualité puis directement sur chaque journal (`site:`), vérifie que l'article parle bien du client, et classe la presse locale d'abord. Aucune URL inventée : l'IA ne peut choisir que parmi les résultats trouvés. Désactivable : `NEWS_SEARCH=0`. Nécessite que SearXNG renvoie la catégorie « news » (activée par défaut).
+
+### Recherche approfondie sur le client (v4) — désactivable : `CLIENT_RESEARCH=0`
+Outils exécutés par l'application après l'agent (visibles dans le suivi en direct) :
+- `site_audit` -> `existing_site` : HTTPS, vitesse, poids, mobile, CMS, outils de mesure, données structurées, sitemap, pages et titres, images sans alt, liens cassés, ancienneté (©), points solides / à corriger. Tout est mesuré dans le HTML.
+- (même passage) -> `contact_journey` : téléphones, e-mails, formulaires, réservation en ligne, WhatsApp, chat, boutons d'action, délais de réponse annoncés.
+- `directory_presence` -> `presence` : fiches trouvées (PagesJaunes, Yelp, Tripadvisor... selon le pays), notes, **cohérence nom / adresse / téléphone**.
+- `social_activity` -> `social_activity` : abonnés, hashtags, thèmes, rythme, dernier post quand la page est publique (Facebook / Instagram bloquent souvent : `accessible: false`).
+- `extract_profile` -> `trust_signals`, `how_it_works`, `about`, `brand_voice`, `languages_clientele` : l'IA lit les textes déjà collectés ; **chaque citation, élément de confiance, nom d'équipe ou année est vérifié dans le texte source, sinon supprimé**.
+Chaque concurrent / référence a aussi `trust_signals` et `contact_channels`.
+
+### Inspiration plus robuste (v5)
+- La recherche est faite en **deux demandes séparées** à l'IA (concurrents, puis meilleures entreprises du secteur) : schémas plus légers, un échec n'emporte plus tout.
+- Si l'IA échoue (quota, schéma refusé par le fournisseur...), l'application **bascule sur Google Places / OpenStreetMap** : établissements du même métier autour du client (concurrents) et mieux notés du pays (références), puis mesure notes, distances et couleurs comme d'habitude. La cause de l'échec est affichée en entier dans le suivi.
+- L'inspiration est lancée **juste après la fiche principale**, avant la recherche approfondie sur le client et la presse.
+
+### Réseaux sociaux et presse locale plus efficaces (v6)
+- **Recherche de profils sociaux** (`social_finder`) : Instagram, Facebook, YouTube, TikTok, LinkedIn, X, Pinterest. Sources : liens du site officiel, profils déjà trouvés, recherche `site:instagram.com "nom"`, puis identifiants déduits (`buroplusajaccio`...). Chaque profil est ouvert et **confirmé** (la page cite l'entreprise) ; abonnés et nombre de publications sont lus dans les balises de partage, même derrière un mur de connexion. Le champ `social[].found_via` dit d'où vient le profil.
+- **Noms** : l'application teste toutes les variantes (« Buro+ Ajaccio », « Buro plus Ajaccio », « EBM Group »...) au lieu du nom complet entre guillemets, qui ne correspondait jamais aux articles.
+- **Presse locale** : journaux régionaux connus selon le code postal + journaux découverts par recherche ; interrogés par `site:` ET via leur propre moteur de recherche interne (indépendant de Google).
+- **Moteurs de recherche** : ordre Serper -> Brave -> SearXNG -> DuckDuckGo/Bing (`ddgs`, sans clé). `/api/health` indique les fournisseurs actifs et les moteurs SearXNG en échec. Mettre `SERPER_API_KEY` ou `BRAVE_API_KEY` dans `.env` (gratuit) est le plus efficace. Après mise à jour : relance `install.bat` (nouvelle dépendance `ddgs`).
+- Corrections : e-mails invalides (`#`), CMS tronqué, fiche Google Maps ajoutée à `presence`, analyse texte des concurrents/références (`insights`), second passage si peu de concurrents, site de concurrent qui était un réseau social.

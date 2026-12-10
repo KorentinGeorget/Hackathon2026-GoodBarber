@@ -1,3 +1,4 @@
+import os
 """Serveur web : sert l'interface et expose POST /api/run (flux d'événements en direct)."""
 import asyncio, base64, binascii, json, os, secrets
 from pathlib import Path
@@ -71,7 +72,9 @@ async def health():
     return {"searxng": searx, "vectorizer": vector, "vectorizer_error": vector_error,
             "agent_model": bool(llm.AGENT_MODEL and llm.agent_client.api_key not in ("", "none")),
             "vision_model": bool(llm.VISION_MODEL and llm.vision_client.api_key not in ("", "none")),
-            "google_places": bool(llm.GOOGLE_PLACES_API_KEY)}
+            "google_places": bool(llm.GOOGLE_PLACES_API_KEY),
+            "search_providers": [n for n, k in (("serper", "SERPER_API_KEY"), ("brave", "BRAVE_API_KEY")) if os.environ.get(k)] + ["searxng" if searx else "searxng(hors ligne)", "ddgs"],
+            "searxng_engines_failed": dict(list(__import__("tools.search_web", fromlist=["x"]).LAST_ENGINE_FAILURES.items())[:10])}
 
 
 async def _pipeline(text: str, image_bytes: bytes | None, mime: str, filename: str, emit) -> None:
