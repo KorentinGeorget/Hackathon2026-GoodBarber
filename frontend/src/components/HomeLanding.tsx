@@ -133,39 +133,52 @@ const OFFER = [
     icon: Smartphone,
     tile: "#DFF6FF",
     title: "Apps natives et PWA",
+    group: "setup" as const,
     text: "GoodBarber publie en Swift, Kotlin et PWA. Nous préparons le titre, le sous-titre et les mots-clés de la fiche store.",
   },
   {
     icon: LayoutGrid,
     tile: "#F6F3FC",
     title: "Rubriques du CMS",
+    group: "setup" as const,
     text: "Articles, agenda, carte, photos, formulaires, fidélité : créées et remplies avec vos données sourcées.",
   },
   {
     icon: Bell,
     tile: "#FFF2BD",
     title: "Campagnes push",
+    group: "after" as const,
     text: "Des notifications prêtes à programmer, avec des messages différents en haute et en basse saison.",
   },
   {
     icon: CodeXml,
     tile: "#FFF2E3",
     title: "Module sur mesure",
+    group: "setup" as const,
     text: "Une section Custom Code générée pour votre métier, testée dans l'aperçu avant publication.",
   },
   {
     icon: QrCode,
     tile: "#D1FFF4",
     title: "Kit de lancement",
+    group: "after" as const,
     text: "Affiche QR pour la vitrine, description store et pitch, imprimables dès la fin du parcours.",
   },
   {
     icon: Bot,
     tile: "#FFE9EB",
     title: "Pilotage par conversation",
+    group: "after" as const,
     text: "Après publication, modifiez l'app en langage naturel grâce au serveur MCP GoodBarber.",
   },
 ];
+
+const FILTERS = [
+  { id: "all", label: "Tous" },
+  { id: "setup", label: "Mise en place" },
+  { id: "after", label: "Après la mise en ligne" },
+] as const;
+type FilterId = (typeof FILTERS)[number]["id"];
 
 function focusComposer() {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -185,6 +198,8 @@ export function HomeLanding({
   const storyRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [filter, setFilter] = useState<FilterId>("all");
+  const offers = OFFER.filter((o) => filter === "all" || o.group === filter);
 
   // 1 on wide screens (phone travels left/right), 0 on narrow (phone parks at the bottom).
   const wide = useMotionValue(1);
@@ -366,45 +381,77 @@ export function HomeLanding({
       <section id="offre" className="border-t border-gb-border bg-white py-24">
         <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
           <div className="max-w-2xl">
-            <h2 className="font-heading text-4xl font-extrabold text-gb-ink lg:text-[44px] lg:leading-[1.15]">
+            <h2 className="font-heading text-4xl font-bold text-gb-ink lg:text-[44px] lg:leading-[1.15]">
               Tout ce que GoodBarber sait faire,{" "}
               <span className="gb-highlight">déjà configuré.</span>
             </h2>
-            <p className="mt-4 text-lg text-gb-ink-muted">
+            <p className="mt-4 text-lg text-gb-ink">
               On ne remplace pas GoodBarber : on fait la mise en place à votre
               place, pour que vous ouvriez un back-office déjà prêt.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {OFFER.map((o, i) => {
-              const Icon = o.icon;
+          <div role="tablist" aria-label="Filtrer" className="mt-10 flex flex-wrap gap-3">
+            {FILTERS.map((f) => {
+              const on = filter === f.id;
               return (
-                <motion.article
-                  key={o.title}
-                  initial={reduced ? false : { opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.5, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={reduced ? undefined : { y: -4 }}
-                  className="rounded-[20px] border border-gb-border bg-white p-6 transition-shadow duration-200 hover:shadow-[0_16px_40px_-24px_rgba(28,42,57,0.35)]"
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setFilter(f.id)}
+                  className={`relative rounded-full border-[1.5px] px-6 py-2.5 text-[17px] font-semibold transition-colors duration-200 ${
+                    on ? "border-gb-ink text-white" : "border-gb-line text-gb-ink hover:border-gb-ink"
+                  }`}
                 >
-                  <span
-                    className="flex h-11 w-11 items-center justify-center rounded-[14px]"
-                    style={{ backgroundColor: o.tile }}
-                  >
-                    <Icon className="h-5 w-5 text-gb-ink" />
-                  </span>
-                  <h3 className="mt-5 font-heading text-lg font-bold text-gb-ink">
-                    {o.title}
-                  </h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-gb-ink-muted">
-                    {o.text}
-                  </p>
-                </motion.article>
+                  {on && (
+                    <motion.span
+                      layoutId="offer-filter"
+                      className="absolute inset-[-1.5px] rounded-full bg-gb-ink"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative">{f.label}</span>
+                </button>
               );
             })}
           </div>
+
+          <motion.div layout className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {offers.map((o, i) => {
+                const Icon = o.icon;
+                return (
+                  <motion.article
+                    key={o.title}
+                    layout
+                    initial={reduced ? false : { opacity: 0, y: 28 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.45, delay: (i % 3) * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                    className="group relative overflow-hidden rounded-[24px] bg-gb-peach-card px-7 pt-7 pb-12 transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-26px_rgba(254,108,117,0.7)]"
+                  >
+                    <div className="flex items-center justify-center gap-3">
+                      <Icon className="h-7 w-7 text-gb-ink transition-transform duration-300 group-hover:-rotate-6" strokeWidth={1.75} />
+                      <h3 className="font-heading text-[22px] font-bold text-gb-ink">
+                        {o.title}
+                      </h3>
+                    </div>
+                    <p className="mt-4 text-center text-[15px] leading-relaxed text-gb-ink-muted">
+                      {o.text}
+                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-10 -bottom-10 h-16 rounded-t-[24px] bg-white/70 shadow-[0_-8px_24px_-16px_rgba(28,42,57,0.25)] transition-transform duration-300 group-hover:-translate-y-3"
+                      style={{ backgroundColor: o.tile }}
+                    />
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
@@ -413,7 +460,7 @@ export function HomeLanding({
         <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 rounded-[32px] bg-gb-coral px-8 py-12 lg:flex-row lg:items-center lg:px-14">
           <div>
             <h2 className="font-heading text-3xl font-extrabold text-gb-ink lg:text-4xl">
-              Votre app commence par un nom.
+              Votre app commence <span className="underline decoration-white decoration-4 underline-offset-8">par un nom.</span>
             </h2>
             <p className="mt-2 text-base text-gb-ink/80">
               Essayez avec votre établissement, ou lancez une démo corse.
@@ -422,10 +469,10 @@ export function HomeLanding({
           <button
             type="button"
             onClick={focusComposer}
-            className="inline-flex items-center gap-2 rounded-full bg-gb-ink px-6 py-3 text-sm font-semibold text-white transition-transform duration-150 hover:-translate-y-0.5"
+            className="group inline-flex h-14 items-center gap-3 rounded-full bg-gb-ink px-8 font-heading text-lg font-medium text-white transition-transform duration-200 hover:-translate-y-0.5"
           >
             Commencer
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
         <p className="mx-auto mt-8 max-w-[1280px] text-xs text-gb-ink-subtle">
@@ -450,11 +497,11 @@ function Hero({
 }) {
   return (
     <div>
-      <h1 className="font-heading text-[40px] leading-[1.08] font-extrabold text-gb-ink sm:text-5xl lg:text-[60px]">
+      <h1 className="font-heading text-[40px] leading-[1.08] font-bold text-gb-ink sm:text-5xl lg:text-[60px]">
         Votre app GoodBarber,{" "}
         <span className="gb-highlight">montée pour vous.</span>
       </h1>
-      <p className="mt-5 max-w-[500px] text-lg leading-relaxed text-gb-ink-muted">
+      <p className="mt-5 max-w-[500px] text-lg leading-relaxed text-gb-ink">
         Donnez le nom de votre établissement, un lien ou une photo de votre
         carte. Nous rassemblons vos infos, vérifions chaque source et
         préparons votre app dans GoodBarber.
@@ -467,6 +514,14 @@ function Hero({
           onIngestOsint={onIngestOsint}
         />
       </div>
+      <div
+        aria-label="Disponible sur Android, iOS et PWA"
+        className="mt-7 flex items-center gap-7 font-heading text-[26px] font-bold tracking-tight text-[#B8B0A8]"
+      >
+        <span>Android</span>
+        <span>iOS</span>
+        <span className="italic">PWA</span>
+      </div>
     </div>
   );
 }
@@ -474,7 +529,7 @@ function Hero({
 function ChapterCopy({ chapter }: { chapter: Chapter }) {
   return (
     <div className="rounded-3xl bg-white/80 p-5 backdrop-blur-sm lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-      <h2 className="font-heading text-[30px] leading-[1.12] font-extrabold text-gb-ink lg:text-[44px]">
+      <h2 className="font-heading text-[30px] leading-[1.12] font-bold text-gb-ink lg:text-[44px]">
         {chapter.title}
       </h2>
       <p className="mt-4 text-base leading-relaxed text-gb-ink-muted lg:text-lg">

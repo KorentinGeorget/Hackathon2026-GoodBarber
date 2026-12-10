@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { AnimatePresence, PresenceContext, motion, useReducedMotion } from "framer-motion";
 import {
   Battery,
+  Check,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -32,11 +34,17 @@ import type {
 
 interface LivingPhoneStageProps {
   step: number;
+  /** Bumped by the page on every change to the app: the screen replays its entrance. */
+  updateTick?: number;
   blueprint: AppBlueprint | null;
   completeness: CompletenessScore | null;
   activeSeason: SeasonMode;
   businessName?: string;
 }
+
+// Header 104px + small gaps + one caption row: as tall as the screen allows, never under the header.
+const PHONE_H = "min(780px, calc(100dvh - 172px))";
+const PHONE_W = `calc(${PHONE_H} * 9 / 19.5)`;
 
 const DEFAULT_PALETTE: ColorPalette6 = {
   id: "default",
@@ -72,6 +80,54 @@ function shortLabel(title: string): string {
   return first.length > 9 ? `${first.slice(0, 8)}…` : first;
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * Text that shows its own edits: when the value changes, the new text slides in under a
+ * coral marker that fades out, and the phone screen scrolls to it so you see it land.
+ */
+function Live({
+  value,
+  className = "",
+  style,
+}: {
+  value: string;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const reduced = useReducedMotion();
+  const mounted = useRef(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const changed = mounted.current && !reduced;
+  useEffect(() => {
+    if (mounted.current && !reduced) {
+      ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    mounted.current = true;
+  }, [value, reduced]);
+  // Reset the presence context: an AnimatePresence initial={false} above (the section list)
+  // would otherwise block this entrance for everything inside it.
+  return (
+    <PresenceContext.Provider value={null}>
+    <motion.span
+      ref={ref}
+      key={value}
+      initial={changed ? { opacity: 0, y: 5, backgroundColor: "rgba(254,108,117,0.32)" } : false}
+      animate={{ opacity: 1, y: 0, backgroundColor: "rgba(254,108,117,0)" }}
+      transition={{
+        opacity: { duration: 0.3 },
+        y: { duration: 0.35, ease: EASE },
+        backgroundColor: { duration: 1.6, delay: 0.5, ease: "easeOut" },
+      }}
+      className={`-mx-1 rounded px-1 ${className}`}
+      style={style}
+    >
+      {value}
+    </motion.span>
+    </PresenceContext.Provider>
+  );
+}
+
 /**
  * Preview of the app as GoodBarber renders it with what we deploy:
  * header in the palette colour (header.background_color), home made of section widgets,
@@ -79,11 +135,20 @@ function shortLabel(title: string): string {
  */
 export function LivingPhoneStage({
   step,
+  updateTick = 0,
   blueprint,
   activeSeason,
   businessName,
 }: LivingPhoneStageProps) {
   const [showQr, setShowQr] = useState(false);
+  const reduced = useReducedMotion();
+  const [justUpdated, setJustUpdated] = useState(false);
+  useEffect(() => {
+    if (!updateTick) return;
+    setJustUpdated(true);
+    const t = window.setTimeout(() => setJustUpdated(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [updateTick]);
   const [activeTab, setActiveTab] = useState<string>("home");
 
   const palette = useMemo<ColorPalette6>(() => {
@@ -93,6 +158,25 @@ export function LivingPhoneStage({
       blueprint.palettes[0]
     );
   }, [blueprint]);
+
+  // Palette change: the new colour spreads through the nav bar from its centre, a soft
+  // band of the new accent sweeps down the screen, and colours below follow top to bottom.
+  const [navBase, setNavBase] = useState(palette.primary);
+  const [sweepKey, setSweepKey] = useState(0);
+  const prevPaletteRef = useRef(palette.id);
+  useEffect(() => {
+    if (prevPaletteRef.current === palette.id) return;
+    prevPaletteRef.current = palette.id;
+    if (reduced) {
+      setNavBase(palette.primary);
+      return;
+    }
+    setSweepKey((k) => k + 1);
+  }, [palette.id, palette.primary, reduced]);
+  const colorDelay = (i: number) => ({
+    transition: "background-color 600ms ease, color 600ms ease, border-color 600ms ease",
+    transitionDelay: `${150 + i * 90}ms`,
+  });
 
   const sections = blueprint?.sections ?? [];
   const seasonal = blueprint?.seasonal_copy?.[activeSeason];
@@ -114,21 +198,53 @@ export function LivingPhoneStage({
   const tabs = sections.slice(0, 3);
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4">
+    <div className="flex flex-col items-center gap-2.5">
       <div
-        className="relative rounded-[46px] bg-[#111A24] p-[9px] shadow-[0_30px_60px_-24px_rgba(28,42,57,0.45)]"
+        className="relative rounded-[48px] border border-[#ECE4DC] bg-white p-[8px] shadow-[0_40px_80px_-40px_rgba(28,42,57,0.35),0_12px_30px_-18px_rgba(28,42,57,0.18)]"
         style={{
           // Explicit width: aspect-ratio alone lets nowrap text widen the frame.
-          height: "min(640px, calc(100dvh - 15rem))",
-          width: "calc(min(640px, calc(100dvh - 15rem)) * 9 / 19.5)",
+          height: PHONE_H,
+          width: PHONE_W,
         }}
       >
         <div
-          className="relative flex h-full flex-col overflow-hidden rounded-[37px]"
-          style={{ backgroundColor: palette.background, color: palette.text_primary }}
+          className="relative flex h-full flex-col overflow-hidden rounded-[40px]"
+          style={{
+            backgroundColor: palette.background,
+            color: palette.text_primary,
+            transition: "background-color 700ms ease, color 700ms ease",
+          }}
         >
+          {/* A soft band of the new accent travels down the screen on palette change */}
+          {sweepKey > 0 && (
+            <motion.div
+              key={`sweep-${sweepKey}`}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 z-10 h-32"
+              style={{
+                background: `linear-gradient(180deg, transparent, ${palette.accent}33 45%, ${palette.primary}22 55%, transparent)`,
+              }}
+              initial={{ top: "-8rem", opacity: 0 }}
+              animate={{ top: "100%", opacity: [0, 1, 1, 0] }}
+              transition={{ duration: 1.1, ease: [0.45, 0, 0.25, 1] }}
+            />
+          )}
           {/* Status bar + GoodBarber navigation bar, both in header.background_color */}
-          <div style={{ backgroundColor: palette.primary }} className="text-white">
+          <div style={{ backgroundColor: navBase }} className="relative text-white">
+            {/* New nav colour spreads from the centre, then becomes the base */}
+            {sweepKey > 0 && navBase !== palette.primary && (
+              <motion.div
+                key={`nav-${sweepKey}`}
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{ backgroundColor: palette.primary }}
+                initial={{ clipPath: "circle(0% at 50% 70%)" }}
+                animate={{ clipPath: "circle(120% at 50% 70%)" }}
+                transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }}
+                onAnimationComplete={() => setNavBase(palette.primary)}
+              />
+            )}
+            <div className="relative">
             <div className="flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold">
               <span className="tabular-nums">09:41</span>
               <span className="h-[18px] w-[72px] rounded-full bg-[#111A24]" />
@@ -150,20 +266,29 @@ export function LivingPhoneStage({
                 </button>
               )}
               <p className="truncate font-heading text-[15px] font-bold">
-                {headerTitle}
+                {/* Only the app name animates its edits; switching tabs just swaps the title */}
+                {activeTab === "home" ? <Live value={appName} /> : headerTitle}
               </p>
+            </div>
             </div>
           </div>
 
           {/* Content */}
-          <div className="no-scrollbar flex-1 overflow-y-auto">
+          {/* Re-keyed on each step: the screen content slides in again */}
+          <motion.div
+            key={`screen-${step}`}
+            initial={reduced ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="no-scrollbar flex-1 overflow-y-auto"
+          >
             {!ready && <AssemblingScreen sectionsCount={sections.length} />}
 
             {ready && activeTab === "home" && (
               <div className="space-y-5 pb-4">
                 <div className="px-4 pt-4">
                   <p className="text-[13px] leading-snug" style={{ color: muted }}>
-                    {blueprint?.tagline}
+                    <Live value={blueprint?.tagline ?? ""} />
                   </p>
                   {seasonal?.banner_cta && (
                     <button
@@ -173,31 +298,47 @@ export function LivingPhoneStage({
                         if (id) setActiveTab(id);
                       }}
                       className="mt-3 w-full rounded-xl py-2.5 text-[13px] font-semibold text-white"
-                      style={{ backgroundColor: palette.primary }}
+                      style={{ backgroundColor: palette.primary, ...colorDelay(0) }}
                     >
                       {seasonal.banner_cta}
                     </button>
                   )}
                 </div>
 
-                {sections.map((sec) => (
-                  <section key={sec.id}>
+                <AnimatePresence initial={false}>
+                {sections.map((sec, i) => (
+                  <motion.section
+                    key={sec.id}
+                    layout={!reduced}
+                    initial={reduced ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: 0.25 + i * 0.07,
+                      ease: EASE,
+                      layout: { type: "spring", stiffness: 300, damping: 32 },
+                    }}
+                  >
                     <button
                       type="button"
                       onClick={() => setActiveTab(sec.id)}
                       className="flex w-full items-center justify-between px-4 pb-2"
                     >
-                      <span className="truncate text-[14px] font-bold">{sec.title}</span>
+                      <span className="truncate text-[14px] font-bold">
+                        <Live value={sec.title} />
+                      </span>
                       <span
                         className="flex shrink-0 items-center text-[12px] font-semibold"
-                        style={{ color: palette.primary }}
+                        style={{ color: palette.primary, ...colorDelay(i + 1) }}
                       >
                         Voir <ChevronRight className="h-3.5 w-3.5" />
                       </span>
                     </button>
-                    <ItemList section={sec} palette={palette} limit={2} />
-                  </section>
+                    <ItemList section={sec} palette={palette} limit={2} delayIndex={i + 1} />
+                  </motion.section>
                 ))}
+                </AnimatePresence>
               </div>
             )}
 
@@ -215,7 +356,7 @@ export function LivingPhoneStage({
                 className="h-full w-full bg-white"
               />
             )}
-          </div>
+          </motion.div>
 
           {/* GoodBarber tab bar */}
           {ready && (
@@ -233,7 +374,7 @@ export function LivingPhoneStage({
                   type="button"
                   onClick={() => setActiveTab(id)}
                   className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-[10px] font-medium"
-                  style={{ color: activeTab === id ? palette.primary : muted }}
+                  style={{ color: activeTab === id ? palette.primary : muted, ...colorDelay(sections.length + 1) }}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                   <span className="w-full truncate text-center">{label}</span>
@@ -260,16 +401,40 @@ export function LivingPhoneStage({
         </div>
       </div>
 
-      {ready && (
-        <button
-          type="button"
-          onClick={() => setShowQr((q) => !q)}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-gb-ink hover:text-gb-coral-text"
-        >
-          <QrCode className="h-4 w-4" />
-          Tester sur mon téléphone
-        </button>
-      )}
+      {/* Caption row, always rendered so the phone keeps the same height from step to step */}
+      {/* Container query: the caption only shows when the phone is wide enough for both */}
+      <div className="@container h-6" style={{ width: PHONE_W }}>
+      <div className="flex h-full items-center justify-center gap-3 @[300px]:justify-between">
+        <p className="hidden text-sm whitespace-nowrap @[300px]:block" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={justUpdated ? "upd" : "live"}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className={`inline-flex items-center gap-1.5 ${justUpdated ? "font-semibold text-gb-coral-text" : "text-[#9AA3B2]"}`}
+            >
+              {justUpdated && <Check className="h-4 w-4" strokeWidth={3} />}
+              {justUpdated ? "Aperçu mis à jour" : "Aperçu en direct"}
+            </motion.span>
+          </AnimatePresence>
+        </p>
+      <button
+        type="button"
+        onClick={() => setShowQr((q) => !q)}
+        disabled={!ready}
+        aria-hidden={!ready}
+        tabIndex={ready ? 0 : -1}
+        className={`inline-flex h-6 shrink-0 items-center gap-1.5 text-sm font-semibold text-gb-ink transition-opacity duration-300 hover:text-gb-coral-text ${
+          ready ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <QrCode className="h-4 w-4" />
+        Tester sur mobile
+      </button>
+      </div>
+      </div>
     </div>
   );
 }
@@ -278,11 +443,18 @@ function ItemList({
   section,
   palette,
   limit,
+  delayIndex = 0,
 }: {
   section: AppSection;
   palette: ColorPalette6;
   limit?: number;
+  delayIndex?: number;
 }) {
+  // Colours follow a palette change from top to bottom of the screen.
+  const tint = {
+    transition: "background-color 600ms ease, color 600ms ease",
+    transitionDelay: `${150 + delayIndex * 90}ms`,
+  };
   const Icon = iconFor(section);
   const items = limit ? section.items.slice(0, limit) : section.items;
   return (
@@ -291,17 +463,21 @@ function ItemList({
         <li key={item.id} className="flex items-center gap-3 p-2.5" style={{ borderColor: "#EEF2F6" }}>
           <span
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
-            style={{ backgroundColor: `${palette.primary}14`, color: palette.primary }}
+            style={{ backgroundColor: `${palette.primary}14`, color: palette.primary, ...tint }}
           >
             <Icon className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-semibold">{item.title}</span>
-            <span className="block truncate text-[11px] text-[#59677E]">{item.subtitle}</span>
+            <span className="block truncate text-[13px] font-semibold">
+              <Live value={item.title} />
+            </span>
+            <span className="block truncate text-[11px] text-[#59677E]">
+              <Live value={item.subtitle} />
+            </span>
             {item.meta && (
               <span
                 className="block truncate text-[11px] font-semibold"
-                style={{ color: palette.primary }}
+                style={{ color: palette.primary, ...tint }}
               >
                 {item.meta}
               </span>

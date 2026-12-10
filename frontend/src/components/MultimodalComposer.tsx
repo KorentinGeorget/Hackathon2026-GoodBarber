@@ -399,9 +399,9 @@ export function MultimodalComposer({
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="flex flex-col items-center rounded-3xl border-2 border-dashed border-gb-primary bg-white/95 px-12 py-10 text-center shadow-2xl"
+              className="flex flex-col items-center rounded-3xl border-2 border-dashed border-gb-coral bg-white/95 px-12 py-10 text-center shadow-2xl"
             >
-              <UploadCloud className="h-12 w-12 text-gb-primary" />
+              <UploadCloud className="h-12 w-12 text-gb-coral-text" />
               <p className="mt-3 font-heading text-xl font-bold text-gb-ink">
                 Déposez vos fichiers ici
               </p>
@@ -417,7 +417,7 @@ export function MultimodalComposer({
       <form
         onSubmit={handleFormSubmit}
         onPaste={handlePaste}
-        className="gb-surface relative overflow-hidden p-2.5 transition-shadow duration-200 focus-within:border-gb-primary/60 focus-within:shadow-xl"
+        className="gb-surface relative overflow-hidden p-2.5 transition-shadow duration-200 focus-within:border-gb-coral focus-within:shadow-[0_0_0_4px_rgba(254,108,117,0.14),0_20px_40px_-24px_rgba(28,42,57,0.3)]"
       >
         {/* Attachments & Audio Chips */}
         {(attachments.length > 0 || audioClip) && (
@@ -520,7 +520,7 @@ export function MultimodalComposer({
               className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors duration-150 ${
                 isListening
                   ? "border-gb-alert bg-gb-alert-bg text-gb-alert"
-                  : "border-gb-border bg-gb-canvas text-gb-ink-muted hover:border-gb-primary/40 hover:text-gb-primary"
+                  : "border-gb-border bg-gb-canvas text-gb-ink-muted hover:border-gb-coral/60 hover:text-gb-coral-text"
               }`}
             >
               {isListening ? (
@@ -544,7 +544,7 @@ export function MultimodalComposer({
               disabled={isSubmitting}
               aria-label="Prendre une photo"
               title="Prendre une photo (devanture, carte de visite, menu…)"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-coral/60 hover:text-gb-coral-text"
             >
               <Camera className="h-4 w-4" />
             </motion.button>
@@ -574,7 +574,7 @@ export function MultimodalComposer({
               disabled={isSubmitting}
               aria-label="Joindre un fichier"
               title="Joindre une photo ou un document"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-coral/60 hover:text-gb-coral-text"
             >
               <Paperclip className="h-4 w-4" />
             </motion.button>
@@ -631,7 +631,7 @@ export function MultimodalComposer({
             whileTap={{ scale: 0.97 }}
             disabled={isSubmitting}
             onClick={() => onSubmit({ demo_id: demo.id })}
-            className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white/90 px-3.5 py-1.5 text-xs font-medium text-gb-ink shadow-xs transition-colors duration-150 hover:border-gb-primary/50 hover:bg-gb-surface-ice-soft disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white/90 px-3.5 py-1.5 text-xs font-medium text-gb-ink shadow-xs transition-colors duration-150 hover:border-gb-coral/60 hover:bg-gb-peach-card disabled:opacity-50"
           >
             <span className="font-semibold">{demo.name}</span>
             {demo.city && (
