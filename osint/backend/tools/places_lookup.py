@@ -9,13 +9,13 @@ FIELDS = ",".join([
 ])
 
 
-async def _google(query: str) -> dict:
+async def _google(query: str, lang: str = "fr") -> dict:
     async with httpx.AsyncClient(timeout=25) as client:
         r = await client.post(
             "https://places.googleapis.com/v1/places:searchText",
             headers={"X-Goog-Api-Key": GOOGLE_PLACES_API_KEY, "X-Goog-FieldMask": FIELDS,
                      "Content-Type": "application/json"},
-            json={"textQuery": query, "languageCode": "fr", "maxResultCount": 3},
+            json={"textQuery": query, "languageCode": lang, "maxResultCount": 3},
         )
     r.raise_for_status()
     out = []
@@ -58,10 +58,12 @@ async def _osm(query: str) -> dict:
     return {"source": "openstreetmap", "places": out}
 
 
-async def places_lookup(query: str) -> dict:
+async def places_lookup(query: str, language: str = "fr") -> dict:
+    import re
+    language = language if re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2})?", language or "") else "fr"
     try:
         if GOOGLE_PLACES_API_KEY:
-            return await _google(query)
+            return await _google(query, language)
         return await _osm(query)
     except Exception as e:  # noqa: BLE001
         if GOOGLE_PLACES_API_KEY:
