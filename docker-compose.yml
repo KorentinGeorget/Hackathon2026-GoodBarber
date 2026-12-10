@@ -9,7 +9,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./osint/infra/searxng:/etc/searxng
+      - ./osint/infra/searxng:/etc/searxng:Z
     environment:
       - SEARXNG_BASE_URL=http://localhost:8080/
     restart: unless-stopped
@@ -49,7 +49,7 @@ services:
       - OSINT_API_URL=http://osint:8001
       - GOODBARBER_MCP_TOKEN_FILE=/app/.mcp/goodbarber_mcp.json
     volumes:
-      - ./backend/.mcp:/app/.mcp
+      - ./backend/.mcp:/app/.mcp:Z
     restart: unless-stopped
 
   frontend:
