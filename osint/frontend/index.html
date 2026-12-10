@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrandKit Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<div class="max-w-5xl mx-auto p-4 md:p-8">
+  <header class="mb-6 flex items-center justify-between flex-wrap gap-2">
+    <div>
+      <h1 class="text-2xl font-bold">BrandKit Agent</h1>
+      <p class="text-slate-500 text-sm">Décris une entreprise ou envoie une photo (carte de visite…) : l'agent rassemble les infos publiques.</p>
+    </div>
+    <div id="health" class="flex gap-2 text-xs"></div>
+  </header>
+
+  <section class="bg-white rounded-xl shadow-sm border p-4">
+    <textarea id="prompt" rows="3" class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+      placeholder="Ex : Boulangerie L'Épi d'Or à Lyon · Jean Dupont, coach sportif à Bordeaux, insta @jeancoach · monentreprise.fr  (ou laisse vide et envoie une image)"></textarea>
+    <div class="flex items-center gap-3 mt-3 flex-wrap">
+      <label class="cursor-pointer px-3 py-2 rounded-lg border bg-slate-50 hover:bg-slate-100 text-sm">
+        📷 Ajouter / prendre une photo
+        <input id="file" type="file" accept="image/*" capture="environment" class="hidden">
+      </label>
+      <img id="preview" class="h-14 rounded border hidden" alt="aperçu">
+      <button id="clear" class="text-xs text-slate-500 underline hidden">retirer l'image</button>
+      <button id="go" class="ml-auto px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">Lancer l'agent</button>
+    </div>
+  </section>
+
+  <section class="mt-6 grid md:grid-cols-3 gap-6">
+    <div class="md:col-span-1">
+      <h2 class="font-semibold mb-2">Suivi de l'agent</h2>
+      <ol id="timeline" class="space-y-2 text-sm"></ol>
+      <p id="idle" class="text-slate-400 text-sm">En attente…</p>
+    </div>
+    <div class="md:col-span-2">
+      <div class="flex gap-2 mb-3">
+        <button data-tab="kit" class="tab px-3 py-1.5 rounded-lg text-sm bg-indigo-600 text-white">Brand Kit</button>
+        <button data-tab="json" class="tab px-3 py-1.5 rounded-lg text-sm bg-white border">Export JSON</button>
+      </div>
+      <div id="tab-kit" class="bg-white rounded-xl border p-5 min-h-[200px] text-slate-400 text-sm">Les résultats apparaîtront ici.</div>
+      <div id="tab-json" class="hidden bg-white rounded-xl border p-5">
+        <div class="flex gap-2 mb-3">
+          <button id="copy" class="px-3 py-1.5 rounded-lg text-sm border hover:bg-slate-50">Copier</button>
+          <button id="download" class="px-3 py-1.5 rounded-lg text-sm border hover:bg-slate-50">Télécharger</button>
+        </div>
+        <pre id="json" class="text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-auto max-h-[600px]">{}</pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let lastResult = null, imageFacts = null, chosenFile = null;
+
+// ---------- sécurité d'affichage (les données viennent du web : on échappe tout) ----------
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = (u) => (typeof u === "string" && /^(https?:\/\/|\/uploads\/)/i.test(u)) ? u : "";
+const link = (u, label) => safeUrl(u) ? `<a class="text-indigo-600 underline break-all" href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(label || u)}</a>` : esc(label || "");
+
+// ---------- état de santé ----------
+fetch("/api/health").then(r => r.json()).then(h => {
+  const badge = (ok, label, hint) => `<span title="${esc(ok ? "" : (hint || "Non disponible"))}" class="px-2 py-1 rounded-full ${ok ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">${ok ? "✓" : "✗"} ${label}</span>`;
+  $("health").innerHTML = badge(h.agent_model, "IA", "Clé ou modèle IA manquant dans .env") + badge(h.vision_model, "Vision", "Clé ou modèle de vision manquant dans .env") + badge(h.searxng, "SearXNG", "SearXNG ne répond pas : lance « docker compose up -d » dans le dossier infra") + badge(h.vectorizer, "SVG", h.vectorizer_error) +
+    `<span class="px-2 py-1 rounded-full ${h.google_places ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}">${h.google_places ? "Google Places" : "OpenStreetMap"}</span>`;
+}).catch(() => {});
+
+// ---------- image ----------
+$("file").addEventListener("change", (e) => {
+  chosenFile = e.target.files[0] || null;
+  if (chosenFile) { $("preview").src = URL.createObjectURL(chosenFile); $("preview").classList.remove("hidden"); $("clear").classList.remove("hidden"); }
+});
+$("clear").addEventListener("click", () => { chosenFile = null; $("file").value = ""; $("preview").classList.add("hidden"); $("clear").classList.add("hidden"); });
+
+// ---------- onglets ----------
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => { x.className = "tab px-3 py-1.5 rounded-lg text-sm bg-white border"; });
+  b.className = "tab px-3 py-1.5 rounded-lg text-sm bg-indigo-600 text-white";
+  $("tab-kit").classList.toggle("hidden", b.dataset.tab !== "kit");
+  $("tab-json").classList.toggle("hidden", b.dataset.tab !== "json");
+}));
+$("copy").addEventListener("click", async () => { await navigator.clipboard.writeText($("json").textContent); $("copy").textContent = "Copié ✓"; setTimeout(() => $("copy").textContent = "Copier", 1500); });
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("json").textContent], {type: "application/json"}));
+  a.download = "brandkit.json"; a.click();
+});
+
+// ---------- suivi en direct ----------
+const ICONS = {tool_call: "🔧", tool_result: "↳", thinking: "💭", info: "ℹ️", error: "⚠️"};
+function addStep(kind, html) {
+  $("idle").classList.add("hidden");
+  const li = document.createElement("li");
+  li.className = "bg-white border rounded-lg p-2 " + (kind === "error" ? "border-red-300 text-red-700" : "");
+  li.innerHTML = `<span class="mr-1">${ICONS[kind] || "•"}</span>${html}`;
+  $("timeline").appendChild(li); li.scrollIntoView({block: "nearest"});
+}
+function handle(ev) {
+  if (ev.type === "tool_call") {
+    const a = ev.args || {}; const detail = a.query || a.url || a.fichier || (a.urls ? a.urls.length + " photo(s)" : "");
+    addStep("tool_call", `<b>${esc(ev.tool)}</b> <span class="text-slate-500 break-all">${esc(detail)}</span>`);
+  } else if (ev.type === "tool_result") addStep("tool_result", `<span class="text-slate-500">${esc(ev.summary)}</span>`);
+  else if (ev.type === "thinking") addStep("thinking", `<span class="text-slate-600">${esc(ev.text)}</span>`);
+  else if (ev.type === "info") addStep("info", esc(ev.msg));
+  else if (ev.type === "error") addStep("error", esc(ev.msg));
+  else if (ev.type === "image_facts") imageFacts = ev.data;
+  else if (ev.type === "final") { lastResult = ev.data; render(ev.data); }
+}
+
+// ---------- rendu Brand Kit ----------
+const sec = (title, body) => body ? `<section class="mt-5"><h3 class="font-semibold text-slate-700 mb-2">${title}</h3>${body}</section>` : "";
+function render(d) {
+  $("json").textContent = JSON.stringify(d, null, 2);
+  const id = d.identity || {}, br = d.branding || {}, ct = d.contact || {}, md = d.media || {}, meta = d.meta || {};
+  const svgLogo = safeUrl(br.logo_svg_url);
+  const pngClean = br.logo_source === "photo_cleaned" ? safeUrl(br.logo_png_url) : "";
+  const logo = svgLogo || pngClean || safeUrl(br.logo_url) || safeUrl(d.source_image?.logo_local_path) || safeUrl(br.favicon_url);
+  const logoBg = ((svgLogo || pngClean) && /^#[0-9a-f]{6}$/i.test(br.logo_background_hex || "")) ? br.logo_background_hex : "#ffffff";
+  const fullName = [id.first_name, id.last_name].filter(Boolean).join(" ");
+  let h = `<div class="flex gap-4 items-start">
+    ${logo ? `<img src="${esc(logo)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="h-20 w-20 object-contain rounded border" style="background:${esc(logoBg)}">` : ""}
+    <div><h2 class="text-xl font-bold text-slate-800">${esc(id.name || fullName || id.company || "Sans nom")}</h2>
+    ${fullName && id.name !== fullName ? `<div class="text-slate-600">${esc(fullName)}${id.job_title ? " · " + esc(id.job_title) : ""}</div>` : (id.job_title ? `<div class="text-slate-600">${esc(id.job_title)}</div>` : "")}
+    ${id.tagline ? `<div class="italic text-slate-500">${esc(id.tagline)}</div>` : ""}</div></div>`;
+  if (id.description) h += sec("Présentation", `<p class="text-slate-700 text-sm whitespace-pre-line">${esc(id.description)}</p>`);
+  if (svgLogo || pngClean) h += `<div class="mt-3 text-xs flex flex-wrap gap-3 items-center">
+      ${svgLogo ? `<a class="px-2 py-1 rounded border hover:bg-slate-50" download href="${esc(svgLogo)}">⬇ Logo SVG</a>` : ""}
+      ${safeUrl(br.logo_png_url) ? `<a class="px-2 py-1 rounded border hover:bg-slate-50" download href="${esc(safeUrl(br.logo_png_url))}">⬇ Logo PNG</a>` : ""}
+      <span class="text-slate-500">${svgLogo ? "Logo nettoyé et vectorisé depuis la photo" : "Logo nettoyé (SVG indisponible : voir la pastille « SVG »)"} (fond transparent ; aperçu sur la couleur du support d'origine).</span></div>`;
+
+  // ---- logo sur la photo : sélection manuelle
+  if (chosenFile) {
+    const ok = br.logo_source === "photo_vectorized";
+    const hint = ok ? "" : `<p class="text-xs text-amber-700 mb-2">${br.logo_source === "web" ? "Logo trouvé en ligne. Tu peux quand même vectoriser celui de la photo." : "Le logo de la photo n'a pas pu être vectorisé automatiquement : trace un rectangle autour de lui."}</p>`;
+    h += `<details class="mt-4 border rounded-lg p-3 bg-slate-50" ${ok || br.logo_source === "web" ? "" : "open"}>
+      <summary class="cursor-pointer text-sm font-medium text-slate-700">${ok ? "Corriger la zone du logo" : "Logo sur la photo : choisir la zone"}</summary>
+      <div class="mt-2">${hint}
+        <div id="sel-wrap" class="max-w-full select-none" style="position:relative;display:inline-block;touch-action:none">
+          <img id="sel-img" src="${esc(selectorUrl())}" class="block max-w-full max-h-[420px] rounded border" draggable="false">
+          <div id="sel-box" style="position:absolute;display:none;pointer-events:none;border:2px solid #6366f1;background:rgba(99,102,241,.15)"></div>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-2 items-center text-sm">
+          <button id="sel-go" class="px-3 py-1.5 rounded bg-indigo-600 text-white disabled:opacity-40" disabled>Vectoriser la zone sélectionnée</button>
+          <button id="sel-auto" class="px-3 py-1.5 rounded border bg-white">Détection automatique</button>
+          <span id="sel-msg" class="text-xs text-slate-500"></span></div></div></details>`;
+  }
+
+  // ---- charte graphique
+  const g = d.brand_guidelines;
+  const ROLE = {primary: "principale", secondary: "secondaire", accent: "accent", neutral: "neutre"};
+  if (g && (g.colors || []).length) {
+    const where = g.source === "website"
+      ? (g.method === "css_static" ? "d'après le CSS du site (approximatif)" : "d'après le site, tel qu'il s'affiche")
+      : "d'après le logo (du plus au moins utilisé)";
+    const sw = g.colors.filter(c => /^#[0-9a-f]{6}$/i.test(c.hex || "")).map(c => `<div class="w-24 text-xs">
+        <div class="h-12 rounded border" style="background:${esc(c.hex)}"></div>
+        <div class="mt-1 font-mono">${esc(c.hex.toUpperCase())}</div>
+        <div class="text-slate-500">${Math.round((c.share || 0) * 100)} % · ${esc(ROLE[c.role] || c.role)}</div></div>`).join("");
+    h += sec("Charte graphique", `<div class="text-xs text-slate-500 mb-2">Couleurs ${where}${g.source_url ? " : " + link(g.source_url) : ""}</div>
+      <div class="flex flex-wrap gap-3">${sw}</div>
+      ${(g.fonts || []).length ? `<div class="mt-3 text-sm"><span class="text-slate-500">Polices :</span> ${g.fonts.map(f => esc(f)).join(", ")}</div>` : ""}`);
+  } else {
+    h += sec("Charte graphique", `<p class="text-sm text-slate-500">Aucune charte graphique trouvée (<code>null</code> dans le JSON) : ni site officiel, ni logo exploitable.</p>`);
+  }
+
+  const rows = [["Adresse", esc(ct.address)], ["Téléphone", esc(ct.phone)], ["E-mail", esc(ct.email)],
+                ["Site", link(ct.website)], ["Plan", safeUrl(ct.maps_url) ? link(ct.maps_url, "Voir sur la carte") : ""]].filter(r => r[1]);
+  h += sec("Coordonnées", rows.length ? `<dl class="text-sm grid grid-cols-[110px_1fr] gap-y-1">${rows.map(r => `<dt class="text-slate-500">${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>` : "");
+  h += sec("Horaires", (d.hours || []).length ? `<table class="text-sm">${d.hours.map(x => `<tr><td class="pr-4 text-slate-500">${esc(x.day)}</td><td>${esc([x.open, x.close].filter(Boolean).join(" – ") || "Fermé / non précisé")}</td></tr>`).join("")}</table>` : "");
+  h += sec("Services", (d.services || []).length ? `<ul class="text-sm space-y-1">${d.services.map(s => `<li><b>${esc(s.title)}</b>${s.description ? " — " + esc(s.description) : ""}</li>`).join("")}</ul>` : "");
+  h += sec("Réseaux sociaux", (d.social || []).length ? `<div class="flex flex-wrap gap-2">${d.social.map(s => `<span class="px-2 py-1 rounded-full bg-indigo-50 text-sm">${esc(s.network)} : ${safeUrl(s.url) ? link(s.url, s.handle || s.url) : esc(s.handle)}</span>`).join("")}</div>` : "");
+  h += sec("Photos", (md.photos || []).length ? `<div class="grid grid-cols-2 md:grid-cols-3 gap-3">${md.photos.map(p => `<figure class="text-xs">
+      ${safeUrl(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(p.url)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="h-28 w-full object-cover rounded border"></a>` : ""}
+      <figcaption class="mt-1 text-slate-600">${esc(p.description || "")}${p.kind ? ` <span class="text-slate-400">(${esc(p.kind)})</span>` : ""}</figcaption></figure>`).join("")}</div>` : "");
+  h += sec("Vidéos", (md.videos || []).length ? `<div class="grid grid-cols-2 gap-3">${md.videos.map(v => `<div class="text-xs">
+      ${safeUrl(v.thumbnail) ? `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(v.thumbnail)}" referrerpolicy="no-referrer" class="rounded border w-full"></a>` : ""}
+      <div class="mt-1">${link(v.url, v.title || v.url)}</div></div>`).join("")}</div>` : "");
+  h += sec("Avis clients", (d.reviews || []).length ? `<ul class="space-y-2 text-sm">${d.reviews.map(r => `<li class="border-l-4 border-indigo-200 pl-3"><div class="text-slate-500 text-xs">${esc(r.author || "Anonyme")}${r.rating ? " · " + esc(r.rating) + "/5" : ""}${r.source ? " · " + esc(r.source) : ""}</div>${esc(r.text)}</li>`).join("")}</ul>` : "");
+  if (d.source_image && (d.source_image.raw_text || d.source_image.logo_description)) {
+    h += sec("Lu sur l'image", `<div class="text-xs text-slate-600 bg-slate-50 rounded p-2 whitespace-pre-line">${esc(d.source_image.raw_text || "")}${d.source_image.logo_description ? "\n\nLogo : " + esc(d.source_image.logo_description) : ""}</div>`);
+  }
+  const notes = [];
+  if (meta.confidence != null) notes.push(`Confiance : ${Math.round(meta.confidence * 100)} %`);
+  (meta.conflicts || []).forEach(c => notes.push("⚠️ " + esc(c)));
+  if (meta.notes) notes.push(esc(meta.notes));
+  h += sec("Fiabilité", notes.length ? `<ul class="text-sm text-slate-600 list-disc pl-5">${notes.map(n => `<li>${n}</li>`).join("")}</ul>` : "");
+  h += sec("Sources", (meta.sources || []).length ? `<ul class="text-xs space-y-1">${meta.sources.map(s => `<li>${link(s)}</li>`).join("")}</ul>` : "");
+  $("tab-kit").className = "bg-white rounded-xl border p-5 text-sm";
+  $("tab-kit").innerHTML = h;
+  setupSelector();
+}
+
+// ---------- sélection manuelle du logo sur la photo ----------
+let selUrl = null, selBox = null;
+function selectorUrl() {
+  if (!chosenFile) return "";
+  if (!selUrl || selUrl.file !== chosenFile) { if (selUrl) URL.revokeObjectURL(selUrl.url); selUrl = {file: chosenFile, url: URL.createObjectURL(chosenFile)}; }
+  return selUrl.url;
+}
+function setupSelector() {
+  const wrap = $("sel-wrap"); if (!wrap) return;
+  selBox = null;
+  const img = $("sel-img"), box = $("sel-box"), go = $("sel-go"), msg = $("sel-msg");
+  let start = null;
+  const pt = (e) => { const r = img.getBoundingClientRect();
+    return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  const draw = () => { if (!selBox) { box.style.display = "none"; return; }
+    const [x0, y0, x1, y1] = selBox; box.style.display = "block";
+    Object.assign(box.style, {left: x0 * 100 + "%", top: y0 * 100 + "%", width: (x1 - x0) * 100 + "%", height: (y1 - y0) * 100 + "%"}); };
+  wrap.addEventListener("pointerdown", (e) => { e.preventDefault(); wrap.setPointerCapture(e.pointerId); start = pt(e); selBox = null; draw(); go.disabled = true; });
+  wrap.addEventListener("pointermove", (e) => { if (!start) return; const p = pt(e);
+    selBox = [Math.min(start[0], p[0]), Math.min(start[1], p[1]), Math.max(start[0], p[0]), Math.max(start[1], p[1])]; draw(); });
+  const end = () => { if (!start) return; start = null;
+    if (selBox && (selBox[2] - selBox[0] < 0.02 || selBox[3] - selBox[1] < 0.02)) selBox = null;
+    draw(); go.disabled = !selBox; };
+  wrap.addEventListener("pointerup", end); wrap.addEventListener("pointercancel", end);
+  const run = async (useBox) => {
+    if (!chosenFile) return;
+    const fd = new FormData(); fd.append("image", chosenFile);
+    if (useBox && selBox) ["x0", "y0", "x1", "y1"].forEach((k, i) => fd.append(k, selBox[i]));
+    go.disabled = true; $("sel-auto").disabled = true; msg.className = "text-xs text-slate-500"; msg.textContent = "Vectorisation…";
+    try {
+      const res = await fetch("/api/vectorize_logo", {method: "POST", body: fd});
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.detail || res.statusText);
+      applyLogo(j);
+    } catch (e) { msg.className = "text-xs text-red-600"; msg.textContent = e.message; go.disabled = !selBox; $("sel-auto").disabled = false; }
+  };
+  go.addEventListener("click", () => run(true));
+  $("sel-auto").addEventListener("click", () => run(false));
+}
+function applyLogo(j) {
+  if (!lastResult) lastResult = {};
+  const br = lastResult.branding = lastResult.branding || {};
+  br.logo_source = j.svg ? "photo_vectorized" : "photo_cleaned";
+  br.logo_svg_url = j.svg_url || null; br.logo_svg = j.svg || null;
+  br.logo_png_url = j.png_url || null; br.logo_background_hex = j.bg_hex || null;
+  const g = lastResult.brand_guidelines;
+  if ((!g || g.source === "logo") && (j.palette || []).length)
+    lastResult.brand_guidelines = {source: "logo", source_url: null, method: "logo_image", colors: j.palette, fonts: []};
+  render(lastResult);
+}
+
+// ---------- lancement ----------
+$("go").addEventListener("click", async () => {
+  const text = $("prompt").value.trim();
+  if (!text && !chosenFile) { alert("Écris quelque chose ou ajoute une image."); return; }
+  $("go").disabled = true; $("go").textContent = "En cours…";
+  $("timeline").innerHTML = ""; $("idle").classList.add("hidden");
+  $("tab-kit").className = "bg-white rounded-xl border p-5 min-h-[200px] text-slate-400 text-sm"; $("tab-kit").textContent = "Recherche en cours…";
+  $("json").textContent = "{}"; lastResult = null;
+  const fd = new FormData(); fd.append("text", text); if (chosenFile) fd.append("image", chosenFile);
+  try {
+    const res = await fetch("/api/run", {method: "POST", body: fd});
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.detail || res.statusText); }
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i; while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (chunk.startsWith("data: ")) { try { handle(JSON.parse(chunk.slice(6))); } catch (e) { console.error(e); } }
+      }
+    }
+    if (!lastResult) $("tab-kit").textContent = "Aucun résultat final (voir le suivi à gauche).";
+  } catch (e) { addStep("error", esc(e.message)); $("tab-kit").textContent = "Erreur."; }
+  $("go").disabled = false; $("go").textContent = "Lancer l'agent";
+});
+</script>
+</body>
+</html>
