@@ -32,6 +32,8 @@ services:
       - SEARXNG_URL=http://searxng:8080
       - GOOGLE_PLACES_API_KEY=${GOOGLE_PLACES_API_KEY:-}
       - JINA_API_KEY=${JINA_API_KEY:-}
+      - SERPER_API_KEY=${SERPER_API_KEY:-}
+      - BRAVE_API_KEY=${BRAVE_API_KEY:-}
       - CORS_ORIGINS=*
     restart: unless-stopped
 
@@ -52,6 +54,7 @@ services:
       - GOODBARBER_MCP_TOKEN_FILE=/app/.mcp/goodbarber_mcp.json
     volumes:
       - ./backend/.mcp:/app/.mcp:Z
+      - ./backend/dossiers:/app/dossiers:Z  # research files kept for replay
     restart: unless-stopped
 
   frontend:

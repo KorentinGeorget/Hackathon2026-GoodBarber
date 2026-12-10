@@ -15,6 +15,7 @@ from app.schemas.osint import (
     OsintBundle,
     SeasonMode,
     SectorType,
+    CompanyCandidate,
     SessionPhase,
 )
 
@@ -186,6 +187,14 @@ class TimelineStep(BaseModel):
     timestamp: str
 
 
+class PreviewShot(BaseModel):
+    """Screenshot of one page of the real GoodBarber preview (served by /api/v1/media)."""
+
+    page_id: str
+    title: str
+    image_url: str
+
+
 class AgentStep(BaseModel):
     """One MCP tool call or build milestone, shown live in the studio."""
 
@@ -232,4 +241,8 @@ class SessionState(BaseModel):
     app_built: bool = False
     preview_url: str | None = None
     preview_expires_at: str | None = None
+    preview_shots: list[PreviewShot] = Field(default_factory=list)
+    # Several registered companies share the typed name: the user picks one (phase "awaiting_choice")
+    company_candidates: list[CompanyCandidate] = Field(default_factory=list)
+    preview_shots_status: Literal["idle", "running", "done"] = "idle"
     mcp_connected: bool = False

@@ -94,6 +94,36 @@ async def _is_valid_image_url(client: httpx.AsyncClient, url: str) -> bool:
     return False
 
 
+def photo_is_usable(data: bytes) -> bool:
+    """A website image worth showing: big enough, not near-black, not a flat banner or blank shape."""
+    from io import BytesIO
+
+    from PIL import Image, ImageStat
+
+    try:
+        with Image.open(BytesIO(data)) as img:
+            if min(img.size) < 300:
+                return False
+            img.thumbnail((96, 96))
+            if "A" in img.getbands() and ImageStat.Stat(img.getchannel("A")).mean[0] < 250:
+                return False  # transparent graphic (logo, banner): shows as a black box in a card
+            stat = ImageStat.Stat(img.convert("L"))
+    except Exception:  # noqa: BLE001 - unreadable: not shown
+        return False
+    return stat.mean[0] >= 40 and stat.stddev[0] >= 18
+
+
+async def _is_usable_photo_url(client: httpx.AsyncClient, url: str) -> bool:
+    if not url.startswith("https://"):
+        return False
+    try:
+        resp = await client.get(url, follow_redirects=True, timeout=6.0)
+        ctype = (resp.headers.get("content-type") or "").lower()
+        return resp.status_code == 200 and ctype.startswith("image/") and len(resp.content) < 8_000_000 and photo_is_usable(resp.content)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 async def search_wikimedia_https_images(query: str, limit: int = 4) -> list[str]:
     """Find verified public HTTPS landscape JPEG/PNG images on Wikimedia Commons."""
     if not query.strip():
@@ -233,7 +263,7 @@ async def _scrape_website_images(website_url: str, limit: int = 6) -> list[tuple
 
             if candidates:
                 checks = await asyncio.gather(
-                    *(_is_valid_image_url(client, u) for u, _ in candidates),
+                    *(_is_usable_photo_url(client, u) for u, _ in candidates),
                     return_exceptions=True,
                 )
                 for (u, alt), ok in zip(candidates, checks):
@@ -396,7 +426,7 @@ async def prepare_media_pack(
         osint_candidates = [p for p in osint_candidates if p is not None][:6]
         if osint_candidates:
             checks = await asyncio.gather(
-                *(_is_valid_image_url(client, p.url) for p in osint_candidates),
+                *(_is_usable_photo_url(client, p.url) for p in osint_candidates),
                 return_exceptions=True,
             )
             idx = 1

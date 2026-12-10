@@ -128,14 +128,18 @@ export function StepAnalysisPanel({
   session,
   notifyEnabled = false,
   onRequestNotify,
+  onChooseCompany,
 }: {
   session: SessionState;
   notifyEnabled?: boolean;
-  onRequestNotify?: () => void;
+  onRequestNotify?: () => Promise<string | null> | void;
+  onChooseCompany?: (index: number | null) => void;
 }) {
   const steps = session.timeline;
   const name = session.osint_bundle?.business_name;
-  const stillRunning = session.phase === "analyzing" || !session.blueprint;
+  const choosing = session.phase === "awaiting_choice";
+  const stillRunning = !choosing && (session.phase === "analyzing" || !session.blueprint);
+  const candidates = session.company_candidates ?? [];
 
   return (
     <PanelShell
@@ -192,6 +196,42 @@ export function StepAnalysisPanel({
         )}
       </div>
 
+      {choosing && candidates.length > 0 && (
+        <div className="mt-4 rounded-[20px] border border-gb-line bg-white p-5">
+          <p className="text-[16px] font-semibold text-gb-ink">
+            {candidates.length > 1 ? "Laquelle est la vôtre ?" : "Est-ce bien la vôtre ?"}
+          </p>
+          <p className="mt-0.5 text-sm text-gb-ink-muted">
+            {candidates.length > 1
+              ? "Plusieurs structures portent ce nom au registre officiel. Choisissez la vôtre : l'app sera faite avec ses vraies informations."
+              : "Voici la structure trouvée au registre officiel. Confirmez-la pour que la recherche vise la bonne ville."}
+          </p>
+          <div className="mt-3 grid gap-2">
+            {candidates.map((c, i) => (
+              <button
+                key={`${c.siren}-${c.city}`}
+                type="button"
+                onClick={() => onChooseCompany?.(i)}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-gb-line px-4 py-3 text-left transition-colors hover:border-gb-coral hover:bg-gb-peach-card"
+              >
+                <span className="font-semibold text-gb-ink">{c.name}</span>
+                <span className="shrink-0 text-sm text-gb-ink-muted">
+                  {c.city}
+                  {c.postal_code ? ` (${c.postal_code})` : ""}
+                </span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => onChooseCompany?.(null)}
+              className="mt-1 text-left text-sm font-semibold text-gb-coral-text hover:underline"
+            >
+              {candidates.length > 1 ? "Aucune de celles-ci" : "Ce n'est pas elle"} : chercher avec mon texte
+            </button>
+          </div>
+        </div>
+      )}
+
       {stillRunning && (
         <AsyncNotifyBanner notifyEnabled={notifyEnabled} onRequestNotify={onRequestNotify} />
       )}
@@ -204,8 +244,13 @@ function AsyncNotifyBanner({
   onRequestNotify,
 }: {
   notifyEnabled: boolean;
-  onRequestNotify?: () => void;
+  onRequestNotify?: () => Promise<string | null> | void;
 }) {
+  const [notifyMessage, setNotifyMessage] = useState<string | null>(null);
+  const requestNotify = async () => {
+    const result = await onRequestNotify?.();
+    setNotifyMessage(typeof result === "string" ? result : null);
+  };
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-gb-line bg-white px-5 py-3.5 text-sm text-gb-ink-muted">
       <p className="min-w-0 flex-1">
@@ -214,12 +259,17 @@ function AsyncNotifyBanner({
       {onRequestNotify && (
         <button
           type="button"
-          onClick={onRequestNotify}
+          onClick={requestNotify}
           disabled={notifyEnabled}
           className="shrink-0 text-xs font-semibold text-gb-coral-text hover:underline disabled:text-gb-ink-subtle disabled:no-underline"
         >
           {notifyEnabled ? "✓ Notification activée" : "Me prévenir"}
         </button>
+      )}
+      {notifyMessage && !notifyEnabled && (
+        <p role="status" className="w-full text-xs font-medium text-gb-warn-text">
+          {notifyMessage}
+        </p>
       )}
     </div>
   );
@@ -423,27 +473,42 @@ export function StepVerificationPanel({
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
-                          if (editingValue.trim()) {
+                          if (editingValue.trim() && editingValue.trim() !== fact.value) {
                             onResolve({ fact_updates: { [fact.id]: editingValue.trim() } });
                           }
                           setEditingFactId(null);
                         }}
-                        className="mt-1.5 flex items-center gap-1.5"
+                        className="mt-2"
                       >
-                        <input
-                          type="text"
+                        <textarea
                           autoFocus
                           value={editingValue}
                           onChange={(e) => setEditingValue(e.target.value)}
+                          onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") setEditingFactId(null);
+                            if (e.key === "Enter" && !e.shiftKey) {
+                              e.preventDefault();
+                              e.currentTarget.form?.requestSubmit();
+                            }
+                          }}
                           aria-label={fact.label}
-                          className="gb-field min-w-0 flex-1 px-3 py-2 text-[15px]"
+                          rows={Math.min(6, Math.max(1, Math.ceil(editingValue.length / 60)))}
+                          className="gb-field block w-full resize-none px-4 py-3 text-[16px] leading-relaxed"
                         />
-                        <IconButton label="Enregistrer" type="submit">
-                          <Check className="h-4 w-4" />
-                        </IconButton>
-                        <IconButton label="Annuler" onClick={() => setEditingFactId(null)}>
-                          <X className="h-4 w-4" />
-                        </IconButton>
+                        <div className="mt-2 flex items-center gap-2">
+                          <button type="submit" disabled={isBusy} className="gb-btn-primary h-9 px-4 text-sm font-semibold disabled:opacity-50">
+                            Enregistrer
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingFactId(null)}
+                            className="h-9 rounded-full px-3 text-sm font-medium text-gb-ink-muted hover:text-gb-ink"
+                          >
+                            Annuler
+                          </button>
+                          <span className="ml-auto hidden text-xs text-[#9AA3B2] sm:inline">Entrée pour enregistrer · Échap pour annuler</span>
+                        </div>
                       </form>
                     ) : (
                       <p className="mt-0.5 text-[16px] font-medium text-gb-ink">{fact.value}</p>
@@ -882,7 +947,7 @@ export function StepBuildPanel({
   onResume: () => void;
   onOpenLaunchKit: () => void;
   notifyEnabled?: boolean;
-  onRequestNotify?: () => void;
+  onRequestNotify?: () => Promise<string | null> | void;
 }) {
   const running = session.agent_status === "running" && session.agent_task === "build";
   const appName = session.goodbarber_config.app_title || "votre app GoodBarber";

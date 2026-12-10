@@ -37,11 +37,10 @@ import {
   Wifi,
 } from "lucide-react";
 import { MultimodalComposer } from "@/components/MultimodalComposer";
-import type { DemoPreset } from "@/types/studio";
-import type { CreateSessionPayload } from "@/lib/api";
+import { getDossier, listDossiers } from "@/lib/api";
+import type { CreateSessionPayload, SavedDossier } from "@/lib/api";
 
 interface HomeLandingProps {
-  demos: DemoPreset[];
   isSubmitting: boolean;
   onSubmit: (payload: CreateSessionPayload) => void;
   onIngestOsint: (rawJson: Record<string, unknown>) => void;
@@ -189,7 +188,6 @@ function focusComposer() {
 }
 
 export function HomeLanding({
-  demos,
   isSubmitting,
   onSubmit,
   onIngestOsint,
@@ -360,7 +358,6 @@ export function HomeLanding({
                   >
                     {i === 0 ? (
                       <Hero
-                        demos={demos}
                         isSubmitting={isSubmitting}
                         onSubmit={onSubmit}
                         onIngestOsint={onIngestOsint}
@@ -463,7 +460,7 @@ export function HomeLanding({
               Votre app commence <span className="underline decoration-white decoration-4 underline-offset-8">par un nom.</span>
             </h2>
             <p className="mt-2 text-base text-gb-ink/80">
-              Essayez avec votre établissement, ou lancez une démo corse.
+              Essayez avec votre établissement : son nom, son site ou une photo suffit.
             </p>
           </div>
           <button
@@ -484,13 +481,46 @@ export function HomeLanding({
   );
 }
 
+function SavedDossiers({
+  disabled,
+  onReplay,
+}: {
+  disabled: boolean;
+  onReplay: (rawJson: Record<string, unknown>) => void;
+}) {
+  const [dossiers, setDossiers] = useState<SavedDossier[]>([]);
+  useEffect(() => {
+    listDossiers().then(setDossiers).catch(() => setDossiers([]));
+  }, []);
+  if (dossiers.length === 0) return null;
+  return (
+    <details className="mt-3 text-sm text-gb-ink-muted">
+      <summary className="cursor-pointer font-semibold hover:text-gb-ink">
+        Rejouer un dossier enregistré ({dossiers.length})
+      </summary>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {dossiers.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            disabled={disabled}
+            onClick={() => getDossier(d.id).then(onReplay).catch(() => undefined)}
+            className="rounded-full border border-gb-line bg-white px-3 py-1.5 text-gb-ink transition-colors hover:border-gb-coral disabled:opacity-50"
+          >
+            {d.name}
+            {d.city ? ` · ${d.city}` : ""}
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 function Hero({
-  demos,
   isSubmitting,
   onSubmit,
   onIngestOsint,
 }: {
-  demos: DemoPreset[];
   isSubmitting: boolean;
   onSubmit: (payload: CreateSessionPayload) => void;
   onIngestOsint: (rawJson: Record<string, unknown>) => void;
@@ -508,12 +538,12 @@ function Hero({
       </p>
       <div id="creer" className="mt-8 [&>div]:mx-0">
         <MultimodalComposer
-          demos={demos}
           isSubmitting={isSubmitting}
           onSubmit={onSubmit}
           onIngestOsint={onIngestOsint}
         />
       </div>
+      <SavedDossiers disabled={isSubmitting} onReplay={onIngestOsint} />
       <div
         aria-label="Disponible sur Android, iOS et PWA"
         className="mt-7 flex items-center gap-7 font-heading text-[26px] font-bold tracking-tight text-[#B8B0A8]"

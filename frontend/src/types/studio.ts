@@ -9,6 +9,7 @@ export type FactCategory =
 export type SessionPhase =
   | "idle"
   | "analyzing"
+  | "awaiting_choice"
   | "awaiting_validation"
   | "studio"
   | "deployed";
@@ -226,6 +227,30 @@ export interface OsintBundle {
   seo_keywords?: string[];
   faq_questions?: string[];
   inspiration?: OsintInspiration | null;
+  ratings?: OsintRating[];
+  trust_signals?: string[];
+  brand_voice?: string | null;
+  signature_phrases?: string[];
+  booking_links?: string[];
+  cta_texts?: string[];
+  languages_offered?: string[];
+  mission?: string | null;
+  hashtags?: string[];
+  site_nav?: string[];
+}
+
+export interface CompanyCandidate {
+  name: string;
+  city: string;
+  postal_code: string;
+  siren: string;
+}
+
+export interface OsintRating {
+  platform: string;
+  rating: number | null;
+  count: number | null;
+  url: string | null;
 }
 
 export interface CategoryCompleteness {
@@ -425,7 +450,18 @@ export interface SessionState {
   app_built: boolean;
   preview_url: string | null;
   preview_expires_at: string | null;
+  preview_shots: PreviewShot[];
+  /** Several registered companies share the typed name (phase "awaiting_choice"). */
+  company_candidates?: CompanyCandidate[];
+  preview_shots_status: "idle" | "running" | "done";
   mcp_connected: boolean;
+}
+
+/** Screenshot of one page of the real GoodBarber preview; image_url is served by the backend. */
+export interface PreviewShot {
+  page_id: string;
+  title: string;
+  image_url: string;
 }
 
 export interface AgentStep {
@@ -434,15 +470,6 @@ export interface AgentStep {
   status: "pending" | "running" | "done" | "failed";
   detail: string;
   timestamp: string;
-}
-
-export interface DemoPreset {
-  id: string;
-  name: string;
-  city: string;
-  sector: SectorType;
-  badge: string;
-  description: string;
 }
 
 export interface AdminMetrics {

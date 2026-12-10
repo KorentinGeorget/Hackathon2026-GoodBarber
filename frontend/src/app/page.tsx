@@ -15,8 +15,8 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import {
+  chooseCompany,
   createSession,
-  getDemos,
   getSession,
   ingestOsint,
   refreshPreview,
@@ -29,7 +29,6 @@ import {
   type ResolvePayload,
 } from "@/lib/api";
 import type {
-  DemoPreset,
   RegenerateTarget,
   SessionState,
 } from "@/types/studio";
@@ -57,7 +56,6 @@ const STEP_LABELS = [
 export default function HomePage() {
   const [step, setStep] = useState<number>(0);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [demos, setDemos] = useState<DemoPreset[]>([]);
   const [session, setSession] = useState<SessionState | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
@@ -66,18 +64,32 @@ export default function HomePage() {
   const [showLaunchKit, setShowLaunchKit] = useState(false);
   const [notifyEnabled, setNotifyEnabled] = useState(false);
 
-  const handleRequestNotify = useCallback(async () => {
-    if (typeof window === "undefined" || !("Notification" in window)) return;
-    if (Notification.permission === "granted") {
-      setNotifyEnabled(true);
-      return;
+  /** Returns a message to show when notifications cannot be turned on (null when they are on). */
+  const handleRequestNotify = useCallback(async (): Promise<string | null> => {
+    if (typeof window === "undefined") return null;
+    if (!("Notification" in window)) {
+      return globalThis.isSecureContext
+        ? "Ce navigateur ne gère pas les notifications. L'onglet affichera ✓ quand ce sera prêt."
+        : "Notifications impossibles sur une adresse http:// autre que localhost. L'onglet affichera ✓ quand ce sera prêt.";
     }
+    let perm = Notification.permission;
+    if (perm === "default") {
+      try {
+        perm = await Notification.requestPermission();
+      } catch {
+        perm = "denied";
+      }
+    }
+    if (perm !== "granted") {
+      return "Notifications bloquées pour ce site : autorisez-les dans les réglages du navigateur (icône à gauche de l'adresse).";
+    }
+    setNotifyEnabled(true);
     try {
-      const perm = await Notification.requestPermission();
-      if (perm === "granted") setNotifyEnabled(true);
+      new Notification("Notifications activées", { body: "Nous vous préviendrons ici dès que c'est prêt.", icon: "/icon.svg" });
     } catch {
-      // ignore unsupported browser prompt
+      // Android Chrome only allows notifications from a service worker: the ✓ in the tab title remains.
     }
+    return null;
   }, []);
 
   const notifyUser = useCallback(
@@ -196,13 +208,6 @@ export default function HomePage() {
     setUpdateTick((t) => t + 1);
   }, [appSignature]);
 
-  useEffect(() => {
-    getDemos()
-      .then(setDemos)
-      .catch(() => {
-        // Fallback demos handled inside MultimodalComposer
-      });
-  }, []);
 
   const closeSse = useCallback(() => {
     if (eventSourceRef.current) {
@@ -270,6 +275,17 @@ export default function HomePage() {
     [closeSse]
   );
 
+  const handleChooseCompany = async (index: number | null) => {
+    if (!session) return;
+    setError(null);
+    try {
+      setSession(await chooseCompany(session.session_id, index));
+      attachSse(session.session_id); // the paused pipeline closed its event stream
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de reprendre l'analyse.");
+    }
+  };
+
   const handleStartSession = async (payload: CreateSessionPayload) => {
     setError(null);
     setIsSubmitting(true);
@@ -306,7 +322,7 @@ export default function HomePage() {
       attachSse(created.session_id);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Échec de l'import JSON OSINT."
+        err instanceof Error ? err.message : "Échec de l'import du dossier JSON."
       );
     } finally {
       setIsSubmitting(false);
@@ -489,7 +505,6 @@ export default function HomePage() {
 
       {step === 0 && (
         <HomeLanding
-          demos={demos}
           isSubmitting={isSubmitting}
           onSubmit={handleStartSession}
           onIngestOsint={handleIngestOsint}
@@ -636,6 +651,7 @@ export default function HomePage() {
                         session={session}
                         notifyEnabled={notifyEnabled}
                         onRequestNotify={handleRequestNotify}
+                        onChooseCompany={handleChooseCompany}
                       />
                     )}
                     {step === 2 && (
@@ -715,11 +731,13 @@ export default function HomePage() {
                       updateTick={updateTick}
                       blueprint={session.blueprint}
                       completeness={session.completeness}
-                      activeSeason={session.active_season}
                       businessName={session.osint_bundle?.business_name}
+                      coverUrl={session.osint_bundle?.media_photos?.[0]?.url}
                       logoUrl={session.osint_bundle?.logo_url}
                       previewUrl={session.preview_url}
                       onRefreshPreview={handleRefreshPreview}
+                      shots={session.preview_shots}
+                      shotsUpdating={session.preview_shots_status === "running"}
                     />
                   </motion.div>
                 </motion.div>

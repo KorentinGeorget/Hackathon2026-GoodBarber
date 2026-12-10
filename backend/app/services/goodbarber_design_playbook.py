@@ -7,13 +7,87 @@ local service) with universal Laws of UX and empirically verified GoodBarber MCP
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from app.schemas.app_blueprint import AppBlueprint
-from app.schemas.osint import OsintBundle
+from app.schemas.osint import OsintBundle, OsintSocial
 
 SiteArchetype = str
+
+# Menu order and home order per archetype. A page is only created when it gets real content
+# (articles, map and about always; gallery/form/events/videos when the OSINT gives material for them).
+ARCHETYPE_PAGE_ORDER: dict[str, tuple[str, ...]] = {
+    "ecommerce_shop": ("articles", "gallery", "videos", "form", "events", "map", "about"),
+    "restaurant_food": ("articles", "form", "gallery", "events", "videos", "map", "about"),
+    "blog_media": ("articles", "videos", "events", "gallery", "about", "map", "form"),
+    "association_event": ("events", "articles", "gallery", "videos", "form", "map", "about"),
+    "artisan_craft": ("articles", "gallery", "form", "videos", "events", "map", "about"),
+    "hotel_tourism": ("articles", "form", "gallery", "events", "videos", "map", "about"),
+    "local_service": ("articles", "form", "gallery", "videos", "events", "map", "about"),
+    # Town hall: what residents come for first (procedures, news, agenda, reporting an issue), then the town hall itself.
+    "public_collectivity": ("articles", "news", "events", "form", "gallery", "videos", "map", "about"),
+}
+
+_MONTHS = {
+    "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7,
+    "août": 8, "aout": 8, "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12, "decembre": 12,
+}
+_FR_DATE = re.compile(
+    r"(?:(\d{1,2})(?:er)?\s*(?:au|-|–)\s*)?(\d{1,2})(?:er)?\s+(" + "|".join(_MONTHS) + r")\s+(\d{4})",
+    re.IGNORECASE,
+)
+_NUM_DATE = re.compile(r"\b(\d{1,2})[/.](\d{1,2})[/.](\d{4})\b")
+_ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+
+
+def _event_dates(text: str) -> tuple[date, date] | None:
+    try:
+        if m := _ISO_DATE.search(text):
+            d = date(int(m[1]), int(m[2]), int(m[3]))
+            return d, d
+        if m := _FR_DATE.search(text):
+            month, year = _MONTHS[m[3].lower()], int(m[4])
+            end = date(year, month, int(m[2]))
+            return (date(year, month, int(m[1])) if m[1] else end), end
+        if m := _NUM_DATE.search(text):
+            d = date(int(m[3]), int(m[2]), int(m[1]))
+            return d, d
+    except ValueError:
+        return None
+    return None
+
+
+def dated_events(events: list[str], today: date | None = None) -> list[tuple[date, date, str]]:
+    """Events whose source text gives an explicit day, month AND year, not yet over.
+
+    Undated events never reach the agenda: publishing them would mean inventing a date."""
+    today = today or date.today()
+    out = []
+    for text in events:
+        span = _event_dates(text)
+        if span and span[1] >= today and span[0] <= span[1]:
+            out.append((span[0], span[1], text))
+    return sorted(out)
+
+
+_SOCIAL_RANK = ("instagram", "facebook", "tiktok", "youtube", "linkedin", "x", "twitter")
+
+
+def social_profiles(bundle: OsintBundle) -> list[OsintSocial]:
+    """Collected social profiles with a usable https URL, most useful network first."""
+    seen: set[str] = set()
+    out = []
+    for s in bundle.social_links:
+        url = (s.url or "").strip()
+        if not url.startswith("https://") or url in seen:
+            continue
+        seen.add(url)
+        out.append(s)
+    rank = {n: i for i, n in enumerate(_SOCIAL_RANK)}
+    return sorted(out, key=lambda s: rank.get(s.network.strip().lower(), len(rank)))
 
 
 @dataclass(frozen=True)
@@ -188,6 +262,33 @@ ARCHETYPE_PROFILES: dict[str, ArchetypeProfile] = {
             "et expériences incontournables sur place."
         ),
     ),
+    "public_collectivity": ArchetypeProfile(
+        id="public_collectivity",
+        label="Collectivité / Mairie",
+        default_tab_title="Démarches",
+        menu_type="tab_bar",
+        button_shape="Rounded",
+        header_layout="Small",
+        spacing_density="Standard",
+        inner_spacing=16,
+        thumbnail_shape="Rounded",
+        picture_hover="Opacity",
+        articles_list_template="Visual Card",
+        home_articles_template="Visual Cards",
+        gallery_layout="Square",
+        map_layout="Enriched",
+        heading_font_fallback="Plus Jakarta Sans",
+        icon_keywords={
+            "home": "house", "articles": "briefcase", "gallery": "image", "map": "location",
+            "about": "info", "form": "mail", "events": "calendar", "videos": "video", "news": "newspaper",
+        },
+        editorial_guidelines=(
+            "Service public local, clair et accessible (vouvoiement, phrases courtes, mots simples) : les démarches "
+            "d'abord (état civil, urbanisme, inscriptions, avec ce qu'il faut apporter), puis les actualités et l'agenda "
+            "de la commune, le signalement d'un problème sur l'espace public, enfin les horaires et le contact de la mairie. "
+            "Les données officielles (annuaire de l'administration, INSEE) sont citées comme telles ; aucun ton commercial."
+        ),
+    ),
     "local_service": ArchetypeProfile(
         id="local_service",
         label="Service local / Cabinet / Agence",
@@ -251,6 +352,12 @@ def detect_site_archetype(bundle: OsintBundle, blueprint: AppBlueprint | None = 
         return "ecommerce_shop"
     if any(k in blob for k in ("blog", "magazine", "média", "media", "journal", "podcast", "rédaction", "newsletter")):
         return "blog_media"
+    name = bundle.business_name.lower()
+    if re.match(r"(commune|mairie|ville|municipalit[ée])\b", name) or any(k in blob for k in (
+        "hôtel de ville", "communauté de communes", "communauté d'agglomération", "conseil départemental",
+        "conseil régional", "collectivité territoriale", "collectivité de corse", "intercommunal", "métropole de",
+    )):
+        return "public_collectivity"
     if any(k in blob for k in ("association", "collectivité", "mairie", "commune", "club ", "festival", "concert", "théâtre", "événement")):
         return "association_event"
     if any(k in blob for k in ("restaurant", "boulangerie", "pâtisserie", "patisserie", "pizzeria", "café", "bistrot", "brasserie", "traiteur", "bar ", "glacier")):
@@ -299,22 +406,27 @@ def archetype_to_direction_defaults(archetype_id: str) -> dict[str, Any]:
 
 def recommend_osint_sections(bundle: OsintBundle, archetype_id: str) -> dict[str, Any]:
     """Decide which extra GoodBarber sections to build based on OSINT competitor & feature signals."""
-    signals: list[str] = []
+    signals: list[str] = [bundle.raw_notes or "", *bundle.faq_questions]
+    signals.extend(f"{s.title} {s.description or ''}" for s in bundle.services_detail)
     if bundle.inspiration:
         signals.extend(bundle.inspiration.typical_site_sections)
         signals.extend(bundle.inspiration.recommendations)
         signals.extend(f.feature for f in bundle.inspiration.expected_features)
     blob = " ".join(signals).lower()
 
-    wants_form = any(k in blob for k in ("devis", "réservation", "reservation", "rdv", "rendez-vous", "formulaire", "booking"))
-    if archetype_id in ("restaurant_food", "hotel_tourism"):
+    wants_form = archetype_id == "public_collectivity" or any(
+        k in blob for k in ("devis", "réservation", "reservation", "rdv", "rendez-vous", "formulaire", "booking")
+    )
+    if archetype_id == "public_collectivity":
+        form_tab = "Signaler"
+    elif archetype_id in ("restaurant_food", "hotel_tourism"):
         form_tab = "Réserver"
     elif archetype_id in ("artisan_craft", "local_service"):
         form_tab = "Devis"
     else:
         form_tab = "Demande"
 
-    has_events = bool(bundle.osint_events)
+    has_events = bool(dated_events(bundle.osint_events))
     has_videos = any(
         any(host in v.url.lower() for host in ("youtube.com", "youtu.be", "vimeo.com"))
         for v in bundle.media_videos
@@ -330,4 +442,107 @@ def recommend_osint_sections(bundle: OsintBundle, archetype_id: str) -> dict[str
         "include_events": has_events,
         "include_videos": has_videos,
         "include_news": has_separate_news,
+        "include_social": bool(social_profiles(bundle)),
+        "page_order": ARCHETYPE_PAGE_ORDER.get(archetype_id, ARCHETYPE_PAGE_ORDER["local_service"]),
     }
+
+
+# --- Build spec written by Gemini, validated here before the engine executes it -------------------
+
+SPEC_PAGE_TYPES = {
+    "articles": "articles", "news": "articles", "portfolio": "articles", "gallery": "photo_galleries",
+    "events": "events", "videos": "videos", "form": "about_page", "map": "map", "about": "about_page",
+}
+SPEC_DEFAULT_TITLES = {
+    "articles": "Produits", "news": "Actus", "portfolio": "Réalisations", "gallery": "Galerie", "events": "Agenda",
+    "videos": "Vidéos", "form": "Demande", "map": "Contact", "about": "À propos",
+}
+_HOME_LISTABLE = ("articles", "news", "portfolio", "gallery", "events", "videos", "map")
+MAX_PAGES = 7  # beyond this the tab bar hides pages under "Plus"
+
+
+def review_highlight(bundle: OsintBundle) -> dict[str, str] | None:
+    """The home "Avis" block from real data: best public rating as title, a real quote, a link to the reviews."""
+    rating = next((r for r in bundle.ratings if r.rating), None)
+    quote = (bundle.best_quotes or [r.snippet for r in bundle.reviews if r.snippet] or [""])[0].strip()
+    if not rating and not quote:
+        return None
+    # Explicit at a glance: what it is (customer reviews), the score, how many, where; then one real voice.
+    title, proof = "Avis clients", ""
+    if rating:
+        platform = "Google" if "google" in rating.platform.lower() else rating.platform
+        stars = round(rating.rating)
+        title = f"Avis clients · {rating.rating:g}/5 sur {platform}"
+        count = f" · {rating.count:,} avis".replace(",", "\u202f") if rating.count else ""
+        proof = f"{'★' * stars}{'☆' * (5 - stars)}{count}"
+    source = next((r for r in bundle.reviews if r.snippet and r.snippet.strip() == quote), None)
+    if quote:
+        quote = f"« {quote[:140].rstrip(' .…')}… »" if len(quote) > 140 else f"« {quote.rstrip()} »"
+        if source and source.source_name:
+            quote += f" — {source.source_name}"
+    description = "\n".join(x for x in (proof, quote) if x) or "Merci à nos clients pour leur confiance."
+    link = (rating.url if rating else None) or (source.url if source else None) or ""
+    return {"title": title, "description": description, "link": link}
+
+
+def build_spec(plan: dict[str, Any], available: dict[str, bool], default_order: list[str]) -> dict[str, Any]:
+    """Keep only what the engine can fill with real material; fall back to the archetype order.
+
+    Returns {"pages": [(key, title)], "home": [block keys], "cta": page key}."""
+    raw_pages = plan.get("pages") if isinstance(plan.get("pages"), list) else []
+    pages: list[tuple[str, str]] = []
+    for p in raw_pages:
+        key = str((p.get("key") if isinstance(p, dict) else p) or "").strip()
+        if key not in SPEC_PAGE_TYPES or not available.get(key) or key in dict(pages):
+            continue
+        title = str(p.get("title") or "").strip() if isinstance(p, dict) else ""
+        pages.append((key, title if 2 <= len(title) <= 14 else SPEC_DEFAULT_TITLES[key]))
+    if not pages:
+        pages = [(k, SPEC_DEFAULT_TITLES[k]) for k in default_order if available.get(k)]
+    keys = [k for k, _ in pages]
+    if "articles" not in keys:
+        extra = next((k for k in keys if k in ("news", "portfolio")), None)
+        if extra:  # Gemini made an extra article page its main content: it becomes the main page
+            pages = [("articles", t) if k == extra else (k, t) for k, t in pages]
+            main_from = extra
+        else:
+            pages.insert(0, ("articles", SPEC_DEFAULT_TITLES["articles"]))
+            main_from = None
+    else:
+        main_from = None
+    for must in ("map", "about"):
+        if must not in dict(pages):
+            pages.append((must, SPEC_DEFAULT_TITLES[must]))
+    while len(pages) > MAX_PAGES:  # drop the last optional page
+        drop = next(i for i in range(len(pages) - 1, -1, -1) if pages[i][0] not in ("articles", "map", "about"))
+        pages.pop(drop)
+    used: set[str] = set()
+    for i, (key, title) in enumerate(pages):  # two tabs with the same name would be ambiguous (and break the id sync)
+        if title.lower() in used:
+            title = SPEC_DEFAULT_TITLES[key] if SPEC_DEFAULT_TITLES[key].lower() not in used else f"{title} ({key})"[:14]
+        used.add(title.lower())
+        pages[i] = (key, title)
+    keys = [k for k, _ in pages]
+
+    home: list[str] = []
+    for k in plan.get("home") or []:
+        k = "articles" if str(k).strip() == main_from else str(k).strip()
+        if k not in home and (k in ("cover", "welcome", "social") or (k == "reviews" and available.get("reviews")) or (k in keys and k in _HOME_LISTABLE)):
+            home.append(k)
+    if not home:
+        home = ["cover", "welcome", *[k for k in keys if k in _HOME_LISTABLE and k not in ("articles", "map")], "social", "map"]
+    if "welcome" not in home:
+        home.insert(1 if home[:1] == ["cover"] else 0, "welcome")
+    # Real proof is the app's strength: real reviews and real social accounts always reach the home.
+    if available.get("reviews") and "reviews" not in home:
+        home.insert(home.index("welcome") + 1, "reviews")
+    if available.get("social") and "social" not in home:
+        home.insert(home.index("map") if "map" in home else len(home), "social")
+    if "cover" in home and "articles" in home:
+        home.remove("articles")  # the cover already shows the main page
+
+    cta = str(plan.get("cta_page") or "")
+    cta = "articles" if cta == main_from else cta
+    if cta not in keys or cta in ("map", "about"):
+        cta = "form" if "form" in keys else keys[0]
+    return {"pages": pages, "home": home, "cta": cta, "main_from": main_from}

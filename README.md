@@ -69,7 +69,7 @@ uv run uvicorn app.main:app --reload --port 8000
 # 2. Frontend (port 3000)
 cd frontend && npm install && npm run dev
 
-# 3. Module OSINT (facultatif, port 8001 — sinon repli auto sur INSEE + démos)
+# 3. Module OSINT (facultatif, port 8001 — sinon repli auto sur INSEE)
 cd osint/infra && docker compose up -d          # SearXNG (:8080)
 cd osint && ./install.sh
 cd osint/backend && ../.venv/bin/uvicorn main:app --port 8001
