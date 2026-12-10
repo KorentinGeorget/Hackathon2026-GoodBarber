@@ -571,7 +571,6 @@ export function MultimodalComposer({
             onClick={() => onSubmit({ demo_id: demo.id })}
             className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white/90 px-3.5 py-1.5 text-xs font-medium text-gb-ink shadow-xs transition-colors duration-150 hover:border-gb-primary/50 hover:bg-gb-surface-ice-soft disabled:opacity-50"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-gb-primary" />
             <span className="font-semibold">{demo.name}</span>
             {demo.city && (
               <span className="text-gb-ink-subtle">· {demo.city}</span>

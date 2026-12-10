@@ -13,7 +13,6 @@ import {
 } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  ArrowDown,
   ArrowRight,
   BatteryFull,
   Bell,
@@ -51,10 +50,8 @@ interface HomeLandingProps {
 type Side = "left" | "right";
 
 interface Chapter {
-  kicker: string;
   title: React.ReactNode;
   body: string;
-  points: string[];
   tint: string;
   // phone pose: x/y in vw/vh, scale, z-rotation and y-rotation in degrees
   pose: { x: number; y: number; s: number; r: number; ry: number };
@@ -62,15 +59,12 @@ interface Chapter {
 
 const CHAPTERS: Chapter[] = [
   {
-    kicker: "",
     title: null,
     body: "",
-    points: [],
     tint: "#FFFFFF",
     pose: { x: 21, y: 1, s: 1, r: 5, ry: -16 },
   },
   {
-    kicker: "01 · Point de départ",
     title: (
       <>
         Un nom suffit.{" "}
@@ -78,75 +72,46 @@ const CHAPTERS: Chapter[] = [
       </>
     ),
     body: "Nom de l'établissement, lien du site, photo de la carte, PDF du menu ou note vocale : donnez ce que vous avez sous la main.",
-    points: [
-      "Texte, URL, image, PDF ou voix",
-      "Aucun compte à créer pour essayer",
-      "Les contenus importés sont nettoyés avant analyse",
-    ],
     tint: "#F2FBFF",
     pose: { x: -21, y: 0, s: 0.94, r: -4, ry: 18 },
   },
   {
-    kicker: "02 · Collecte vérifiée",
     title: (
       <>
         Chaque info a <span className="gb-highlight">sa source.</span>
       </>
     ),
     body: "Site web, avis, INSEE et Open Data Corsica sont croisés. Ce qui est collecté et ce que l'IA rédige restent séparés, et chaque contradiction vous est posée en un clic.",
-    points: [
-      "Badge de provenance sur chaque donnée",
-      "Contradictions tranchées par vous, pas par l'IA",
-      "Score de complétude par catégorie",
-    ],
     tint: "#F6F3FC",
     pose: { x: 21, y: 0, s: 1, r: 3, ry: -14 },
   },
   {
-    kicker: "03 · Identité",
     title: (
       <>
         Vos couleurs, <span className="gb-highlight">lisibles par tous.</span>
       </>
     ),
     body: "Trois ambiances tirées de votre univers, chacune corrigée pour passer le contraste WCAG 2.1 avant d'arriver dans votre app.",
-    points: [
-      "Palette de 6 couleurs au format GoodBarber",
-      "Ratio de contraste avant / après affiché",
-      "Aperçu clair, sombre et hors-ligne",
-    ],
     tint: "#FFF2E3",
     pose: { x: 19, y: 3, s: 1.2, r: 0, ry: 0 },
   },
   {
-    kicker: "04 · Rubriques GoodBarber",
     title: (
       <>
         Les bonnes rubriques, <span className="gb-highlight">déjà remplies.</span>
       </>
     ),
     body: "Menu, réservation, agenda, carte, fidélité, click & collect : nous choisissons les sections GoodBarber utiles à votre métier et les remplissons avec vos vraies données.",
-    points: [
-      "Sections natives GoodBarber, pas un gabarit figé",
-      "Un module sur mesure en Custom Code",
-      "Textes adaptés à la haute et à la basse saison",
-    ],
     tint: "#D1FFF4",
     pose: { x: -21, y: 0, s: 1, r: -3, ry: 14 },
   },
   {
-    kicker: "05 · Publication",
     title: (
       <>
         Envoyé dans <span className="gb-highlight">votre back-office.</span>
       </>
     ),
     body: "Un clic crée l'app dans GoodBarber via la Builder API. Chaque opération est journalisée et annulable. Vous repartez avec un QR code vitrine et vos campagnes push.",
-    points: [
-      "Builder API v1, avec annulation",
-      "Fiche App Store et Google Play pré-rédigée",
-      "Pilotage ensuite en conversation via MCP",
-    ],
     tint: "#FFF2BD",
     pose: { x: 21, y: 0, s: 1.02, r: 0, ry: -8 },
   },
@@ -384,7 +349,6 @@ export function HomeLanding({
                         isSubmitting={isSubmitting}
                         onSubmit={onSubmit}
                         onIngestOsint={onIngestOsint}
-                        onNext={() => jumpTo(1)}
                       />
                     ) : (
                       <ChapterCopy chapter={c} />
@@ -395,34 +359,6 @@ export function HomeLanding({
             })}
           </div>
 
-          {/* Chapter rail */}
-          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-gb-border bg-white/90 p-1 backdrop-blur-sm">
-            {CHAPTERS.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => jumpTo(i)}
-                aria-label={i === 0 ? "Accueil" : `Étape ${i}`}
-                aria-current={active === i ? "step" : undefined}
-                className="relative flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[11px] font-semibold tabular-nums"
-              >
-                {active === i && (
-                  <motion.span
-                    layoutId="story-rail"
-                    className="absolute inset-0 rounded-full bg-gb-ink"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span
-                  className={`relative ${
-                    active === i ? "text-white" : "text-gb-ink-subtle"
-                  }`}
-                >
-                  {i === 0 ? <House className="h-3.5 w-3.5" /> : `0${i}`}
-                </span>
-              </button>
-            ))}
-          </div>
         </motion.div>
       </section>
 
@@ -430,10 +366,7 @@ export function HomeLanding({
       <section id="offre" className="border-t border-gb-border bg-white py-24">
         <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-gb-ink-subtle">
-              À l&apos;arrivée dans GoodBarber
-            </p>
-            <h2 className="mt-2 font-heading text-4xl font-extrabold text-gb-ink lg:text-[44px] lg:leading-[1.15]">
+            <h2 className="font-heading text-4xl font-extrabold text-gb-ink lg:text-[44px] lg:leading-[1.15]">
               Tout ce que GoodBarber sait faire,{" "}
               <span className="gb-highlight">déjà configuré.</span>
             </h2>
@@ -509,21 +442,15 @@ function Hero({
   isSubmitting,
   onSubmit,
   onIngestOsint,
-  onNext,
 }: {
   demos: DemoPreset[];
   isSubmitting: boolean;
   onSubmit: (payload: CreateSessionPayload) => void;
   onIngestOsint: (rawJson: Record<string, unknown>) => void;
-  onNext: () => void;
 }) {
   return (
     <div>
-      <p className="inline-flex items-center gap-2 rounded-full bg-gb-surface-ice-soft px-3 py-1 text-xs font-semibold text-gb-primary-dark">
-        <span className="h-1.5 w-1.5 rounded-full bg-gb-primary" />
-        Commerces, restaurants, associations
-      </p>
-      <h1 className="mt-5 font-heading text-[40px] leading-[1.08] font-extrabold text-gb-ink sm:text-5xl lg:text-[60px]">
+      <h1 className="font-heading text-[40px] leading-[1.08] font-extrabold text-gb-ink sm:text-5xl lg:text-[60px]">
         Votre app GoodBarber,{" "}
         <span className="gb-highlight">montée pour vous.</span>
       </h1>
@@ -540,14 +467,6 @@ function Hero({
           onIngestOsint={onIngestOsint}
         />
       </div>
-      <button
-        type="button"
-        onClick={onNext}
-        className="mt-10 hidden items-center gap-2 text-sm font-medium text-gb-ink-subtle hover:text-gb-ink lg:inline-flex"
-      >
-        <ArrowDown className="h-4 w-4 animate-bounce" />
-        Voir comment ça marche
-      </button>
     </div>
   );
 }
@@ -555,25 +474,12 @@ function Hero({
 function ChapterCopy({ chapter }: { chapter: Chapter }) {
   return (
     <div className="rounded-3xl bg-white/80 p-5 backdrop-blur-sm lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-      <p className="text-sm font-semibold tabular-nums text-gb-ink-subtle">
-        {chapter.kicker}
-      </p>
-      <h2 className="mt-3 font-heading text-[30px] leading-[1.12] font-extrabold text-gb-ink lg:text-[44px]">
+      <h2 className="font-heading text-[30px] leading-[1.12] font-extrabold text-gb-ink lg:text-[44px]">
         {chapter.title}
       </h2>
       <p className="mt-4 text-base leading-relaxed text-gb-ink-muted lg:text-lg">
         {chapter.body}
       </p>
-      <ul className="mt-6 hidden space-y-2.5 lg:block">
-        {chapter.points.map((pt) => (
-          <li key={pt} className="flex items-start gap-2.5 text-[15px] text-gb-ink">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gb-success/12">
-              <Check className="h-3 w-3 text-gb-success" strokeWidth={3} />
-            </span>
-            {pt}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
