@@ -34,6 +34,73 @@ ARTICLE_WORDS = {"fr": ["article", "interview", "ouverture", "inauguration"], "e
                  "it": ["articolo", "intervista", "inaugurazione"], "pt": ["artigo", "entrevista", "inauguração"], "nl": ["artikel", "interview", "opening"]}
 
 
+# Presse régionale française par département (préfixe de code postal) : domaines à interroger en direct.
+_R = {
+    "corsematin.com": ["20"], "corsenetinfos.corsica": ["20"],
+    "ouest-france.fr": ["14", "22", "29", "35", "44", "49", "50", "53", "56", "61", "72", "85"],
+    "letelegramme.fr": ["22", "29", "35", "56"], "actu.fr": ["14", "22", "29", "35", "44", "49", "50", "53", "56", "61", "72", "85", "27", "76", "60", "62", "59", "80", "02"],
+    "ladepeche.fr": ["09", "11", "12", "31", "32", "46", "65", "81", "82"], "midilibre.fr": ["11", "12", "30", "34", "48", "66"],
+    "lindependant.fr": ["11", "66", "34"], "laprovence.com": ["04", "05", "13", "83", "84"], "nicematin.com": ["06", "83"], "varmatin.com": ["83"],
+    "sudouest.fr": ["16", "17", "19", "24", "33", "40", "47", "64", "79", "86"], "ledauphine.com": ["01", "05", "07", "26", "38", "73", "74"],
+    "leprogres.fr": ["01", "03", "42", "69", "71"], "lyonmag.com": ["69"], "lamontagne.fr": ["03", "15", "19", "23", "43", "63"],
+    "lavoixdunord.fr": ["59", "62"], "lunion.fr": ["02", "08", "10", "51", "52"], "estrepublicain.fr": ["25", "39", "54", "55", "57", "70", "88", "90"],
+    "dna.fr": ["67", "68"], "republicain-lorrain.fr": ["54", "55", "57"], "lalsace.fr": ["68", "67"], "leberry.fr": ["18", "36", "41"],
+    "larep.fr": ["18", "28", "36", "37", "41", "45"], "lanouvellerepublique.fr": ["37", "41", "49", "72", "79", "86"], "paris-normandie.fr": ["27", "76"],
+    "liberation-champagne.fr": ["10"], "leparisien.fr": ["75", "77", "78", "91", "92", "93", "94", "95"], "lejsl.com": ["21", "39", "58", "70", "71", "89"],
+    "bienpublic.com": ["21", "52"], "lyonne.fr": ["89"], "centrepresseaveyron.fr": ["12"], "lerepublicainlorrain.fr": ["57"],
+    "lareunion.re": ["97"], "clicanoo.re": ["97"], "la1ere.francetvinfo.fr": ["97", "98"],
+}
+
+
+def regional_press(postal: str | None, address: str | None) -> list[str]:
+    code = None
+    m = re.search(r"\b(\d{5})\b", f"{postal or ''} {address or ''}")
+    if m:
+        code = m.group(1)[:3] if m.group(1).startswith("97") else m.group(1)[:2]
+        if code == "20":
+            code = "20"
+    if not code:
+        return []
+    return [d for d, deps in _R.items() if code[:2] in deps or code in deps]
+
+
+SEARCH_PATHS = ["/?s={q}", "/search?q={q}", "/recherche?q={q}", "/recherche/{q}", "/recherche?search={q}", "/?q={q}", "/search/{q}"]
+
+
+async def _press_site_search(domain: str, variants: list[str], limit: int = 6) -> list[dict]:
+    """Interroge la recherche interne d'un journal et garde les liens dont le texte cite le client."""
+    import httpx
+    from html import unescape
+    from urllib.parse import quote, urljoin
+    from tools.names import mentions
+    out, seen = [], set()
+    qs = [quote(v) for v in variants[:2]]
+    async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}) as c:
+        for q, path in [(q, p) for q in qs for p in SEARCH_PATHS]:
+            if out:
+                break
+            url = f"https://{domain}" + path.format(q=q)
+            try:
+                r = await c.get(url)
+            except Exception:  # noqa: BLE001
+                continue
+            if r.status_code != 200 or len(r.text) < 800:
+                continue
+            for m in re.finditer(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', r.text, re.S | re.I):
+                href, label = m.group(1), unescape(re.sub(r"<[^>]+>", " ", m.group(2)))
+                label = " ".join(label.split())
+                if len(label) < 12 or not mentions(label, variants):
+                    continue
+                full = urljoin(url, href).split("#")[0]
+                if domain.split(".")[-2] not in full or full in seen or "?s=" in full or "/search" in full or "/recherche" in full:
+                    continue
+                seen.add(full)
+                out.append({"title": label[:180], "url": full, "snippet": "", "_cat": "site", "_q": url})
+                if len(out) >= limit:
+                    return out
+    return out
+
+
 def _norm(s):
     import unicodedata
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
@@ -99,19 +166,33 @@ seasonality : périodes fortes / saisonnalité UNIQUEMENT si un extrait l'indiqu
 
 
 async def find_news(kit: BrandKit, country_lang: str | None, emit) -> News | None:
-    name = kit.identity.name or kit.identity.company
+    from tools.names import name_variants, mentions as vmentions
+    variants = name_variants(kit)
+    name = variants[0] if variants else (kit.identity.name or kit.identity.company)
     if not name:
         return None
     place, _ = _place(kit)
     lang = country_lang or "fr"
     await emit({"type": "tool_call", "tool": "local_news", "args": {"query": f"{name} {place or ''}".strip()}})
     press = await _discover_press(place, lang) if place else []
+    if lang == "fr":
+        reg = regional_press(None, kit.contact.address)
+        press = list(dict.fromkeys(reg[:4] + press))[:7]
     words = ARTICLE_WORDS.get(lang, ARTICLE_WORDS["en"])
-    qs: list[tuple[str, str]] = [(f'"{name}" {place or ""}'.strip(), "news"), (f'"{name}" {place or ""}'.strip(), "general")]
+    qs: list[tuple[str, str]] = []
+    for v in variants[:3]:
+        qs += [(f'"{v}" {place or ""}'.strip(), "news"), (f'"{v}" {place or ""}'.strip(), "general")]
     qs += [(f'"{name}" {w}', "general") for w in words[:2]]
-    qs += [(f'site:{d} "{name}"', "general") for d in press]
-    qs += [(f'"{name}" {place or ""}'.strip() + f" {d.split('.')[0]}", "news") for d in press[:2]]
+    for d in press:
+        for v in variants[:2]:
+            qs.append((f'site:{d} "{v}"', "general"))
+        qs.append((f'{name} {place or ""} {d.split(".")[0]}'.strip(), "news"))
     results = await _search_many(qs, lang)
+    # recherche interne des journaux locaux (indépendante des moteurs, souvent bloqués)
+    site_hits = await asyncio.gather(*[_press_site_search(d, variants) for d in press[:6]], return_exceptions=True)
+    for hits in site_hits:
+        if isinstance(hits, list):
+            results += hits
 
     seen, cands = set(), []
     for x in results:
@@ -121,7 +202,7 @@ async def find_news(kit: BrandKit, country_lang: str | None, emit) -> News | Non
             continue
         seen.add(u)
         blob = f"{x.get('title', '')} {x.get('snippet', '')}"
-        x["_mention"] = _mentions(blob, name)
+        x["_mention"] = vmentions(blob, variants) or x["_cat"] == "site"
         x["_press"] = d in press
         cands.append(x)
     # on vérifie dans la page les résultats dont l'extrait ne cite pas le client (limité)
@@ -130,7 +211,7 @@ async def find_news(kit: BrandKit, country_lang: str | None, emit) -> News | Non
     async def check(x):
         try:
             r = await asyncio.wait_for(scrape_page(x["url"], 3500), 45)
-            if isinstance(r, dict) and _mentions(r.get("text", ""), name):
+            if isinstance(r, dict) and vmentions(r.get("text", ""), variants):
                 x["_mention"], x["_text"] = True, r["text"][:1200]
         except Exception:  # noqa: BLE001
             pass
@@ -144,7 +225,7 @@ async def find_news(kit: BrandKit, country_lang: str | None, emit) -> News | Non
 
     listing = [{"id": i, "title": x.get("title"), "journal": _domain(x["url"]), "date": x.get("date"),
                 "extrait": (x.get("_text") or x.get("snippet") or "")[:900]} for i, x in enumerate(cands)]
-    client = {"nom": name, "lieu": place, "activité": [s.title for s in kit.services][:6]}
+    client = {"nom": name, "autres_noms": variants[1:4], "lieu": place, "activité": [s.title for s in kit.services][:6]}
     messages = [{"role": "system", "content": PROMPT},
                 {"role": "user", "content": json.dumps({"client": client, "resultats": listing}, ensure_ascii=False)}]
     chosen = None

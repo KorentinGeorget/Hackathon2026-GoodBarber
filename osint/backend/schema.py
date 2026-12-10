@@ -13,6 +13,7 @@ class Identity(BaseModel):
     founder: Optional[str] = None
     tagline: Optional[str] = None
     description: Optional[str] = None
+    aliases: list[str] = Field(default_factory=list)   # autres noms sous lesquels l'entreprise est connue (enseigne, ancien nom, groupe)
 
 
 class Branding(BaseModel):
@@ -77,6 +78,7 @@ class Social(BaseModel):
     network: str
     url: Optional[str] = None
     handle: Optional[str] = None
+    found_via: Optional[str] = None     # site officiel | recherche | identifiant déduit | agent
 
 
 class GuidelineColor(BaseModel):
@@ -92,6 +94,145 @@ class BrandGuidelines(BaseModel):
     method: Optional[str] = None              # rendered_page | css_static | logo_image
     colors: list[GuidelineColor] = Field(default_factory=list)   # de la plus à la moins utilisée
     fonts: list[str] = Field(default_factory=list)
+
+
+class TrustSignal(BaseModel):
+    label: str                                             # ex. « Qualibat RGE », « 25 ans d'expérience », « Meilleur artisan 2023 »
+    kind: Optional[str] = None                             # label | certification | award | guarantee | figure | partner | press | experience | insurance
+    detail: Optional[str] = None
+    quote: Optional[str] = None                            # extrait EXACT de la source (vérifié par l'application)
+    source_url: Optional[str] = None
+
+
+class ContactJourney(BaseModel):
+    """Comment un visiteur peut joindre / réserver / commander (mesuré sur le site, pas deviné)."""
+    channels: list[str] = Field(default_factory=list)      # téléphone, e-mail, formulaire, WhatsApp, chat, réservation en ligne, réseaux...
+    phones: list[str] = Field(default_factory=list)
+    emails: list[str] = Field(default_factory=list)
+    booking_links: list[str] = Field(default_factory=list)
+    forms: list[str] = Field(default_factory=list)         # description : « formulaire de contact (nom, e-mail, message) »
+    cta_texts: list[str] = Field(default_factory=list)     # libellés des boutons d'action les plus présents
+    response_time_claims: list[str] = Field(default_factory=list)   # « réponse sous 24 h »... tels qu'écrits
+    notes: Optional[str] = None
+
+
+class Step(BaseModel):
+    title: str
+    description: Optional[str] = None
+
+
+class HowItWorks(BaseModel):
+    steps: list[Step] = Field(default_factory=list)        # étapes décrites publiquement (devis, intervention, livraison...)
+    terms: list[str] = Field(default_factory=list)         # délais, paiement, garanties, conditions annoncés
+    source_url: Optional[str] = None
+
+
+class Person(BaseModel):
+    name: str
+    role: Optional[str] = None
+    bio: Optional[str] = None
+
+
+class About(BaseModel):
+    history: Optional[str] = None
+    founded_year: Optional[str] = None
+    mission: Optional[str] = None
+    values: list[str] = Field(default_factory=list)
+    team: list[Person] = Field(default_factory=list)
+    source_url: Optional[str] = None
+
+
+class Quote(BaseModel):
+    text: str                                              # copié MOT POUR MOT
+    source_url: Optional[str] = None
+
+
+class BrandVoice(BaseModel):
+    tone: list[str] = Field(default_factory=list)          # chaleureux, expert, familial, institutionnel...
+    address_form: Optional[str] = None                     # tutoiement / vouvoiement / « nous »...
+    style_notes: Optional[str] = None
+    taglines: list[Quote] = Field(default_factory=list)
+    signature_phrases: list[Quote] = Field(default_factory=list)   # extraits verbatim représentatifs
+
+
+class LanguagesClientele(BaseModel):
+    site_languages: list[str] = Field(default_factory=list)        # détectées sur le site (balise lang, hreflang)
+    languages_offered: list[str] = Field(default_factory=list)     # langues dans lesquelles l'entreprise dit servir ses clients
+    clientele: list[str] = Field(default_factory=list)             # locaux, touristes, entreprises, étrangers...
+    evidence: list[str] = Field(default_factory=list)
+
+
+class SocialActivity(BaseModel):
+    network: str
+    url: Optional[str] = None
+    followers: Optional[str] = None                        # tel qu'affiché (« 1,2 k abonnés »)
+    last_post_date: Optional[str] = None
+    posting_frequency: Optional[str] = None
+    content_types: list[str] = Field(default_factory=list)
+    themes: list[str] = Field(default_factory=list)
+    hashtags: list[str] = Field(default_factory=list)
+    accessible: bool = False                               # faux : page privée / mur de connexion, rien de fiable lu
+    notes: Optional[str] = None
+
+
+class Listing(BaseModel):
+    platform: str
+    url: str
+    rating: Optional[float] = None
+    rating_count: Optional[int] = None
+    phone_seen: Optional[str] = None
+    phone_matches: Optional[bool] = None
+    address_matches: Optional[bool] = None
+
+
+class Presence(BaseModel):
+    listings: list[Listing] = Field(default_factory=list)
+    nap_notes: list[str] = Field(default_factory=list)     # incohérences de nom / adresse / téléphone entre plateformes
+    not_found_on: list[str] = Field(default_factory=list)  # plateformes usuelles du pays où rien n'a été trouvé (peut exister)
+
+
+class PageInfo(BaseModel):
+    url: str
+    title: Optional[str] = None
+    h1: Optional[str] = None
+    meta_description: Optional[str] = None
+    words: int = 0
+
+
+class SiteAudit(BaseModel):
+    """État des lieux du site existant : mesures, pas avis."""
+    url: str
+    reachable: bool = True
+    https: Optional[bool] = None
+    response_ms: Optional[int] = None
+    page_weight_kb: Optional[int] = None
+    mobile_viewport: Optional[bool] = None
+    language: Optional[str] = None
+    cms: Optional[str] = None
+    analytics: list[str] = Field(default_factory=list)
+    structured_data: list[str] = Field(default_factory=list)
+    has_sitemap: Optional[bool] = None
+    cookie_banner: Optional[bool] = None
+    copyright_year: Optional[int] = None
+    nav: list[str] = Field(default_factory=list)
+    pages: list[PageInfo] = Field(default_factory=list)
+    images_total: int = 0
+    images_without_alt: int = 0
+    broken_links: list[str] = Field(default_factory=list)
+    strengths: list[str] = Field(default_factory=list)
+    issues: list[str] = Field(default_factory=list)
+    javascript_rendered: bool = False
+    notes: Optional[str] = None
+
+
+class ClientProfile(BaseModel):
+    """Remis par l'IA à partir du texte du site / des plateformes (citations vérifiées ensuite)."""
+    trust_signals: list[TrustSignal] = Field(default_factory=list)
+    how_it_works: Optional[HowItWorks] = None
+    about: Optional[About] = None
+    brand_voice: Optional[BrandVoice] = None
+    languages_clientele: Optional[LanguagesClientele] = None
+    response_time_claims: list[str] = Field(default_factory=list)
 
 
 class Audience(BaseModel):
@@ -186,6 +327,8 @@ class Synthesis(BaseModel):
     advantages: Advantages = Field(default_factory=Advantages)
     expected_features: list[ExpectedFeature] = Field(default_factory=list)
     seo: Seo = Field(default_factory=Seo)
+    competition_insights: Optional["SectorInsights"] = None   # texte d'analyse des concurrents (les mesures restent calculées par l'application)
+    best_insights: Optional["SectorInsights"] = None
 
 
 class Competitor(BaseModel):
@@ -206,6 +349,8 @@ class Competitor(BaseModel):
     service_area: Optional[str] = None
     offers: list[Offer] = Field(default_factory=list)          # offres / tarifs PUBLICS
     portfolio_examples: list[str] = Field(default_factory=list)  # réalisations / produits / projets mis en avant
+    trust_signals: list[str] = Field(default_factory=list)       # labels, certifications, garanties, récompenses, ancienneté annoncés
+    contact_channels: list[str] = Field(default_factory=list)    # moyens de contact / réservation proposés sur leur site
     photo_style: Optional[str] = None
     typography_notes: Optional[str] = None
     page_title: Optional[str] = None
@@ -298,6 +443,16 @@ class BrandKit(BaseModel):
     news: Optional[News] = None
     visual_style: Optional[VisualStyle] = None
     review_analysis: Optional[ReviewAnalysis] = None      # calculé après l'agent (phase inspiration)
+    # --- recherche approfondie sur le client (calculée par l'application après l'agent)
+    trust_signals: list[TrustSignal] = Field(default_factory=list)
+    contact_journey: Optional[ContactJourney] = None
+    how_it_works: Optional[HowItWorks] = None
+    about: Optional[About] = None
+    brand_voice: Optional[BrandVoice] = None
+    social_activity: list[SocialActivity] = Field(default_factory=list)
+    presence: Optional[Presence] = None
+    languages_clientele: Optional[LanguagesClientele] = None
+    existing_site: Optional[SiteAudit] = None
     seo: Optional[Seo] = None                             # calculé après l'agent (phase inspiration)
     inspiration: Optional[Inspiration] = None             # concurrence + meilleurs du secteur (calculé après l'agent)
     meta: Meta = Field(default_factory=Meta)
@@ -306,12 +461,18 @@ class BrandKit(BaseModel):
 SERVER_BRANDING_FIELDS = ("logo_source", "logo_svg_url", "logo_svg", "logo_png_url", "logo_background_hex")
 
 
+SERVER_TOP_FIELDS = ("trust_signals", "contact_journey", "how_it_works", "about", "brand_voice", "social_activity", "presence",
+                     "languages_clientele", "existing_site")
+
+
 def reset_server_fields(kit: "BrandKit") -> None:
     """Efface ce que l'IA aurait pu écrire dans les champs calculés par l'application."""
     kit.brand_guidelines = None
     kit.inspiration = None
     kit.review_analysis = None
     kit.seo = None
+    for f in SERVER_TOP_FIELDS:
+        setattr(kit, f, [] if f in ("trust_signals", "social_activity") else None)
     for f in SERVER_BRANDING_FIELDS:
         setattr(kit.branding, f, None)
 
@@ -321,8 +482,9 @@ SERVER_COMPETITOR_FIELDS = ("reviews", "rank", "distance_km", "rating", "rating_
 SERVER_INSIGHT_FIELDS = ("color_trends", "font_trends", "client_color_position")
 
 
-def inspiration_draft_schema() -> dict:
-    """Schéma que l'IA remplit pour la phase « inspiration » (sans les champs mesurés par l'application)."""
+def inspiration_draft_schema(part: str | None = None) -> dict:
+    """Schéma que l'IA remplit pour la phase « inspiration » (sans les champs mesurés par l'application).
+    part = "competition" | "best_in_sector" : schéma réduit à cette partie (plus léger, mieux accepté par les fournisseurs d'IA)."""
     schema = Inspiration.model_json_schema()
     defs = schema.get("$defs", {})
     for f in SERVER_COMPETITOR_FIELDS:
@@ -331,7 +493,16 @@ def inspiration_draft_schema() -> dict:
         defs["SectorInsights"]["properties"].pop(f, None)
     for k in ("advantages", "expected_features", "country"):
         schema["properties"].pop(k, None)
+    if part in ("competition", "best_in_sector"):
+        for k in ("competition", "best_in_sector"):
+            if k != part:
+                schema["properties"].pop(k, None)
     return _flatten(schema, defs)
+
+
+def client_profile_schema() -> dict:
+    schema = ClientProfile.model_json_schema()
+    return _flatten(schema, schema.get("$defs", {}))
 
 
 def synthesis_schema() -> dict:
@@ -346,7 +517,7 @@ def simplified_json_schema() -> dict:
     # champs calculés par l'application : on ne les montre pas à l'IA
     schema["properties"].pop("brand_guidelines", None)
     schema["properties"].pop("source_image", None)
-    for k in ("inspiration", "review_analysis", "seo"):
+    for k in ("inspiration", "review_analysis", "seo", *SERVER_TOP_FIELDS):
         schema["properties"].pop(k, None)
     for f in SERVER_BRANDING_FIELDS:
         defs["Branding"]["properties"].pop(f, None)
@@ -377,3 +548,5 @@ def _flatten(schema: dict, defs: dict) -> dict:
         return out
 
     return clean(schema)
+
+Synthesis.model_rebuild()

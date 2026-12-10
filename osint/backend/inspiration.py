@@ -11,41 +11,46 @@ from openai import RateLimitError
 from pydantic import ValidationError
 
 from llm import agent_client, AGENT_MODEL, USER_AGENT
-from schema import (BrandKit, Competitor, Inspiration, Review, Synthesis, SERVER_COMPETITOR_FIELDS, SERVER_INSIGHT_FIELDS,
+from schema import (BestInSector, BrandKit, Competition, Competitor, Inspiration, Review, SectorInsights, Synthesis, SERVER_COMPETITOR_FIELDS, SERVER_INSIGHT_FIELDS,
                     inspiration_draft_schema, synthesis_schema)
 from tools.color_utils import hex_to_rgb, is_neutral
 from tools.places_lookup import places_lookup
 from tools.registry import TOOLS, run_tool, to_text
 from tools.site_palette import extract_site_palette, is_own_website
 
-MAX_STEPS = 24
+MAX_STEPS = 16
 MAX_COMPETITORS, MAX_BEST = 8, 5
 
-PROMPT = """Tu prépares la phase « inspiration » d'un projet : créer un site vitrine / des supports pour le CLIENT décrit ci-dessous.
-Tu ne t'occupes QUE de recherche d'informations. Deux parties :
+PROMPT_HEAD = """Tu prépares la phase « inspiration » d'un projet : créer un site vitrine / des supports pour le CLIENT décrit ci-dessous.
+Tu ne t'occupes QUE de recherche d'informations.
 
-PAYS : le client est dans le pays indiqué dans le brief. Ne retiens QUE des entreprises de CE pays (concurrents ET références) :
+PAYS : le client est dans le pays indiqué dans le brief. Ne retiens QUE des entreprises de CE pays :
 cherche dans la langue du pays (paramètre language de search_web / places_lookup : fr, en, es, de, it, pt...), avec les termes locaux du métier.
 Le client peut être n'importe quel type d'organisation (artisan, commerce, pâtisserie, mairie, association, cabinet...) : adapte le vocabulaire
 (« concurrents » = structures comparables ; pour une mairie ou une association, prends des collectivités / associations comparables).
+"""
 
-A) CONCURRENCE (competition.competitors) : 5 à 8 concurrents DIRECTS du client, proches de lui géographiquement
-   (même ville, puis alentours / même région du pays), qui proposent les mêmes services (match = "direct") ou des services
-   proches (match = "similar"). Méthode : search_web ("<métier> <ville>", "<service> <ville>"), places_lookup pour confirmer
-   que l'établissement existe, scrape_page sur leur site officiel (accueil, puis « services » / « à propos » si utile).
-   Écarte le client lui-même, les annuaires, les marketplaces et les réseaux sociaux (ce ne sont pas des concurrents).
-B) MEILLEURS DU SECTEUR (best_in_sector.companies) : 3 à 5 entreprises de référence du même métier, DANS LE MÊME PAYS (n'importe où dans ce pays) : les mieux notées, les plus réputées, primées, ou au meilleur site / à la meilleure
-   communication. Dans "standout", note ce qui est RÉUTILISABLE pour le client (structure du site, preuves de confiance,
-   arguments, offres, formulations, parcours de contact, contenus).
+PART_A = """TA TÂCHE : CONCURRENCE (competition.competitors) : 5 à 8 concurrents DIRECTS du client, proches de lui géographiquement
+(même ville, puis alentours / même région du pays), qui proposent les mêmes services (match = "direct") ou des services
+proches (match = "similar"). Méthode : search_web ("<métier> <ville>", "<service> <ville>"), places_lookup pour confirmer
+que l'établissement existe, scrape_page sur leur site officiel (accueil, puis « services » / « à propos » si utile).
+Écarte le client lui-même, les annuaires, les marketplaces et les réseaux sociaux (ce ne sont pas des concurrents)."""
 
+PART_B = """TA TÂCHE : MEILLEURS DU SECTEUR (best_in_sector.companies) : 3 à 5 entreprises de référence du même métier, DANS LE MÊME PAYS
+(n'importe où dans ce pays) : les mieux notées, les plus réputées, primées, ou au meilleur site / à la meilleure communication.
+Dans "standout", note ce qui est RÉUTILISABLE pour le client (structure du site, preuves de confiance, arguments, offres, formulations,
+parcours de contact, contenus). Méthode : search_web ("meilleur <métier> <pays>", classements, distinctions), places_lookup pour les notes,
+scrape_page sur leur site officiel."""
+
+PART_END = """
 Pour chaque entreprise : name, website (site officiel uniquement), address si trouvée, match (concurrents), services (libellés COURTS et
 normalisés, ex. « rénovation de salle de bain », pour pouvoir les comparer), positioning, strengths, weaknesses, price_level (€/€€/€€€ ou
-« non communiqué »), tone, site_features (rubriques et fonctions : devis en ligne, galerie avant/après, prise de RDV, avis, FAQ, blog...),
-target_audience, service_area (zone d'intervention), offers (offres / tarifs PUBLICS tels qu'écrits), portfolio_examples (réalisations, produits
-ou projets mis en avant), photo_style (style des photos / ambiance visuelle), typography_notes (style typographique), page_title, meta_description,
-keywords_seen (mots-clés visibles dans le titre, la description, les intertitres : utile au SEO local), social, sources (URLs réellement consultées).
-Dans site_features, note aussi les fonctionnalités que le site propose réellement (devis en ligne, prise de RDV, paiement, WhatsApp, carte, espace client...).
-Puis, pour chaque partie, "insights" : summary, common_services, typical_site_sections, tone_of_voice, price_positioning, design_trends
+« non communiqué »), tone, site_features (rubriques et fonctions réellement présentes : devis en ligne, galerie avant/après, prise de RDV, avis, FAQ, blog,
+paiement, WhatsApp, carte, espace client...), target_audience, service_area (zone d'intervention), offers (offres / tarifs PUBLICS tels qu'écrits),
+portfolio_examples (réalisations, produits ou projets mis en avant), photo_style (style des photos / ambiance visuelle), typography_notes (style typographique),
+page_title, meta_description, trust_signals (labels, certifications, garanties, récompenses, ancienneté annoncés), contact_channels (moyens de contact /
+réservation proposés), keywords_seen (mots-clés visibles dans le titre, la description, les intertitres : utile au SEO local), social, sources (URLs réellement consultées).
+Puis "insights" de ta partie : summary, common_services, typical_site_sections, tone_of_voice, price_positioning, design_trends
 (ambiance visuelle observée), photo_style_trends, differentiators (ce qui pourrait distinguer le client), gaps_opportunities (ce que personne ne fait bien),
 recommendations (idées CONCRÈTES et actionnables pour le site / les supports du client). Reste factuel et utile au projet du client.
 Ne remplis PAS les couleurs, polices, notes, avis, distances ni les champs advantages / expected_features / country : l'application les mesure ou les calcule ensuite.
@@ -53,12 +58,16 @@ Ne remplis PAS les couleurs, polices, notes, avis, distances ni les champs advan
 Règles : n'invente rien (inconnu = null / liste vide) ; ne cite que des entreprises dont tu as vu une source ; pas d'infos administratives ;
 sois économe en appels (un scrape par site au plus). Réponds en français. Termine OBLIGATOIREMENT par submit_inspiration."""
 
+PROMPTS = {"competition": PROMPT_HEAD + "\n" + PART_A + "\n" + PART_END, "best_in_sector": PROMPT_HEAD + "\n" + PART_B + "\n" + PART_END}
+
 _NAMES = {"search_web", "scrape_page", "places_lookup"}
-TOOLS_INSPI = [t for t in TOOLS if t["function"]["name"] in _NAMES] + [{
-    "type": "function", "function": {
-        "name": "submit_inspiration",
-        "description": "À appeler UNE SEULE FOIS à la fin : remet la section inspiration.",
-        "parameters": inspiration_draft_schema()}}]
+_BASE_TOOLS = [t for t in TOOLS if t["function"]["name"] in _NAMES]
+
+
+def _tools(part: str) -> list:
+    return _BASE_TOOLS + [{"type": "function", "function": {
+        "name": "submit_inspiration", "description": "À appeler UNE SEULE FOIS à la fin : remet ta partie de la section inspiration.",
+        "parameters": inspiration_draft_schema(part)}}]
 
 
 # ------------------------------------------------------------------ utilitaires
@@ -236,9 +245,17 @@ async def _measure(c: Competitor, origin, city_hint: str | None, sem: asyncio.Se
             c.maps_url = place.get("maps_url") if _http(place.get("maps_url")) else None
             c.address = c.address or place.get("address")
             c.website = c.website if _http(c.website) else (place.get("website") if _http(place.get("website")) else None)
+            if c.website and not is_own_website(c.website):  # le « site » donné est un réseau social / annuaire : on le range et on prend le site du lieu
+                c.sources = list(dict.fromkeys([*c.sources, c.website]))
+                c.website = place.get("website") if _http(place.get("website")) and is_own_website(place.get("website")) else None
             c.distance_km = _km(origin, _coords(place)) if origin and _coords(place) else None
         if not _http(c.website):
             c.website = None
+        elif not is_own_website(c.website):
+            c.sources = list(dict.fromkeys([*c.sources, c.website]))
+            c.website = None
+        if c.match and c.match not in ("direct", "similar", "_hors_pays"):
+            c.match = "direct" if "direct" in c.match.lower() else "similar"
         if c.website and is_own_website(c.website):
             try:
                 pal = await extract_site_palette(c.website)
@@ -324,12 +341,14 @@ def _brief(kit: BrandKit, country: dict | None = None) -> str:
     return "CLIENT :\n" + json.dumps({k: v for k, v in d.items() if v}, ensure_ascii=False)
 
 
-async def _ask_ai(kit: BrandKit, emit, country: dict | None = None) -> Inspiration | None:
-    messages = [{"role": "system", "content": PROMPT}, {"role": "user", "content": _brief(kit, country)}]
+async def _ask_ai(kit: BrandKit, emit, country: dict | None = None, part: str = "competition", exclude: list[str] | None = None) -> Inspiration | None:
+    tools = _tools(part)
+    messages = [{"role": "system", "content": PROMPTS[part]}, {"role": "user", "content": _brief(kit, country)
+                 + (("\n\nDÉJÀ TROUVÉS (ne les répète pas, cherche d'AUTRES entreprises) : " + ", ".join(exclude)) if exclude else "")}]
     repairs = nudges = 0
     for step in range(MAX_STEPS + 1):
         force = step >= MAX_STEPS
-        kwargs = dict(model=AGENT_MODEL, messages=messages, tools=TOOLS_INSPI, temperature=0.2,
+        kwargs = dict(model=AGENT_MODEL, messages=messages, tools=tools, temperature=0.2,
                       tool_choice={"type": "function", "function": {"name": "submit_inspiration"}} if force else "auto")
         try:
             resp = await agent_client.chat.completions.create(**kwargs)
@@ -373,6 +392,30 @@ async def _ask_ai(kit: BrandKit, emit, country: dict | None = None) -> Inspirati
     return None
 
 
+# ------------------------------------------------------------------ secours
+
+async def _seeds(kit: BrandKit, country: dict | None, best: bool) -> list[Competitor]:
+    """Secours sans IA : établissements trouvés par Google Places / OSM autour du métier du client."""
+    city = _city(kit) or ""
+    lang = (country or {}).get("language") or "fr"
+    topics = [x for x in [*(s.title for s in kit.services[:2]), kit.identity.job_title] if x][:3] or [kit.identity.name or ""]
+    out: list[Competitor] = []
+    for t in topics:
+        q = f"{t} {(country or {}).get('name') or ''}" if best else f"{t} {city}"
+        try:
+            r = await places_lookup(q.strip(), lang, 10 if best else 15)
+        except Exception:  # noqa: BLE001
+            continue
+        for p in (r.get("places") or []) if isinstance(r, dict) else []:
+            if not p.get("name"):
+                continue
+            if best and (p.get("rating") or 0) < 4.3:
+                continue
+            out.append(Competitor(name=p["name"], website=p.get("website") if _http(p.get("website")) else None, address=p.get("address"),
+                                  match=None if best else "similar", services=[t], sources=[p["maps_url"]] if _http(p.get("maps_url")) else []))
+    return out
+
+
 # ------------------------------------------------------------------ point d'entrée
 SYNTH_PROMPT = """Tu es analyste marketing. À partir des DONNÉES ci-dessous (client + concurrents + références, avec leurs avis publics VERBATIM et leurs sites),
 remets la synthèse via submit_synthesis. N'utilise que ces données : n'invente ni avis ni chiffres.
@@ -386,6 +429,9 @@ remets la synthèse via submit_synthesis. N'utilise que ces données : n'invente
   par les clients ; utile ; bonus).
 - seo : primary_keywords, local_keywords (métier/service + lieu, dans la langue du pays), long_tail, questions (FAQ des clients), competitor_keywords
   (d'après keywords_seen / titres), suggested_title (< 60 car.), suggested_meta_description (< 155 car.), notes (précise que les volumes de recherche ne sont pas mesurés).
+- competition_insights (concurrents) et best_insights (références) : summary, typical_site_sections (rubriques qu'on retrouve sur leurs sites), tone_of_voice,
+  price_positioning, design_trends, photo_style_trends, differentiators (ce qui pourrait distinguer le client), gaps_opportunities, recommendations ;
+  uniquement d'après les données fournies (laisse vide ce qui n'est pas observable). Ne remplis PAS color_trends, font_trends ni client_color_position (mesurés par l'application).
 Réponds en français pour l'analyse ; les mots-clés sont dans la langue du pays. Ce métier peut être n'importe quel type d'organisation."""
 
 
@@ -443,17 +489,59 @@ async def build_inspiration(kit: BrandKit, emit) -> None:
         pass
     await emit({"type": "info", "msg": "Phase « inspiration » : recherche des concurrents et des meilleures entreprises du secteur"
                 + (f" ({country['name']})…" if country and country.get("name") else "…")})
-    try:
-        draft = await _ask_ai(kit, emit, country)
-    except Exception as e:  # noqa: BLE001
-        await emit({"type": "info", "msg": f"Inspiration non calculée : {type(e).__name__}: {str(e)[:150]}"})
-        return
-    if draft is None:
-        await emit({"type": "info", "msg": "Inspiration non calculée : l'IA n'a pas remis de résultat exploitable."})
+    parts: dict[str, Inspiration | None] = {}
+    problems: list[str] = []
+    for part, label in (("competition", "concurrents"), ("best_in_sector", "meilleures entreprises du secteur")):
+        await emit({"type": "info", "msg": f"Inspiration · {label}…"})
+        try:
+            parts[part] = await _ask_ai(kit, emit, country, part)
+            if parts[part] is None:
+                problems.append(f"{label} : l'IA n'a pas remis de résultat exploitable")
+        except Exception as e:  # noqa: BLE001
+            parts[part] = None
+            problems.append(f"{label} : {type(e).__name__}: {str(e)[:300]}")
+    for pb in problems:
+        await emit({"type": "info", "msg": "Inspiration, analyse IA impossible (" + pb + ") : je bascule sur une recherche de secours (Google Places / OpenStreetMap)."})
+    dc, db = parts.get("competition"), parts.get("best_in_sector")
+    draft = Inspiration(competition=dc.competition if dc and dc.competition else None,
+                        best_in_sector=db.best_in_sector if db and db.best_in_sector else None,
+                        notes=" ".join(x for x in [(dc.notes if dc else None), (db.notes if db else None)] if x) or None)
+    if not (draft.competition and draft.competition.competitors):
+        seeds_c = await _seeds(kit, country, False)
+        if seeds_c:
+            draft.competition = Competition(competitors=seeds_c)
+            draft.notes = ((draft.notes or "") + " Concurrents trouvés par recherche de lieux (sans analyse IA) : services, positionnement et rubriques à compléter.").strip()
+    if not (draft.best_in_sector and draft.best_in_sector.companies):
+        seeds_b = await _seeds(kit, country, True)
+        if seeds_b:
+            draft.best_in_sector = BestInSector(companies=seeds_b)
+            draft.notes = ((draft.notes or "") + " Références trouvées par recherche de lieux (mieux notées), sans analyse IA.").strip()
+    if not (draft.competition or draft.best_in_sector):
+        await emit({"type": "info", "msg": "Inspiration non calculée : ni l'IA ni la recherche de lieux n'ont trouvé d'entreprise comparable."})
         return
 
     me = [kit.identity.name, kit.identity.company]
     city = _city(kit)
+    # deuxième passage si la moisson est maigre
+    for part, label, attr, wanted in (("competition", "concurrents", "competition", 4), ("best_in_sector", "meilleures entreprises", "best_in_sector", 3)):
+        cur = getattr(draft, attr)
+        items = (cur.competitors if attr == "competition" else cur.companies) if cur else []
+        if len(items) >= wanted:
+            continue
+        try:
+            await emit({"type": "info", "msg": f"Inspiration · seulement {len(items)} {label} : deuxième recherche…"})
+            more = await _ask_ai(kit, emit, country, part, exclude=[i.name for i in items] + [x for x in me if x])
+            extra = ((more.competition.competitors if more and more.competition else []) if attr == "competition"
+                     else (more.best_in_sector.companies if more and more.best_in_sector else []))
+            if extra:
+                if cur is None:
+                    setattr(draft, attr, Competition(competitors=extra) if attr == "competition" else BestInSector(companies=extra))
+                elif attr == "competition":
+                    cur.competitors = items + extra
+                else:
+                    cur.companies = items + extra
+        except Exception:  # noqa: BLE001
+            pass
     comp = draft.competition.competitors if draft.competition else []
     best = draft.best_in_sector.companies if draft.best_in_sector else []
     for c in comp + best:  # l'IA ne fixe aucun champ mesuré
@@ -518,4 +606,13 @@ async def build_inspiration(kit: BrandKit, emit) -> None:
                                            if len(_norm(q.text).strip()) >= 8 and any(" ".join(_norm(q.text).split()) in k for k in known)]
         kit.review_analysis, kit.seo = syn.review_analysis, syn.seo
         insp.advantages, insp.expected_features = syn.advantages, syn.expected_features
+        TEXT = [f for f in SectorInsights.model_fields if f not in SERVER_INSIGHT_FIELDS and f != "common_services" and f != "services_missing_for_client"]
+        for src, dst in ((syn.competition_insights, insp.competition), (syn.best_insights, insp.best_in_sector)):
+            if src and dst:
+                for f in TEXT:
+                    v = getattr(src, f, None)
+                    if v:
+                        setattr(dst.insights, f, v)
+                if not dst.insights.common_services and src.common_services:
+                    dst.insights.common_services = src.common_services
     await emit({"type": "info", "msg": f"Inspiration : {len(comp)} concurrent(s), {len(best)} entreprise(s) de référence."})
