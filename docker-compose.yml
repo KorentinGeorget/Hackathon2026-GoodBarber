@@ -5,7 +5,7 @@
 
 services:
   searxng:
-    image: searxng/searxng:latest
+    image: docker.io/searxng/searxng:latest
     ports:
       - "8080:8080"
     volumes:
