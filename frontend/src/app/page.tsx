@@ -10,16 +10,14 @@ import {
 } from "lucide-react";
 import {
   createSession,
-  deployToGoodBarber,
   getDemos,
   getSession,
   ingestOsint,
   regenerateSession,
   resolveSession,
-  sendMcpChat,
+  sendAgentMessage,
+  startBuild,
   subscribeSessionEvents,
-  undoGoodBarberOperation,
-  type ChatPayload,
   type CreateSessionPayload,
   type ResolvePayload,
 } from "@/lib/api";
@@ -32,13 +30,12 @@ import { HomeLanding } from "@/components/HomeLanding";
 import { LivingPhoneStage } from "@/components/LivingPhoneStage";
 import {
   StepAnalysisPanel,
-  StepArchitecturePanel,
-  StepDeployPanel,
-  StepIdentityPanel,
+  StepApproachPanel,
+  StepBuildPanel,
+  StepChatPanel,
   StepVerificationPanel,
 } from "@/components/StepPanels";
 import { LaunchKitModal } from "@/components/LaunchKitModal";
-import { AdminMetricsDrawer } from "@/components/AdminMetricsDrawer";
 
 // Phone pose per studio step: a gentle drift between steps, no tilt.
 const PHONE_POSES = [
@@ -53,10 +50,10 @@ const PHONE_POSES = [
 const STEP_LABELS = [
   "Accueil",
   "Analyse",
-  "Données",
-  "Identité",
-  "Rubriques",
-  "Déploiement",
+  "Informations",
+  "Approche",
+  "Construction",
+  "Ajustements",
 ];
 
 export default function HomePage() {
@@ -69,7 +66,6 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [showLaunchKit, setShowLaunchKit] = useState(false);
-  const [showMetrics, setShowMetrics] = useState(false);
 
   const eventSourceRef = useRef<EventSource | null>(null);
   const reduceMotion = useReducedMotion();
@@ -230,70 +226,50 @@ export default function HomePage() {
     }
   };
 
-  const handleDeploy = async () => {
-    if (!session) return;
+  // Build and chat run as background agent jobs on the server.
+  const runAgent = async (call: () => Promise<SessionState>, fallback: string) => {
     setError(null);
     setIsBusy(true);
     try {
-      const updated = await deployToGoodBarber(session.session_id);
-      setSession(updated);
+      setSession(await call());
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erreur lors du déploiement."
-      );
+      setError(err instanceof Error ? err.message : fallback);
     } finally {
       setIsBusy(false);
     }
   };
+  const handleBuild = (resume = false) =>
+    session && runAgent(() => startBuild(session.session_id, resume), "Impossible de lancer la construction.");
+  const handleSendChat = (message: string) =>
+    session && runAgent(() => sendAgentMessage(session.session_id, message), "Message non envoyé.");
 
-  const handleUndo = async (journalId: string) => {
-    if (!session) return;
-    setError(null);
-    setIsBusy(true);
-    try {
-      const updated = await undoGoodBarberOperation(
-        session.session_id,
-        journalId
-      );
-      setSession(updated);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Impossible d'annuler l'opération."
-      );
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
-  const handleSendChat = async (payload: ChatPayload) => {
-    if (!session) return;
-    setError(null);
-    setIsBusy(true);
-    try {
-      const res = await sendMcpChat(session.session_id, payload);
-      setSession(res.session);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erreur du chat GoodBarber MCP."
-      );
-    } finally {
-      setIsBusy(false);
-    }
-  };
+  // Poll the session while the agent works in GoodBarber (live step list).
+  const agentRunning = session?.agent_status === "running";
+  const sessionId = session?.session_id;
+  useEffect(() => {
+    if (!agentRunning || !sessionId) return;
+    const timer = setInterval(() => {
+      getSession(sessionId).then(setSession).catch(() => {});
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [agentRunning, sessionId]);
 
   const canGoNext =
-    step === 1
-      ? Boolean(session?.blueprint)
-      : step >= 2 && step < 5 && Boolean(session?.blueprint);
+    step === 4
+      ? Boolean(session?.app_built) && !agentRunning
+      : step >= 1 && step < 5 && Boolean(session?.blueprint);
 
-  const sectionCount = session?.blueprint?.sections.length ?? 0;
   const footerHint =
     step === 1
       ? session?.blueprint
         ? "Analyse terminée"
         : "Analyse en cours…"
       : step === 4
-        ? `${sectionCount} rubrique${sectionCount > 1 ? "s" : ""}`
+        ? agentRunning
+          ? "L'agent travaille dans GoodBarber…"
+          : session?.app_built
+            ? "App construite"
+            : "Lancez la construction pour continuer"
         : step === 5
           ? ""
           : "Modifiable à tout moment";
@@ -473,7 +449,7 @@ export default function HomePage() {
                     />
                   )}
                   {step === 3 && (
-                    <StepIdentityPanel
+                    <StepApproachPanel
                       session={session}
                       isBusy={isBusy}
                       onResolve={handleResolve}
@@ -481,23 +457,16 @@ export default function HomePage() {
                     />
                   )}
                   {step === 4 && (
-                    <StepArchitecturePanel
+                    <StepBuildPanel
                       session={session}
                       isBusy={isBusy}
-                      onResolve={handleResolve}
-                      onRegenerate={handleRegenerate}
+                      onBuild={() => handleBuild()}
+                      onResume={() => handleBuild(true)}
+                      onOpenLaunchKit={() => setShowLaunchKit(true)}
                     />
                   )}
                   {step === 5 && (
-                    <StepDeployPanel
-                      session={session}
-                      isBusy={isBusy}
-                      onDeploy={handleDeploy}
-                      onUndo={handleUndo}
-                      onSendChat={handleSendChat}
-                      onOpenLaunchKit={() => setShowLaunchKit(true)}
-                      onOpenMetrics={() => setShowMetrics(true)}
-                    />
+                    <StepChatPanel session={session} isBusy={isBusy} onSend={handleSendChat} />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -564,10 +533,6 @@ export default function HomePage() {
         />
       )}
 
-      <AdminMetricsDrawer
-        open={showMetrics}
-        onClose={() => setShowMetrics(false)}
-      />
     </div>
   );
 }

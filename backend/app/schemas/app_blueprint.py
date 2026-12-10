@@ -186,6 +186,16 @@ class TimelineStep(BaseModel):
     timestamp: str
 
 
+class AgentStep(BaseModel):
+    """One MCP tool call made by the GoodBarber agent, shown live in the studio."""
+
+    id: str
+    label: str
+    status: Literal["running", "done", "failed"]
+    detail: str = ""
+    timestamp: str
+
+
 class GoodBarberConfigState(BaseModel):
     connected: bool = False
     dry_run: bool = True
@@ -212,3 +222,13 @@ class SessionState(BaseModel):
     chat_history: list[McpChatMessage] = Field(default_factory=list)
     telemetry: TelemetrySummary
     timeline: list[TimelineStep] = Field(default_factory=list)
+    # Free-text brief that guides the agent (drafted by us, rewritten by the user)
+    approach: str | None = None
+    # GoodBarber MCP agent: build (reset + creation) and chat adjustments
+    agent_status: Literal["idle", "running", "done", "failed"] = "idle"
+    agent_task: Literal["build", "chat"] | None = None
+    agent_steps: list[AgentStep] = Field(default_factory=list)
+    app_built: bool = False
+    preview_url: str | None = None
+    preview_expires_at: str | None = None
+    mcp_connected: bool = False

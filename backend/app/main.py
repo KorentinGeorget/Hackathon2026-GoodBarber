@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -14,7 +15,9 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.config import get_settings
 from app.schemas.app_blueprint import (
+    AgentStep,
     GoodBarberConfigState,
+    McpChatMessage,
     GoodBarberOperation,
     SessionState,
     TelemetrySummary,
@@ -32,7 +35,9 @@ from app.services.architect_service import (
     regenerate_blueprint_target,
 )
 from app.services.goodbarber_builder import GoodBarberBuilderClient, fetch_app_identity
-from app.services.goodbarber_mcp_chat import handle_mcp_chat
+from app.services.approach import draft_approach
+from app.services.goodbarber_agent import BASE_RULES, BUILD_TASK, CHAT_TASK, CHECK_TASK, RESET_TASK, RESUME_TASK, build_context, fetch_preview, run_agent
+from app.services.goodbarber_mcp import McpNotConnectedError, is_connected
 from app.services.intake_service import run_multimodal_intake
 from app.services.osint_provider import (
     DEMO_CATALOG,
@@ -78,6 +83,8 @@ class SessionRuntime:
     pipeline_done: bool = False
     regen_counter: int = 0
     tracker: TelemetryTracker | None = None
+    agent_contents: list[Any] = field(default_factory=list)  # Gemini conversation with the MCP agent
+    agent_job: asyncio.Task[None] | None = None
 
     def emit(self, event_name: str, payload: dict[str, Any]) -> None:
         self.events_log.append((event_name, payload))
@@ -85,6 +92,7 @@ class SessionRuntime:
         self.event_signal = asyncio.Event()
 
 
+logger = logging.getLogger("atelier.agent")
 SESSIONS: dict[str, SessionRuntime] = {}
 
 
@@ -116,6 +124,7 @@ class ResolveSessionRequest(BaseModel):
     edited_facts: list[FactItem] | list[dict[str, Any]] | None = None
     section_order: list[str] | None = None
     section_titles: dict[str, str] | None = None
+    approach: str | None = None
 
 
 class RegenerateRequest(BaseModel):
@@ -278,6 +287,7 @@ async def _run_session_pipeline(
             telemetry=tracker,
         )
         rt.state.blueprint = blueprint
+        rt.state.approach = draft_approach(blueprint)
         rt.state.telemetry = tracker.finish()
 
         rt.emit(
@@ -340,6 +350,7 @@ def _create_session_runtime() -> SessionRuntime:
             gemini_mode=settings.gemini_mode,
         ),
     )
+    state.mcp_connected = is_connected()
     rt = SessionRuntime(state=state, api_key_secret=settings.goodbarber_api_key)
     SESSIONS[session_id] = rt
     return rt
@@ -521,6 +532,9 @@ async def resolve_session(
                 sec.title = title[:32]  # GoodBarber content.add_section caps titles at 32 chars
                 sec.origin = "validated"
 
+    if req.approach is not None and req.approach.strip():
+        state.approach = req.approach.strip()
+
     if req.section_order and state.blueprint:
         rank = {sid: i for i, sid in enumerate(req.section_order)}
         # Unknown ids keep their relative order after the ones the client sent.
@@ -642,20 +656,102 @@ async def undo_deploy_operation(session_id: str, journal_id: str) -> dict[str, A
     }
 
 
-@app.post("/api/v1/sessions/{session_id}/chat")
-async def chat_mcp(session_id: str, req: ChatRequest) -> dict[str, Any]:
-    rt = _get_runtime(session_id)
-    reply = await handle_mcp_chat(
-        session=rt.state,
-        message=req.message,
-        confirm_action_id=req.confirm_action_id,
-        cancel_action_id=req.cancel_action_id,
-        api_key_secret=rt.api_key_secret,
+async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], message: str, resume: bool = False) -> None:
+    """Background job: Gemini drives the GoodBarber MCP; each tool call lands in agent_steps."""
+    state = rt.state
+
+    def on_step(step_id: str, label_or_status: str, detail: str) -> str:
+        if not step_id:
+            step = AgentStep(id=f"st_{uuid4().hex[:8]}", label=label_or_status, status="running", timestamp=_now_iso())
+            state.agent_steps.append(step)
+            return step.id
+        for st in state.agent_steps:
+            if st.id == step_id:
+                st.status = label_or_status  # type: ignore[assignment]
+                st.detail = detail
+        return step_id
+
+    from google.genai import types
+
+    if task == "build" and resume and rt.agent_contents:
+        prompt = RESUME_TASK
+    elif task == "build":
+        rt.agent_contents = []  # a rebuild starts a fresh conversation
+        prompt = f"{RESET_TASK}\n\nApproche écrite par le commerçant :\n{state.approach or ''}\n\nDonnées :\n{build_context(state)}"
+    else:
+        prompt = f"Demande : {message}"
+        if not rt.agent_contents:
+            prompt = f"{CHAT_TASK}\n\nApproche :\n{state.approach or ''}\n\nDonnées :\n{build_context(state)}\n\n{prompt}"
+    rt.agent_contents.append(types.Content(role="user", parts=[types.Part.from_text(text=prompt)]))
+
+    webzine_id = state.goodbarber_config.webzine_id or ""
+    try:
+        reply = await run_agent(settings, webzine_id, BASE_RULES, rt.agent_contents, on_step)
+        if task == "build" and prompt != RESUME_TASK:  # second turn: the model tends to stop after the reset
+            for follow_up in (BUILD_TASK, CHECK_TASK):  # the model skips steps: build, then check its own work
+                rt.agent_contents.append(types.Content(role="user", parts=[types.Part.from_text(text=follow_up)]))
+                reply = await run_agent(settings, webzine_id, BASE_RULES, rt.agent_contents, on_step)
+        state.agent_status = "done"
+        if task == "build":
+            state.app_built = True
+    except McpNotConnectedError as exc:
+        reply, state.agent_status = str(exc), "failed"
+    except Exception as exc:  # surfaced in the chat, the job must not die silently
+        while isinstance(exc, BaseExceptionGroup) and exc.exceptions:  # MCP/anyio wrap the real cause
+            exc = exc.exceptions[0]
+        logger.exception("GoodBarber agent failed", exc_info=exc)
+        reply, state.agent_status = f"L'agent s'est arrêté sur une erreur : {type(exc).__name__}: {exc}", "failed"
+    for st in state.agent_steps:  # a step cut by an error must not spin forever
+        if st.status == "running":
+            st.status = "failed"
+    try:
+        state.preview_url, state.preview_expires_at = await fetch_preview(webzine_id)
+    except Exception:
+        pass
+    state.chat_history.append(
+        McpChatMessage(id=f"msg_{uuid4().hex[:8]}", role="assistant", content=reply, timestamp=_now_iso(), dry_run=False)
     )
-    return {
-        "reply": reply.model_dump(),
-        "session": rt.state.model_dump(),
-    }
+
+
+def _start_agent(rt: SessionRuntime, task: Literal["build", "chat"], message: str = "", resume: bool = False) -> None:
+    if rt.state.agent_status == "running":
+        raise HTTPException(status_code=409, detail="L'agent travaille déjà sur l'app.")
+    if not is_connected():
+        raise HTTPException(
+            status_code=400,
+            detail="GoodBarber MCP non connecté : lancez `cd backend && uv run python scripts/gb_mcp_login.py`.",
+        )
+    if not settings.gemini_api_key.strip():
+        raise HTTPException(status_code=400, detail="GEMINI_API_KEY manquant : l'agent ne peut pas travailler.")
+    rt.state.mcp_connected = True
+    rt.state.agent_status = "running"
+    rt.state.agent_task = task
+    if not resume:
+        rt.state.agent_steps = []
+    rt.agent_job = asyncio.create_task(_run_agent_job(rt, task, message, resume))
+
+
+@app.post("/api/v1/sessions/{session_id}/build", response_model=SessionState)
+async def build_app(session_id: str, resume: bool = False) -> SessionState:
+    """resume=true continues an interrupted build without the reset."""
+    rt = _get_runtime(session_id)
+    if not rt.state.blueprint:
+        raise HTTPException(status_code=400, detail="L'analyse n'est pas terminée.")
+    _start_agent(rt, "build", resume=resume)
+    return rt.state
+
+
+@app.post("/api/v1/sessions/{session_id}/chat", response_model=SessionState)
+async def chat_agent(session_id: str, req: ChatRequest) -> SessionState:
+    rt = _get_runtime(session_id)
+    message = req.message.strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="Message vide.")
+    _start_agent(rt, "chat", message)
+    rt.state.chat_history.append(
+        McpChatMessage(id=f"msg_{uuid4().hex[:8]}", role="user", content=message, timestamp=_now_iso(), dry_run=False)
+    )
+    return rt.state
 
 
 @app.get("/api/v1/admin/metrics")

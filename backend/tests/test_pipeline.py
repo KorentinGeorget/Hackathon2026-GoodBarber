@@ -220,24 +220,21 @@ def test_fastapi_full_flow_ajaccio_and_corti_and_ingest_and_metrics() -> None:
         assert undo.status_code == 200
         assert undo.json()["operation"]["status"] == "undone"
 
-        # MCP v2 chat: irreversible action requires confirmation
-        chat1 = client.post(
-            f"/api/v1/sessions/{sid1}/chat",
-            json={"message": "Envoyer une notification push à tous les clients"},
-        )
-        assert chat1.status_code == 200
-        prop = chat1.json()["reply"]["proposed_action"]
-        assert prop is not None
-        assert prop["irreversible"] is True
-        assert prop["status"] == "pending_confirmation"
+        # Approach: drafted from the blueprint, then rewritten by the user
+        assert "Rubriques :" in res.json()["approach"]
+        res3 = client.post(f"/api/v1/sessions/{sid1}/resolve", json={"approach": "Mon approche à moi"})
+        assert res3.json()["approach"] == "Mon approche à moi"
 
-        # Confirm irreversible action
-        chat2 = client.post(
-            f"/api/v1/sessions/{sid1}/chat",
-            json={"message": "", "confirm_action_id": prop["action_id"]},
-        )
-        assert chat2.status_code == 200
-        assert chat2.json()["reply"]["proposed_action"]["status"] == "executed"
+        # MCP agent refuses clearly when GoodBarber is not signed in (no network in tests)
+        main_module_is_connected = main_module.is_connected
+        main_module.is_connected = lambda: False
+        try:
+            chat1 = client.post(f"/api/v1/sessions/{sid1}/chat", json={"message": "Ajoute une rubrique"})
+            build1 = client.post(f"/api/v1/sessions/{sid1}/build")
+        finally:
+            main_module.is_connected = main_module_is_connected
+        assert chat1.status_code == 400 and "gb_mcp_login" in chat1.json()["detail"]
+        assert build1.status_code == 400
 
         # 2. Demo Corte (sans site web + Express Interview)
         s2 = client.post("/api/v1/sessions", json={"demo_id": "corti_boulangerie"})
@@ -366,3 +363,13 @@ def test_ingest_arbitrary_osint_json() -> None:
         assert state["blueprint"] is not None
         assert len(state["osint_bundle"]["reviews"]) == 1
 
+
+
+def test_agent_decodes_myapp_change_values() -> None:
+    from app.services.goodbarber_agent import _prepare_args
+
+    args = {"changes": [{"intent": "colors", "value": "#112233"}, {"intent": "order", "value": '{"position": 2}'},
+                        {"intent": "fonts", "value": "14"}, {"intent": "visibility", "value": "true"},
+                        {"intent": "fonts", "value": "Poppins:600"}]}
+    values = [c["value"] for c in _prepare_args("myapp_change", args)["changes"]]
+    assert values == ["#112233", {"position": 2}, 14, True, "Poppins:600"]

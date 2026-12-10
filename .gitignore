@@ -38,3 +38,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# GoodBarber MCP OAuth tokens (one-time sign-in) and tool dump
+backend/.goodbarber_mcp.json
+backend/.goodbarber_mcp_tools.json

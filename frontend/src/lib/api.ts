@@ -3,7 +3,6 @@ import type {
   AttachmentItem,
   DemoPreset,
   GoodBarberOperation,
-  McpChatMessage,
   RegenerateTarget,
   SeasonMode,
   SessionState,
@@ -134,6 +133,7 @@ export interface ResolvePayload {
   edited_facts?: Array<{ id: string; value: string }>;
   section_order?: string[];
   section_titles?: Record<string, string>;
+  approach?: string;
   proceed_to_studio?: boolean;
 }
 
@@ -202,19 +202,30 @@ export async function undoGoodBarberOperation(
   return "session" in res ? res.session : res;
 }
 
+// Still imported by the obsolete V1 components (StudioWorkspace), kept so they compile.
 export interface ChatPayload {
   message: string;
   confirm_action_id?: string;
   cancel_action_id?: string;
 }
 
-export async function sendMcpChat(
+// The GoodBarber MCP agent runs in the background: both calls return at once,
+// then the session is polled while agent_status is "running".
+export async function startBuild(sessionId: string, resume = false): Promise<SessionState> {
+  const query = resume ? "?resume=true" : "";
+  return apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/build${query}`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export async function sendAgentMessage(
   sessionId: string,
-  payload: ChatPayload
-): Promise<{ session: SessionState; reply: McpChatMessage }> {
+  message: string
+): Promise<SessionState> {
   return apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/chat`, {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ message }),
   });
 }
 

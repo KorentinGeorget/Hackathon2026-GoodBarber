@@ -1,28 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Reorder, useDragControls } from "framer-motion";
 import {
   AlertTriangle,
   Check,
-  Code2,
-  GripVertical,
+  ExternalLink,
   Loader2,
   Mic,
   Pencil,
-  Plus,
   Send,
   Square,
-  Undo2,
   X,
 } from "lucide-react";
 import type {
-  AppSection,
   ColorPalette6,
   RegenerateTarget,
   SessionState,
 } from "@/types/studio";
-import type { ChatPayload, ResolvePayload } from "@/lib/api";
+import type { ResolvePayload } from "@/lib/api";
 
 interface StepCommonProps {
   session: SessionState;
@@ -82,43 +77,6 @@ function Card({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <h3 className="text-sm font-semibold text-gb-ink">{children}</h3>;
-}
-
-// Light segmented control: white pill on a warm track.
-function Segmented<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: string }[];
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl bg-[#F1ECE6] p-1">
-      {options.map((o) => {
-        const active = o.value === value;
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.value)}
-            className={`rounded-lg px-4 py-2 text-sm transition-colors duration-150 ${
-              active
-                ? "bg-white font-semibold text-gb-ink shadow-[0_1px_2px_rgba(28,42,57,0.08)]"
-                : "text-gb-ink-muted hover:text-gb-ink"
-            }`}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 // "Ask for a change" card: free text sent to the AI.
@@ -474,310 +432,223 @@ function PaletteCard({
   );
 }
 
-export function StepIdentityPanel({ session, isBusy, onResolve, onRegenerate }: StepCommonProps) {
+export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: StepCommonProps) {
+  const saved = session.approach ?? "";
+  const [text, setText] = useState(saved);
+  const [dirty, setDirty] = useState(false);
   const blueprint = session.blueprint;
-  if (!blueprint) return null;
 
-  return (
-    <PanelShell
-      title="Identité visuelle"
-      subtitle="Choisissez une ambiance. Toutes restent lisibles, même en extérieur."
-    >
-      <div role="radiogroup" aria-label="Ambiance" className="grid gap-4 sm:grid-cols-3">
-        {blueprint.palettes.slice(0, 3).map((pal) => (
-          <PaletteCard
-            key={pal.id}
-            pal={pal}
-            selected={blueprint.selected_palette_id === pal.id}
-            disabled={isBusy}
-            onSelect={() => onResolve({ selected_palette_id: pal.id })}
-          />
-        ))}
-      </div>
-
-      <RequestBar
-        isBusy={isBusy}
-        placeholder="Ex : plus chaleureux, bleu marin, vert maquis…"
-        onSubmit={(instruction) => onRegenerate("palettes", instruction)}
-      />
-    </PanelShell>
-  );
-}
-
-/* ============================================================================
- * STEP 4: Sections
- * ========================================================================== */
-const SECTION_LABEL: Record<string, string> = {
-  articles: "Articles",
-  calendar: "Agenda",
-  map: "Carte",
-  form: "Formulaire",
-  photos: "Photos",
-  loyalty: "Fidélité",
-  click: "Click & collect",
-  contact: "Contact",
-};
-
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
-
-function SectionRow({
-  sec,
-  index,
-  count,
-  isBusy,
-  onMove,
-  onDragEnd,
-  onRename,
-}: {
-  sec: AppSection;
-  index: number;
-  count: number;
-  isBusy: boolean;
-  onMove: (from: number, to: number) => void;
-  onDragEnd: () => void;
-  onRename: (title: string) => void;
-}) {
-  const controls = useDragControls();
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(sec.title);
-
-  return (
-    <Reorder.Item
-      value={sec.id}
-      dragListener={false}
-      dragControls={controls}
-      onDragEnd={onDragEnd}
-      className="relative flex items-center gap-3 border-b border-gb-border bg-white px-4 py-4 last:border-b-0"
-    >
-      <button
-        type="button"
-        aria-label={`Déplacer ${sec.title} (flèches haut et bas)`}
-        onPointerDown={(e) => controls.start(e)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowUp" && index > 0) {
-            e.preventDefault();
-            onMove(index, index - 1);
-          } else if (e.key === "ArrowDown" && index < count - 1) {
-            e.preventDefault();
-            onMove(index, index + 1);
-          }
-        }}
-        className="flex h-9 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-gb-ink-subtle hover:text-gb-ink active:cursor-grabbing"
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
-
-      {editing ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (value.trim() && value.trim() !== sec.title) onRename(value.trim());
-            setEditing(false);
-          }}
-          className="flex min-w-0 flex-1 items-center gap-1.5"
-        >
-          <input
-            type="text"
-            autoFocus
-            maxLength={32}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            aria-label="Nom de la rubrique"
-            className="min-w-0 flex-1 rounded-lg border border-gb-ink/30 bg-white px-3 py-1.5 text-[15px] font-semibold text-gb-ink focus:outline-none"
-          />
-          <IconButton label="Enregistrer" type="submit">
-            <Check className="h-4 w-4" />
-          </IconButton>
-          <IconButton
-            label="Annuler"
-            onClick={() => {
-              setValue(sec.title);
-              setEditing(false);
-            }}
-          >
-            <X className="h-4 w-4" />
-          </IconButton>
-        </form>
-      ) : (
-        <>
-          <p className="min-w-0 flex-1 truncate text-base font-semibold text-gb-ink">{sec.title}</p>
-          <p className="hidden shrink-0 text-sm text-gb-ink-muted sm:block">
-            {SECTION_LABEL[sec.goodbarber_type] ?? sec.goodbarber_type} ·{" "}
-            {plural(sec.items.length, "élément")}
-          </p>
-          <IconButton label={`Renommer ${sec.title}`} onClick={() => setEditing(true)}>
-            <Pencil className="h-4 w-4" />
-          </IconButton>
-        </>
-      )}
-      {isBusy && <span className="sr-only">Mise à jour…</span>}
-    </Reorder.Item>
-  );
-}
-
-export function StepArchitecturePanel({ session, isBusy, onResolve, onRegenerate }: StepCommonProps) {
-  const [viewMode, setViewMode] = useState<"simple" | "expert">("simple");
-  const [expertTab, setExpertTab] = useState<"radar" | "personas">("radar");
-  const requestRef = useRef<HTMLInputElement>(null);
-
-  const sections = session.blueprint?.sections ?? [];
-  const serverOrder = sections.map((s) => s.id).join("|");
-  const [order, setOrder] = useState<string[]>(sections.map((s) => s.id));
-  const orderRef = useRef(order);
-  orderRef.current = order;
-
-  // Reset the local order when the server sends a different set or order of sections.
+  // Follow the server text until the user starts editing.
   useEffect(() => {
-    setOrder(serverOrder ? serverOrder.split("|") : []);
-  }, [serverOrder]);
+    if (!dirty) setText(saved);
+  }, [saved, dirty]);
 
-  const blueprint = session.blueprint;
   if (!blueprint) return null;
 
-  const byId = new Map(sections.map((s) => [s.id, s]));
-  const ordered = order.map((id) => byId.get(id)).filter((s): s is AppSection => Boolean(s));
-
-  const persistOrder = (next: string[]) => {
-    if (next.join("|") !== serverOrder) onResolve({ section_order: next });
-  };
-  const move = (from: number, to: number) => {
-    const next = [...order];
-    next.splice(to, 0, next.splice(from, 1)[0]);
-    setOrder(next);
-    persistOrder(next);
+  const save = () => {
+    if (dirty && text.trim()) onResolve({ approach: text.trim() });
+    setDirty(false);
   };
 
   return (
     <PanelShell
-      title="Rubriques de votre app"
-      subtitle="Glissez pour réordonner : l'aperçu se met à jour."
-      aside={
-        <Segmented
-          label="Affichage"
-          value={viewMode}
-          onChange={setViewMode}
-          options={[
-            { value: "simple", label: "Vue simple" },
-            { value: "expert", label: "Mode expert" },
-          ]}
-        />
-      }
+      title="Votre approche"
+      subtitle="L'IA suivra ce texte pour construire votre app dans GoodBarber. Réécrivez-le comme vous voulez : rubriques, ton, ce qu'il faut mettre en avant."
     >
-      {viewMode === "simple" && (
-        <>
-          <Card className="overflow-hidden">
-            <Reorder.Group axis="y" values={order} onReorder={setOrder}>
-              {ordered.map((sec, i) => (
-                <SectionRow
-                  key={sec.id}
-                  sec={sec}
-                  index={i}
-                  count={ordered.length}
-                  isBusy={isBusy}
-                  onMove={move}
-                  onDragEnd={() => persistOrder(orderRef.current)}
-                  onRename={(title) => onResolve({ section_titles: { [sec.id]: title } })}
-                />
-              ))}
-            </Reorder.Group>
-
-            <div className="flex items-center gap-3 border-t border-gb-border px-4 py-4">
-              <span className="flex h-9 w-7 shrink-0 items-center justify-center text-gb-ink-subtle">
-                <Code2 className="h-4 w-4" />
-              </span>
-              <p className="min-w-0 flex-1 truncate text-base font-semibold text-gb-ink">
-                {blueprint.custom_code_title || "Module sur mesure"}
-              </p>
-              <p className="hidden shrink-0 text-sm text-gb-ink-muted sm:block">Module sur mesure</p>
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => onRegenerate("custom_code")}
-                className="shrink-0 px-2 text-sm font-semibold text-gb-ink-muted hover:text-gb-ink disabled:opacity-50"
-              >
-                Changer
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                requestRef.current?.focus();
-              }}
-              className="flex w-full items-center gap-2 border-t border-gb-border px-5 py-4 text-[15px] font-semibold text-gb-coral-text hover:bg-[#FFF7F6]"
-            >
-              <Plus className="h-4 w-4" />
-              Ajouter une rubrique
-            </button>
-          </Card>
-
-          <RequestBar
-            isBusy={isBusy}
-            inputRef={requestRef}
-            placeholder="Ex : ajouter une rubrique Fidélité"
-            onSubmit={(instruction) => onRegenerate("sections", instruction)}
-          />
-        </>
-      )}
-
-      {viewMode === "expert" && (
-        <div className="space-y-4">
-          <Segmented
-            label="Analyse"
-            value={expertTab}
-            onChange={setExpertTab}
-            options={[
-              { value: "radar", label: "Concurrents" },
-              { value: "personas", label: "Avis de clients types" },
-            ]}
-          />
-
-          {expertTab === "radar" && (
-            <Card className="divide-y divide-gb-border">
-              {blueprint.competitor_radar.map((comp) => (
-                <div key={comp.name} className="flex items-start justify-between gap-4 px-5 py-4">
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-semibold text-gb-ink">{comp.name}</p>
-                    <p className="mt-0.5 text-sm text-gb-ink-muted">{comp.gap_opportunity}</p>
-                  </div>
-                  <span className="shrink-0 text-sm text-gb-ink-subtle">
-                    {comp.distance_km} km · {comp.rating}/5
-                  </span>
-                </div>
-              ))}
-            </Card>
-          )}
-
-          {expertTab === "personas" && (
-            <Card className="divide-y divide-gb-border">
-              {blueprint.personas_qa.map((p) => (
-                <div key={p.persona_name} className="px-5 py-4">
-                  <p className="text-[15px] font-semibold text-gb-ink">
-                    {p.persona_name}{" "}
-                    <span className="font-normal text-gb-ink-subtle">· {p.role}</span>
-                  </p>
-                  <p className="mt-1 text-sm text-gb-ink-muted">{p.fix_applied}</p>
-                </div>
-              ))}
-            </Card>
-          )}
+      <Card className="p-5">
+        <label htmlFor="approach" className="text-sm font-semibold text-gb-ink">
+          Consignes pour l&apos;IA
+        </label>
+        <textarea
+          id="approach"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setDirty(true);
+          }}
+          onBlur={save}
+          rows={14}
+          className="mt-3 block w-full resize-y rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-3 text-[15px] leading-relaxed text-gb-ink focus:border-gb-ink/40 focus:bg-white focus:outline-none"
+        />
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-sm text-gb-ink-subtle">
+            {dirty ? "Modifications non enregistrées" : "Enregistré"}
+          </p>
+          <button
+            type="button"
+            disabled={!dirty || isBusy}
+            onClick={save}
+            className="rounded-xl border border-gb-border bg-white px-4 py-2 text-sm font-semibold text-gb-ink hover:border-gb-ink/40 disabled:opacity-40"
+          >
+            Enregistrer
+          </button>
         </div>
-      )}
+      </Card>
+
+      <div className="space-y-3">
+        <SectionLabel>Couleurs</SectionLabel>
+        <div role="radiogroup" aria-label="Ambiance" className="grid gap-4 sm:grid-cols-3">
+          {blueprint.palettes.slice(0, 3).map((pal) => (
+            <PaletteCard
+              key={pal.id}
+              pal={pal}
+              selected={blueprint.selected_palette_id === pal.id}
+              disabled={isBusy}
+              onSelect={() => onResolve({ selected_palette_id: pal.id })}
+            />
+          ))}
+        </div>
+        <RequestBar
+          isBusy={isBusy}
+          placeholder="Autres couleurs ? Ex : plus chaleureux, bleu marin…"
+          onSubmit={(instruction) => onRegenerate("palettes", instruction)}
+        />
+      </div>
     </PanelShell>
   );
 }
 
 /* ============================================================================
- * STEP 5: Publication & conversational edits
+ * Agent (GoodBarber MCP): live steps, build, chat
  * ========================================================================== */
-interface StepDeployPanelProps {
+function AgentSteps({ session }: { session: SessionState }) {
+  const steps = session.agent_steps;
+  if (steps.length === 0) return null;
+  return (
+    <Card className="no-scrollbar max-h-[320px] divide-y divide-gb-border overflow-y-auto">
+      {steps.map((st) => (
+        <div key={st.id} className="flex items-start gap-3 px-5 py-3">
+          <span className="mt-0.5 shrink-0">
+            {st.status === "done" ? (
+              <Check className="h-4 w-4 text-gb-success-text" strokeWidth={2.5} />
+            ) : st.status === "failed" ? (
+              <X className="h-4 w-4 text-gb-alert-text" strokeWidth={2.5} />
+            ) : (
+              <Loader2 className="h-4 w-4 animate-spin text-gb-ink-subtle" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm text-gb-ink">{st.label}</p>
+            {st.status === "failed" && st.detail && (
+              <p className="mt-0.5 line-clamp-2 text-xs text-gb-ink-subtle">{st.detail}</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+function PreviewLink({ url }: { url: string | null }) {
+  if (!url) return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
+    >
+      Voir l&apos;aperçu GoodBarber
+      <ExternalLink className="h-4 w-4" />
+    </a>
+  );
+}
+
+function NotConnected() {
+  return (
+    <Card className="border-gb-warn/60 p-5">
+      <p className="text-[15px] font-semibold text-gb-ink">GoodBarber n&apos;est pas connecté sur ce serveur</p>
+      <p className="mt-1 text-sm text-gb-ink-muted">
+        À faire une seule fois, dans un terminal : <code className="rounded bg-gb-canvas px-1.5 py-0.5">cd backend && uv run python scripts/gb_mcp_login.py</code>
+      </p>
+    </Card>
+  );
+}
+
+export function StepBuildPanel({
+  session,
+  isBusy,
+  onBuild,
+  onResume,
+  onOpenLaunchKit,
+}: {
   session: SessionState;
   isBusy: boolean;
-  onDeploy: () => void;
-  onUndo: (journalId: string) => void;
-  onSendChat: (payload: ChatPayload) => void;
+  onBuild: () => void;
+  onResume: () => void;
   onOpenLaunchKit: () => void;
-  onOpenMetrics: () => void;
+}) {
+  const running = session.agent_status === "running" && session.agent_task === "build";
+  const appName = session.goodbarber_config.app_title || "votre app GoodBarber";
+  const lastReply = [...session.chat_history].reverse().find((m) => m.role === "assistant");
+  const finished = !running && session.app_built;
+  const interrupted =
+    session.agent_status === "failed" && session.agent_task === "build" && !session.app_built;
+
+  return (
+    <PanelShell
+      title="Construction"
+      subtitle="L'agent travaille directement dans GoodBarber : design, rubriques, contenu et page d'accueil."
+    >
+      {!session.mcp_connected && <NotConnected />}
+
+      <Card className="p-6">
+        <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
+        <p className="mt-3 text-[15px] text-gb-ink-muted">
+          L&apos;agent remet « {appName} » à zéro (les pages actuelles sont retirées), puis construit
+          votre app en suivant votre approche. Comptez quelques minutes.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={isBusy || session.agent_status === "running"}
+            onClick={onBuild}
+            className="gb-btn-primary inline-flex items-center gap-2 px-6 py-3 text-base font-semibold disabled:opacity-60"
+          >
+            {running && <Loader2 className="h-4 w-4 animate-spin" />}
+            {running ? "Construction en cours…" : session.app_built ? "Tout reconstruire" : "Construire mon app"}
+          </button>
+          {interrupted && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={onResume}
+              className="rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
+            >
+              Reprendre là où l&apos;agent s&apos;est arrêté
+            </button>
+          )}
+          {finished && <PreviewLink url={session.preview_url} />}
+          {finished && (
+            <button
+              type="button"
+              onClick={onOpenLaunchKit}
+              className="rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
+            >
+              Kit de lancement
+            </button>
+          )}
+        </div>
+      </Card>
+
+      {interrupted && lastReply && (
+        <Card className="border-gb-warn/60 p-5">
+          <p className="text-[15px] leading-relaxed text-gb-ink">{lastReply.content}</p>
+        </Card>
+      )}
+
+      {finished && lastReply && (
+        <Card className="p-5">
+          <p className="text-[15px] leading-relaxed text-gb-ink">{lastReply.content}</p>
+          <p className="mt-3 text-sm text-gb-ink-subtle">
+            Le design attend le bouton « Publier » du back-office GoodBarber ; le contenu est déjà en ligne.
+          </p>
+        </Card>
+      )}
+
+      <AgentSteps session={session} />
+    </PanelShell>
+  );
 }
 
 type SpeechRecCtor = new () => {
@@ -793,19 +664,24 @@ type SpeechRecCtor = new () => {
   stop: () => void;
 };
 
-export function StepDeployPanel({
+export function StepChatPanel({
   session,
   isBusy,
-  onDeploy,
-  onUndo,
-  onSendChat,
-  onOpenLaunchKit,
-  onOpenMetrics,
-}: StepDeployPanelProps) {
-  const [tab, setTab] = useState<"deploy" | "mcp">("deploy");
-  const [chatInput, setChatInput] = useState("");
+  onSend,
+}: {
+  session: SessionState;
+  isBusy: boolean;
+  onSend: (message: string) => void;
+}) {
+  const [input, setInput] = useState("");
   const [isListening, setIsListening] = useState(false);
   const recRef = useRef<{ stop: () => void } | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const running = session.agent_status === "running";
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [session.chat_history.length, session.agent_steps.length]);
 
   const handleVoice = () => {
     if (isListening) {
@@ -828,9 +704,7 @@ export function StepDeployPanel({
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (e.results[i].isFinal) text += e.results[i][0].transcript;
       }
-      if (text.trim()) {
-        setChatInput((prev) => (prev ? `${prev} ${text.trim()}` : text.trim()));
-      }
+      if (text.trim()) setInput((prev) => (prev ? `${prev} ${text.trim()}` : text.trim()));
     };
     rec.onend = () => setIsListening(false);
     recRef.current = rec;
@@ -838,207 +712,92 @@ export function StepDeployPanel({
     rec.start();
   };
 
-  const cfg = session.goodbarber_config;
-  const live = cfg.connected && !cfg.dry_run;
-  const ops = session.deploy_operations;
-  const done = ops.length > 0 && ops.every((o) => o.status !== "failed");
-
   return (
-    <PanelShell
-      title="Publication"
-      subtitle="Nous créons votre app dans GoodBarber. Chaque opération peut être annulée."
-      aside={
-        <Segmented
-          label="Action"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "deploy", label: "Publier" },
-            { value: "mcp", label: "Modifier en discutant" },
-          ]}
-        />
-      }
-    >
-      {tab === "deploy" && (
-        <>
-          <Card className="p-6">
-            <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
-            <p className="mt-3 text-[15px] text-gb-ink-muted">
-              {live
-                ? `Votre app « ${cfg.app_title || cfg.webzine_id} »${cfg.app_family ? ` (GoodBarber ${cfg.app_family === "commerce" ? "eCommerce" : "Contenu"})` : ""} recevra la palette puis chaque rubrique.`
-                : "Mode simulation : rien n'est envoyé à GoodBarber."}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={onDeploy}
-                className="gb-btn-primary inline-flex items-center gap-2 px-6 py-3 text-base font-semibold disabled:opacity-60"
-              >
-                {isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-                {ops.length > 0 ? "Relancer la création" : "Créer dans GoodBarber"}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenLaunchKit}
-                className="rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
-              >
-                Kit de lancement
-              </button>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-5 text-sm">
-              <button type="button" onClick={onOpenMetrics} className="font-medium text-gb-ink-muted underline-offset-4 hover:text-gb-ink hover:underline">
-                Coût et métriques
-              </button>
-            </div>
-          </Card>
+    <div className="flex h-full flex-col pt-10 pb-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-xl">
+          <h2 className="font-heading text-[34px] leading-[1.1] font-extrabold tracking-tight text-gb-ink lg:text-[38px]">
+            Ajustements
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-gb-ink-muted">
+            Dites ce que vous voulez changer : l&apos;agent le fait directement dans votre app GoodBarber.
+          </p>
+        </div>
+        <PreviewLink url={session.preview_url} />
+      </header>
 
-          {done && live && (
-            <p className="text-[15px] text-gb-ink">
-              C&apos;est fait. Dans votre back-office GoodBarber, app « {cfg.app_title || cfg.webzine_id} » :
-              la palette est appliquée et les rubriques sont ajoutées au menu. Publiez l&apos;app pour les voir sur téléphone.
-            </p>
-          )}
-
-          {ops.length > 0 && (
-            <div className="space-y-3">
-              <SectionLabel>Opérations envoyées</SectionLabel>
-              <Card className="divide-y divide-gb-border">
-                {ops.map((op) => (
-                  <div key={op.operation_id} className="flex items-start gap-3 px-5 py-4">
-                    <span className="mt-0.5 shrink-0">
-                      {op.status === "completed" ? (
-                        <Check className="h-5 w-5 text-gb-success-text" strokeWidth={2.5} />
-                      ) : op.status === "failed" ? (
-                        <X className="h-5 w-5 text-gb-alert-text" strokeWidth={2.5} />
-                      ) : (
-                        <Undo2 className="h-5 w-5 text-gb-ink-subtle" />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-semibold text-gb-ink">{op.label}</p>
-                      {op.status === "failed" && (
-                        <p className="mt-0.5 line-clamp-2 text-sm text-gb-alert-text">{op.detail}</p>
-                      )}
-                    </div>
-                    {op.status === "completed" ? (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => onUndo(op.journal_id)}
-                        className="shrink-0 text-sm font-semibold text-gb-ink-muted hover:text-gb-alert-text disabled:opacity-50"
-                      >
-                        Annuler
-                      </button>
-                    ) : (
-                      <span className="shrink-0 text-sm text-gb-ink-subtle">
-                        {op.status === "undone" ? "Annulée" : "Échec"}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </Card>
-            </div>
-          )}
-        </>
+      {!session.mcp_connected && (
+        <div className="mt-5">
+          <NotConnected />
+        </div>
       )}
 
-      {tab === "mcp" && (
-        <Card className="flex flex-col gap-4 p-5">
-          <div className="no-scrollbar max-h-[360px] space-y-3 overflow-y-auto">
-            {session.chat_history.map((msg) => (
-              <div
-                key={msg.id}
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
-                  msg.role === "user"
-                    ? "ml-auto rounded-br-md bg-gb-ink text-white"
-                    : "rounded-bl-md bg-[#F5F1EC] text-gb-ink"
-                }`}
-              >
-                <p>{msg.content}</p>
-                {msg.proposed_action && (
-                  <div className="mt-3 rounded-xl border border-gb-border bg-white p-3 text-gb-ink">
-                    <p className="text-sm font-semibold">{msg.proposed_action.summary}</p>
-                    {msg.proposed_action.irreversible && (
-                      <p className="mt-1 text-sm text-gb-alert-text">Cette action ne pourra pas être annulée.</p>
-                    )}
-                    {msg.proposed_action.status === "pending_confirmation" ? (
-                      <div className="mt-3 flex gap-2">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            onSendChat({
-                              message: "Confirmer l'action",
-                              confirm_action_id: msg.proposed_action?.action_id,
-                            })
-                          }
-                          className="rounded-lg bg-gb-ink px-4 py-2 text-sm font-semibold text-white"
-                        >
-                          Confirmer
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            onSendChat({
-                              message: "Annuler l'action",
-                              cancel_action_id: msg.proposed_action?.action_id,
-                            })
-                          }
-                          className="rounded-lg border border-gb-border px-4 py-2 text-sm font-semibold text-gb-ink-muted"
-                        >
-                          Annuler
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="mt-1.5 text-sm text-gb-ink-muted">
-                        {msg.proposed_action.status === "executed" ? "Fait." : "Annulé."}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-            {session.chat_history.length === 0 && (
-              <p className="text-[15px] text-gb-ink-muted">
-                Demandez une modification en français, à l&apos;écrit ou à la voix.
-              </p>
-            )}
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const msg = chatInput.trim();
-              if (!msg) return;
-              setChatInput("");
-              onSendChat({ message: msg });
-            }}
-            className="flex items-center gap-2"
+      <div className="no-scrollbar mt-6 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+        {session.chat_history.length === 0 && (
+          <p className="text-[15px] text-gb-ink-muted">
+            Par exemple : « Mets les horaires d&apos;été dans la rubrique Accès », « Passe le menu en
+            bleu marin », « Ajoute une rubrique Événements avec le concert du 21 juin ».
+          </p>
+        )}
+        {session.chat_history.map((msg) => (
+          <div
+            key={msg.id}
+            className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
+              msg.role === "user"
+                ? "ml-auto rounded-br-md bg-gb-ink text-white"
+                : "rounded-bl-md border border-gb-border bg-white text-gb-ink"
+            }`}
           >
-            <input
-              type="text"
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              disabled={isBusy}
-              aria-label="Message pour modifier l'app"
-              placeholder="Ex : ajoute une rubrique Promotions"
-              className="min-w-0 flex-1 rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-2.5 text-[15px] text-gb-ink placeholder:text-gb-ink-subtle focus:border-gb-ink/40 focus:bg-white focus:outline-none"
-            />
-            <IconButton label={isListening ? "Arrêter la dictée" : "Dicter au micro"} onClick={handleVoice}>
-              {isListening ? <Square className="h-3.5 w-3.5 fill-current text-gb-alert-text" /> : <Mic className="h-4 w-4" />}
-            </IconButton>
-            <button
-              type="submit"
-              disabled={isBusy || !chatInput.trim()}
-              className="inline-flex items-center gap-2 rounded-xl bg-gb-ink px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-            >
-              <Send className="h-4 w-4" /> Envoyer
-            </button>
-          </form>
-        </Card>
-      )}
-    </PanelShell>
+            {msg.content}
+          </div>
+        ))}
+        {running && (
+          <div className="max-w-[85%] space-y-2">
+            <p className="inline-flex items-center gap-2 text-sm text-gb-ink-muted">
+              <Loader2 className="h-4 w-4 animate-spin" /> L&apos;agent travaille dans GoodBarber…
+            </p>
+            <AgentSteps session={session} />
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const msg = input.trim();
+          if (!msg || running) return;
+          setInput("");
+          onSend(msg);
+        }}
+        className="mt-4 flex items-end gap-2 rounded-2xl border border-gb-border bg-white p-2 focus-within:border-gb-ink/40"
+      >
+        <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          rows={2}
+          disabled={isBusy}
+          aria-label="Votre demande de modification"
+          placeholder="Votre demande…"
+          className="min-h-[48px] flex-1 resize-none bg-transparent px-3 py-2 text-[15px] text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
+        />
+        <IconButton label={isListening ? "Arrêter la dictée" : "Dicter au micro"} onClick={handleVoice}>
+          {isListening ? <Square className="h-3.5 w-3.5 fill-current text-gb-alert-text" /> : <Mic className="h-4 w-4" />}
+        </IconButton>
+        <button
+          type="submit"
+          disabled={isBusy || running || !input.trim()}
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-gb-ink px-4 text-sm font-semibold text-white disabled:opacity-40"
+        >
+          <Send className="h-4 w-4" /> Envoyer
+        </button>
+      </form>
+    </div>
   );
 }

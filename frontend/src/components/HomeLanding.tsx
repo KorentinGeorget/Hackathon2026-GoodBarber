@@ -111,7 +111,7 @@ const CHAPTERS: Chapter[] = [
         Envoyé dans <span className="gb-highlight">votre back-office.</span>
       </>
     ),
-    body: "Un clic crée l'app dans GoodBarber via la Builder API. Chaque opération est journalisée et annulable. Vous repartez avec un QR code vitrine et vos campagnes push.",
+    body: "Vous écrivez l'approche, notre agent construit l'app directement dans GoodBarber : design, rubriques, contenu. Ensuite, vous l'ajustez en discutant.",
     tint: "#FFF2BD",
     pose: { x: 21, y: 0, s: 1.02, r: 0, ry: -8 },
   },
@@ -430,7 +430,7 @@ export function HomeLanding({
         </div>
         <p className="mx-auto mt-8 max-w-[1280px] text-xs text-gb-ink-subtle">
           Projet du hackathon Université de Corse × GoodBarber 2026, construit
-          sur la Builder API et le MCP GoodBarber.
+          sur le MCP GoodBarber.
         </p>
       </section>
     </div>

@@ -307,6 +307,22 @@ export interface SessionState {
   chat_history: McpChatMessage[];
   telemetry: TelemetrySummary;
   timeline: TimelineStep[];
+  approach: string | null;
+  agent_status: "idle" | "running" | "done" | "failed";
+  agent_task: "build" | "chat" | null;
+  agent_steps: AgentStep[];
+  app_built: boolean;
+  preview_url: string | null;
+  preview_expires_at: string | null;
+  mcp_connected: boolean;
+}
+
+export interface AgentStep {
+  id: string;
+  label: string;
+  status: "running" | "done" | "failed";
+  detail: string;
+  timestamp: string;
 }
 
 export interface DemoPreset {
