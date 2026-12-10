@@ -1,12 +1,18 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   Check,
+  ChevronLeft,
 } from "lucide-react";
 import {
   createSession,
@@ -37,15 +43,6 @@ import {
 } from "@/components/StepPanels";
 import { LaunchKitModal } from "@/components/LaunchKitModal";
 
-// Phone pose per studio step: a gentle drift between steps, no tilt.
-const PHONE_POSES = [
-  { x: 0, y: 0, scale: 1 },
-  { x: 0, y: 10, scale: 0.97 },
-  { x: -8, y: 0, scale: 1 },
-  { x: 0, y: -6, scale: 1.02 },
-  { x: 8, y: 0, scale: 1 },
-  { x: 0, y: 0, scale: 1 },
-];
 
 const STEP_LABELS = [
   "Accueil",
@@ -69,6 +66,58 @@ export default function HomePage() {
 
   const eventSourceRef = useRef<EventSource | null>(null);
   const reduceMotion = useReducedMotion();
+  const phoneHop = useAnimationControls();
+  const prevStepRef = useRef(step);
+  const [updateTick, setUpdateTick] = useState(0);
+
+  // The phone follows the cursor with a light 3D tilt (rotation only: it never moves up).
+  const tiltX = useSpring(0, { stiffness: 110, damping: 18 });
+  const tiltY = useSpring(0, { stiffness: 110, damping: 18 });
+  const handleTilt = (e: React.MouseEvent) => {
+    if (reduceMotion) return;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    tiltY.set(nx * 9);
+    tiltX.set(-ny * 6);
+  };
+  const resetTilt = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
+  // On each step change the phone turns slightly toward where we're going, steps back and settles.
+  useEffect(() => {
+    const prev = prevStepRef.current;
+    prevStepRef.current = step;
+    if (reduceMotion || step === 0 || prev === step) return;
+    void phoneHop.start({
+      rotateY: [0, direction * -12, 0],
+      rotateZ: [0, direction * 1, 0],
+      scale: [1, 0.95, 1],
+      transition: { duration: 0.8, times: [0, 0.4, 1], ease: [0.22, 1, 0.36, 1] },
+    });
+  }, [step, direction, reduceMotion, phoneHop]);
+
+  // Every change to the app (colours, name, facts, sections) is announced under the preview.
+  const bp = session?.blueprint;
+  const appSignature = bp
+    ? [
+        bp.selected_palette_id,
+        bp.app_name,
+        bp.tagline,
+        bp.palettes.map((p) => p.id).join(","),
+        bp.facts.map((f) => f.value).join("|"),
+        bp.sections.map((sec) => `${sec.title}:${sec.items.length}`).join("|"),
+      ].join("#")
+    : "";
+  const prevSignatureRef = useRef(appSignature);
+  useEffect(() => {
+    const prev = prevSignatureRef.current;
+    prevSignatureRef.current = appSignature;
+    if (!appSignature || prev === appSignature) return;
+    // The phone itself stays still: the change animates inside its screen (LivingPhoneStage).
+    setUpdateTick((t) => t + 1);
+  }, [appSignature]);
 
   useEffect(() => {
     getDemos()
@@ -273,10 +322,23 @@ export default function HomePage() {
       ? Boolean(session?.app_built) && !agentRunning
       : step >= 1 && step < 5 && Boolean(session?.blueprint);
 
+  // When "Suivant" becomes available (analysis done, app built), it gives one small nudge.
+  const nextNudge = useAnimationControls();
+  const prevCanGoNextRef = useRef(canGoNext);
+  useEffect(() => {
+    const was = prevCanGoNextRef.current;
+    prevCanGoNextRef.current = canGoNext;
+    if (!canGoNext || was || reduceMotion) return;
+    void nextNudge.start({
+      scale: [1, 1.06, 0.98, 1],
+      transition: { duration: 0.6, times: [0, 0.35, 0.7, 1], ease: "easeOut" },
+    });
+  }, [canGoNext, reduceMotion, nextNudge]);
+
   const footerHint =
     step === 1
       ? session?.blueprint
-        ? "Analyse terminée"
+        ? ""
         : "Analyse en cours…"
       : step === 4
         ? agentRunning
@@ -284,9 +346,7 @@ export default function HomePage() {
           : session?.app_built
             ? "App construite"
             : "Lancez la construction pour continuer"
-        : step === 5
-          ? ""
-          : "Modifiable à tout moment";
+        : "";
 
   const handleBack = () => {
     setDirection(-1);
@@ -323,7 +383,7 @@ export default function HomePage() {
   return (
     <div
       className={
-        step === 0 ? "relative" : "relative h-dvh w-screen overflow-hidden bg-[#FAF6F1]"
+        step === 0 ? "relative" : "relative h-dvh w-screen overflow-hidden bg-white"
       }
     >
       {/* Floating Error Toast */}
@@ -361,74 +421,110 @@ export default function HomePage() {
 
       {step >= 1 && session && (
         <>
-          {/* Studio header: logo + app name, then the step tracker */}
-          <header className="relative z-20 h-20 border-b border-gb-border bg-white">
+          {/* Studio header: logo (or Retour) + numbered GoodBarber stepper */}
+          <header className="relative z-20 h-[104px] bg-white">
             <div className="mx-auto flex h-full w-full max-w-[1360px] items-center gap-10 px-6">
-              <button
-                type="button"
-                onClick={() => goToStep(0)}
-                title="Retour à l'accueil"
-                className="flex shrink-0 flex-col items-start"
-              >
-                <img
-                  src="/goodbarber-logo.svg"
-                  alt="GoodBarber"
-                  width={132}
-                  height={28}
-                  className="h-6 w-auto"
-                />
-                <span className="mt-1 max-w-[180px] truncate text-xs text-gb-ink-subtle">
-                  {session.blueprint?.app_name ||
-                    session.osint_bundle?.business_name ||
-                    "Nouvelle app"}
-                </span>
-              </button>
+              <div className="flex w-[200px] shrink-0 items-center">
+                <AnimatePresence mode="wait" initial={false}>
+                  {step === 1 ? (
+                    <motion.button
+                      key="logo"
+                      type="button"
+                      onClick={() => goToStep(0)}
+                      title="Retour à l'accueil"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <img
+                        src="/goodbarber-logo.svg"
+                        alt="GoodBarber"
+                        width={150}
+                        height={32}
+                        className="h-8 w-auto"
+                      />
+                    </motion.button>
+                  ) : (
+                    <motion.button
+                      key="back"
+                      type="button"
+                      onClick={handleBack}
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.2 }}
+                      className="gb-btn-outline inline-flex items-center gap-1.5 py-2.5 pr-5 pl-3.5 text-[15px] font-medium"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                      Retour
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+              </div>
 
-              <ol aria-label="Étapes" className="hidden flex-1 items-center md:flex">
+              <ol aria-label="Étapes" className="hidden flex-1 items-start md:flex">
                 {STEP_LABELS.map((label, idx) => {
                   if (idx === 0) return null;
                   const isCurrent = step === idx;
                   const isDone = idx < step;
                   const isReachable = idx === 1 || Boolean(session?.blueprint);
+                  const isLast = idx === STEP_LABELS.length - 1;
                   return (
-                    <li key={label} className="flex flex-1 items-center last:flex-none">
+                    <li key={label} className="relative flex flex-1 justify-center">
+                      {/* Connector to the next step, filled in coral once this one is done */}
+                      {!isLast && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-5 left-1/2 h-[3px] w-full bg-gb-peach-card"
+                        >
+                          <motion.span
+                            className="absolute inset-y-0 left-0 w-full origin-left bg-gb-coral"
+                            initial={false}
+                            animate={{ scaleX: isDone ? 1 : 0 }}
+                            transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+                          />
+                        </span>
+                      )}
                       <button
                         type="button"
                         disabled={!isReachable}
                         onClick={() => goToStep(idx)}
                         aria-current={isCurrent ? "step" : undefined}
-                        className="flex shrink-0 items-center gap-2 text-sm disabled:cursor-not-allowed"
+                        className="group relative z-10 flex flex-col items-center gap-3 disabled:cursor-not-allowed"
                       >
-                        <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                        <motion.span
+                          initial={false}
+                          animate={{ scale: isCurrent ? 1.06 : 1 }}
+                          transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                          className={`flex h-10 w-10 items-center justify-center rounded-full font-heading text-[17px] font-semibold transition-colors duration-300 ${
                             isDone
-                              ? "bg-gb-coral-text text-white"
+                              ? "bg-gb-coral text-white"
                               : isCurrent
-                                ? "border-2 border-gb-coral-text"
-                                : "border-2 border-gb-border"
+                                ? "border-2 border-gb-coral bg-white text-gb-coral-text"
+                                : "bg-gb-peach-card text-[#F7A59A] group-enabled:group-hover:bg-gb-peach-ring"
                           }`}
                         >
-                          {isDone && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                          {isCurrent && <span className="h-2 w-2 rounded-full bg-gb-coral-text" />}
-                        </span>
+                          {isDone ? (
+                            <motion.span
+                              initial={reduceMotion ? false : { scale: 0, rotate: -30 }}
+                              animate={{ scale: 1, rotate: 0 }}
+                              transition={{ type: "spring", stiffness: 500, damping: 18 }}
+                            >
+                              <Check className="h-5 w-5" strokeWidth={3} />
+                            </motion.span>
+                          ) : (
+                            idx
+                          )}
+                        </motion.span>
                         <span
-                          className={
-                            isCurrent
-                              ? "font-semibold text-gb-coral-text"
-                              : isDone
-                                ? "font-medium text-gb-ink"
-                                : "text-gb-ink-subtle"
-                          }
+                          className={`text-[15px] transition-colors duration-300 ${
+                            isCurrent || isDone ? "text-gb-coral-text" : "text-gb-ink"
+                          }`}
                         >
                           {label}
                         </span>
                       </button>
-                      {idx < STEP_LABELS.length - 1 && (
-                        <span
-                          aria-hidden="true"
-                          className={`mx-3 h-px flex-1 ${isDone ? "bg-gb-coral-text" : "bg-gb-border"}`}
-                        />
-                      )}
                     </li>
                   );
                 })}
@@ -436,104 +532,112 @@ export default function HomePage() {
             </div>
           </header>
 
-          <main className="relative z-10 mx-auto grid h-[calc(100%-10rem)] w-full max-w-[1360px] grid-cols-1 gap-10 px-6 lg:grid-cols-[1fr_400px]">
-            <div className="h-full overflow-hidden">
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.div
-                  key={`panel-${step}`}
-                  custom={direction}
-                  variants={{
-                    enter: (dir: number) => ({ x: dir * 40, opacity: 0 }),
-                    center: { x: 0, opacity: 1 },
-                    exit: (dir: number) => ({ x: dir * -30, opacity: 0 }),
-                  }}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ type: "spring", stiffness: 290, damping: 30 }}
-                  className="h-full"
-                >
-                  {step === 1 && <StepAnalysisPanel session={session} />}
-                  {step === 2 && (
-                    <StepVerificationPanel
-                      session={session}
-                      isBusy={isBusy}
-                      onResolve={handleResolve}
-                      onRegenerate={handleRegenerate}
-                    />
-                  )}
-                  {step === 3 && (
-                    <StepApproachPanel
-                      session={session}
-                      isBusy={isBusy}
-                      onResolve={handleResolve}
-                      onRegenerate={handleRegenerate}
-                    />
-                  )}
-                  {step === 4 && (
-                    <StepBuildPanel
-                      session={session}
-                      isBusy={isBusy}
-                      onBuild={() => handleBuild()}
-                      onResume={() => handleBuild(true)}
-                      onOpenLaunchKit={() => setShowLaunchKit(true)}
-                    />
-                  )}
-                  {step === 5 && (
-                    <StepChatPanel session={session} isBusy={isBusy} onSend={handleSendChat} />
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Live preview: the phone drifts gently from one step to the next */}
-            <motion.div
-              animate={reduceMotion ? undefined : PHONE_POSES[step]}
-              transition={{ type: "spring", stiffness: 140, damping: 20 }}
-              className="hidden h-full items-center justify-center lg:flex"
-            >
-              <LivingPhoneStage
-                step={step}
-                blueprint={session.blueprint}
-                completeness={session.completeness}
-                activeSeason={session.active_season}
-                businessName={session.osint_bundle?.business_name}
-              />
-            </motion.div>
-          </main>
-
-          {/* Bottom bar */}
-          <nav
-            aria-label="Navigation des étapes"
-            className="fixed inset-x-0 bottom-0 z-30 h-20 border-t border-gb-border bg-white"
+          <main
+            onMouseMove={handleTilt}
+            onMouseLeave={resetTilt}
+            className="gb-cream-band relative z-10 h-[calc(100%-104px)] w-full"
           >
-            <div className="mx-auto grid h-full w-full max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-6">
-              <button
-                type="button"
-                onClick={handleBack}
-                className="inline-flex items-center gap-2 justify-self-start rounded-full px-2 py-2 text-[15px] font-semibold text-gb-ink hover:text-gb-coral-text"
+            <div className="mx-auto grid h-full w-full max-w-[1360px] grid-cols-1 gap-12 px-6 lg:grid-cols-[1fr_460px]">
+              <div className="relative h-full overflow-hidden">
+                <AnimatePresence mode="wait" custom={direction}>
+                  <motion.div
+                    key={`panel-${step}`}
+                    custom={direction}
+                    variants={{
+                      enter: (dir: number) => ({ x: dir * 40, opacity: 0 }),
+                      center: { x: 0, opacity: 1 },
+                      exit: (dir: number) => ({ x: dir * -30, opacity: 0 }),
+                    }}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ type: "spring", stiffness: 290, damping: 30 }}
+                    className="h-full"
+                  >
+                    {step === 1 && <StepAnalysisPanel session={session} />}
+                    {step === 2 && (
+                      <StepVerificationPanel
+                        session={session}
+                        isBusy={isBusy}
+                        onResolve={handleResolve}
+                        onRegenerate={handleRegenerate}
+                      />
+                    )}
+                    {step === 3 && (
+                      <StepApproachPanel
+                        session={session}
+                        isBusy={isBusy}
+                        onResolve={handleResolve}
+                        onRegenerate={handleRegenerate}
+                      />
+                    )}
+                    {step === 4 && (
+                      <StepBuildPanel
+                        session={session}
+                        isBusy={isBusy}
+                        onBuild={() => handleBuild()}
+                        onResume={() => handleBuild(true)}
+                        onOpenLaunchKit={() => setShowLaunchKit(true)}
+                      />
+                    )}
+                    {step === 5 && (
+                      <StepChatPanel session={session} isBusy={isBusy} onSend={handleSendChat} />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Floating "Suivant": content fades out underneath, as in GoodBarber */}
+                {step < 5 && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center bg-gradient-to-t from-white via-white/90 to-transparent pt-16 pb-7">
+                    <AnimatePresence mode="wait">
+                      {footerHint && (
+                        <motion.p
+                          key={footerHint}
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.2 }}
+                          className="mb-3 text-sm text-gb-ink-muted"
+                        >
+                          {footerHint}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                    <motion.div animate={nextNudge} className="pointer-events-auto flex w-full max-w-[400px] justify-center">
+                    <button
+                      type="button"
+                      disabled={!canGoNext}
+                      onClick={handleNext}
+                      className="gb-btn-next pointer-events-auto inline-flex h-16 w-full max-w-[400px] items-center justify-center gap-3 font-heading text-[22px] font-medium"
+                    >
+                      Suivant
+                      <ArrowRight className="gb-arrow h-6 w-6" strokeWidth={2.25} />
+                    </button>
+                    </motion.div>
+                  </div>
+                )}
+              </div>
+
+              {/* Live preview: follows the cursor, turns on step change, reacts to every change */}
+              <div
+                className="hidden h-full flex-col items-center justify-center pt-3 pb-4 lg:flex"
+                style={{ perspective: 1400 }}
               >
-                <ArrowLeft className="h-4 w-4" />
-                <span>{step === 1 ? "Accueil" : "Retour"}</span>
-              </button>
-
-              <p className="text-sm text-gb-ink-muted">{footerHint}</p>
-
-              {step < 5 ? (
-                <button
-                  type="button"
-                  disabled={!canGoNext}
-                  onClick={handleNext}
-                  className="gb-btn-primary inline-flex items-center gap-2 justify-self-end px-7 py-3 text-base font-semibold disabled:opacity-40"
-                >
-                  <span>Continuer</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              ) : (
-                <span />
-              )}
+                <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }}>
+                  <motion.div animate={phoneHop} style={{ transformStyle: "preserve-3d" }}>
+                    <LivingPhoneStage
+                      step={step}
+                      updateTick={updateTick}
+                      blueprint={session.blueprint}
+                      completeness={session.completeness}
+                      activeSeason={session.active_season}
+                      businessName={session.osint_bundle?.business_name}
+                    />
+                  </motion.div>
+                </motion.div>
+              </div>
             </div>
-          </nav>
+          </main>
         </>
       )}
 

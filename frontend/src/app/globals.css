@@ -30,6 +30,11 @@
   --gb-warn: #FFB421;
   --gb-warn-bg: #FFF9F1;
   --gb-border: #E9F0F6;
+  /* GoodBarber onboarding: warm cream band, peach cards, warm hairlines */
+  --gb-cream: #FFF6EE;
+  --gb-peach-card: #FEF1E6;
+  --gb-peach-ring: #FCE3D2;
+  --gb-line: #EFE4DA;
 }
 
 @theme inline {
@@ -61,6 +66,10 @@
   --color-gb-warn: var(--gb-warn);
   --color-gb-warn-bg: var(--gb-warn-bg);
   --color-gb-border: var(--gb-border);
+  --color-gb-cream: var(--gb-cream);
+  --color-gb-peach-card: var(--gb-peach-card);
+  --color-gb-peach-ring: var(--gb-peach-ring);
+  --color-gb-line: var(--gb-line);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
@@ -116,6 +125,88 @@ h4,
 }
 .gb-btn-primary:hover:not(:disabled) {
   background-color: var(--gb-coral-dark);
+}
+
+/* Big centered "Suivant" pill, as in the GoodBarber onboarding */
+.gb-btn-next {
+  background-color: var(--gb-coral);
+  color: var(--gb-ink);
+  border-radius: 9999px;
+  box-shadow: 0 10px 24px -12px rgba(254, 108, 117, 0.7);
+  transition: background-color 150ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease, opacity 150ms ease;
+}
+.gb-btn-next:hover:not(:disabled) {
+  background-color: var(--gb-coral-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px -14px rgba(254, 108, 117, 0.8);
+}
+.gb-btn-next:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.gb-btn-next:disabled {
+  background-color: #FFB8BC;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.gb-btn-next:hover:not(:disabled) .gb-arrow {
+  transform: translateX(4px);
+}
+.gb-arrow {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Outlined ink pill ("Retour") */
+.gb-btn-outline {
+  border: 1.5px solid var(--gb-ink);
+  border-radius: 9999px;
+  color: var(--gb-ink);
+  background: #fff;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.gb-btn-outline:hover {
+  background-color: var(--gb-ink);
+  color: #fff;
+}
+
+/* Warm band under the header, fading to white */
+.gb-cream-band {
+  background: linear-gradient(180deg, var(--gb-cream) 0px, #fff 320px);
+}
+
+/* Form fields in the onboarding style */
+.gb-field {
+  border: 1.5px solid var(--gb-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--gb-ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.gb-field::placeholder {
+  color: #8C97A8;
+}
+.gb-field:focus {
+  outline: none;
+  border-color: var(--gb-coral);
+  box-shadow: 0 0 0 4px rgba(254, 108, 117, 0.14);
+}
+
+/* Palette strip: hovering a colour widens it and shows its code */
+.gb-stripe {
+  flex: var(--w) 1 0;
+  transition: flex-grow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gb-stripes:hover .gb-stripe:hover {
+  flex-grow: calc(var(--w) * 2.4);
+}
+.gb-stripe-code {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.gb-stripe:hover .gb-stripe-code {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .gb-grid-lines {

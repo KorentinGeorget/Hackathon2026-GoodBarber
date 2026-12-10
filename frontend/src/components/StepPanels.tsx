@@ -1,14 +1,19 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
+  ArrowRight,
+  CalendarPlus,
   Check,
+  Clock,
   ExternalLink,
   Loader2,
   Mic,
+  Palette,
   Pencil,
-  Send,
+  RotateCw,
   Square,
   X,
 } from "lucide-react";
@@ -36,26 +41,41 @@ function PanelShell({
   aside,
   children,
 }: {
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const reduced = useReducedMotion();
+  // Title, then each block, rise in one after the other when the step opens.
+  const rise = (i: number) =>
+    reduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 22 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.55, delay: 0.05 + i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
+        };
   return (
     <div className="no-scrollbar h-full overflow-y-auto">
-      <div className="flex flex-col gap-6 pt-10 pb-8 pr-1">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-xl">
-            <h2 className="font-heading text-[34px] leading-[1.1] font-extrabold tracking-tight text-gb-ink lg:text-[38px]">
+      <div className="flex flex-col gap-7 pt-12 pb-48 pr-1">
+        <motion.header {...rise(0)} className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="font-heading text-[34px] leading-[1.15] font-bold tracking-tight text-gb-ink lg:text-[38px]">
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-2 text-base leading-relaxed text-gb-ink-muted">{subtitle}</p>
+              <p className="mt-4 text-[18px] leading-relaxed text-gb-ink">{subtitle}</p>
             )}
           </div>
           {aside}
-        </header>
-        {children}
+        </motion.header>
+        {React.Children.toArray(children).map((child, i) => (
+          // toArray keys stay tied to each block's place, so blocks that appear later don't reshuffle.
+          <motion.div key={React.isValidElement(child) && child.key != null ? child.key : i} {...rise(i + 1)}>
+            {child}
+          </motion.div>
+        ))}
       </div>
     </div>
   );
@@ -69,64 +89,35 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`rounded-2xl border border-gb-border bg-white ${className}`}>
+    <div
+      className={`rounded-[20px] ${className.includes("bg-") ? "" : "border border-gb-line bg-white"} ${className}`}
+    >
       {children}
     </div>
   );
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-semibold text-gb-ink">{children}</h3>;
+  return <h3 className="font-heading text-lg font-bold text-gb-ink">{children}</h3>;
 }
 
-// "Ask for a change" card: free text sent to the AI.
-function RequestBar({
-  isBusy,
-  placeholder,
-  onSubmit,
-  inputRef,
-}: {
-  isBusy: boolean;
-  placeholder: string;
-  onSubmit: (instruction: string) => void;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
-}) {
-  const [text, setText] = useState("");
+// One word of a title in GoodBarber coral.
+function Hl({ children }: { children: React.ReactNode }) {
+  return <span className="gb-highlight">{children}</span>;
+}
+
+// Rows that slide in one after the other.
+function Reveal({ i, children, className = "" }: { i: number; children: React.ReactNode; className?: string }) {
+  const reduced = useReducedMotion();
   return (
-    <Card className="p-5">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!text.trim()) return;
-          onSubmit(text.trim());
-          setText("");
-        }}
-      >
-        <label htmlFor="request-bar" className="text-sm font-semibold text-gb-ink">
-          Demander une modification
-        </label>
-        <div className="mt-3 flex gap-2">
-          <input
-            id="request-bar"
-            ref={inputRef}
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={isBusy}
-            placeholder={placeholder}
-            className="min-w-0 flex-1 rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-2.5 text-[15px] text-gb-ink placeholder:text-gb-ink-subtle focus:border-gb-ink/40 focus:bg-white focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={isBusy || !text.trim()}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-gb-border bg-white px-5 text-[15px] font-semibold text-gb-ink transition-colors hover:border-gb-ink/40 disabled:opacity-50"
-          >
-            {isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-            Appliquer
-          </button>
-        </div>
-      </form>
-    </Card>
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.05, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -139,34 +130,58 @@ export function StepAnalysisPanel({ session }: { session: SessionState }) {
 
   return (
     <PanelShell
-      title={name ? `Analyse de ${name}` : "Analyse en cours"}
+      title={
+        name ? (
+          <>
+            Analyse de <Hl>{name}</Hl>
+          </>
+        ) : (
+          <>
+            Analyse <Hl>en cours</Hl>
+          </>
+        )
+      }
       subtitle="Nous rassemblons vos informations publiques et vérifions chaque source avant de préparer votre app."
     >
-      <Card className="divide-y divide-gb-border">
-        {steps.map((s) => (
-          <div key={s.id} className="flex items-start gap-4 px-5 py-4">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center">
-              {s.status === "done" ? (
-                <Check className="h-5 w-5 text-gb-success-text" strokeWidth={2.5} />
-              ) : s.status === "warning" ? (
-                <AlertTriangle className="h-5 w-5 text-gb-warn-text" />
-              ) : (
-                <Loader2 className="h-5 w-5 animate-spin text-gb-ink-subtle" />
-              )}
-            </span>
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-gb-ink">{s.label}</p>
-              <p className="mt-0.5 text-sm text-gb-ink-muted">{s.detail}</p>
+      <div className="space-y-3">
+        {steps.map((s, i) => (
+          <Reveal key={s.id} i={i}>
+            <div
+              className={`flex items-center gap-4 rounded-[20px] px-5 py-4 transition-colors duration-300 ${
+                s.status === "done" ? "bg-gb-peach-card" : "border border-gb-line bg-white"
+              }`}
+            >
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                  s.status === "done"
+                    ? "bg-gb-coral text-white"
+                    : s.status === "warning"
+                      ? "bg-gb-warn-bg text-gb-warn-text"
+                      : "bg-gb-peach-card text-gb-coral-text"
+                }`}
+              >
+                {s.status === "done" ? (
+                  <Check className="h-4.5 w-4.5" strokeWidth={3} />
+                ) : s.status === "warning" ? (
+                  <AlertTriangle className="h-4.5 w-4.5" />
+                ) : (
+                  <Loader2 className="h-4.5 w-4.5 animate-spin" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="text-[16px] font-semibold text-gb-ink">{s.label}</p>
+                <p className="mt-0.5 text-sm text-gb-ink-muted">{s.detail}</p>
+              </div>
             </div>
-          </div>
+          </Reveal>
         ))}
         {steps.length === 0 && (
-          <div className="flex items-center gap-4 px-5 py-4">
-            <Loader2 className="h-5 w-5 animate-spin text-gb-ink-subtle" />
+          <div className="flex items-center gap-4 rounded-[20px] border border-gb-line bg-white px-5 py-4">
+            <Loader2 className="h-5 w-5 animate-spin text-gb-coral-text" />
             <p className="text-[15px] text-gb-ink-muted">Démarrage de l&apos;analyse…</p>
           </div>
         )}
-      </Card>
+      </div>
     </PanelShell>
   );
 }
@@ -189,7 +204,11 @@ export function StepVerificationPanel({
 
   return (
     <PanelShell
-      title="Vos informations"
+      title={
+        <>
+          Vérifiez vos <Hl>informations</Hl>
+        </>
+      }
       subtitle="Voici ce que nous avons trouvé. Corrigez ce qui doit l'être, tout reste modifiable."
     >
       {hasQuestions && (
@@ -210,10 +229,10 @@ export function StepVerificationPanel({
                       aria-checked={chosen}
                       disabled={isBusy}
                       onClick={() => onResolve({ contradiction_resolutions: { [c.id]: opt.id } })}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors duration-150 disabled:opacity-60 ${
+                      className={`flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-all duration-200 disabled:opacity-60 ${
                         chosen
-                          ? "border-gb-coral-text bg-[#FFF7F6]"
-                          : "border-gb-border hover:border-gb-ink/30"
+                          ? "border-gb-coral bg-white shadow-[0_10px_24px_-14px_rgba(254,108,117,0.6)]"
+                          : "border-transparent bg-gb-peach-card hover:-translate-y-0.5"
                       }`}
                     >
                       <Radio checked={chosen} />
@@ -239,10 +258,10 @@ export function StepVerificationPanel({
                       type="button"
                       disabled={isBusy}
                       onClick={() => onResolve({ interview_answers: { [q.id]: opt } })}
-                      className={`rounded-xl border px-3.5 py-2 text-sm transition-colors duration-150 ${
+                      className={`rounded-full border-[1.5px] px-4 py-2 text-[15px] font-medium transition-colors duration-150 ${
                         q.answer === opt
-                          ? "border-gb-coral-text bg-[#FFF7F6] font-semibold text-gb-ink"
-                          : "border-gb-border text-gb-ink-muted hover:border-gb-ink/30 hover:text-gb-ink"
+                          ? "border-gb-ink bg-gb-ink text-white"
+                          : "border-gb-line bg-white text-gb-ink hover:border-gb-ink"
                       }`}
                     >
                       {opt}
@@ -264,12 +283,12 @@ export function StepVerificationPanel({
                   onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
                   aria-label={q.question}
                   placeholder={q.placeholder}
-                  className="min-w-0 flex-1 rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-2.5 text-sm text-gb-ink focus:border-gb-ink/40 focus:bg-white focus:outline-none"
+                  className="gb-field min-w-0 flex-1 px-4 py-3 text-[15px]"
                 />
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="rounded-xl border border-gb-border bg-white px-4 text-sm font-semibold text-gb-ink hover:border-gb-ink/40 disabled:opacity-50"
+                  className="gb-btn-outline px-5 text-[15px] font-medium disabled:opacity-50"
                 >
                   {q.answered ? "Modifier" : "Valider"}
                 </button>
@@ -282,11 +301,11 @@ export function StepVerificationPanel({
       {blueprint && (
         <div className="space-y-3">
           <SectionLabel>Ce qui apparaîtra dans l&apos;app</SectionLabel>
-          <Card className="divide-y divide-gb-border">
+          <Card className="divide-y divide-gb-line">
             <div className="flex items-center gap-3 px-5 py-4">
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-gb-ink-subtle">Accroche</p>
-                <p className="mt-0.5 text-[15px] text-gb-ink">{blueprint.tagline}</p>
+                <p className="text-[13px] text-gb-ink-subtle">Accroche</p>
+                <p className="mt-0.5 text-[16px] font-medium text-gb-ink">{blueprint.tagline}</p>
               </div>
               <button
                 type="button"
@@ -302,7 +321,7 @@ export function StepVerificationPanel({
               return (
                 <div key={fact.id} className="flex items-center gap-3 px-5 py-4">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-gb-ink-subtle">{fact.label}</p>
+                    <p className="text-[13px] text-gb-ink-subtle">{fact.label}</p>
                     {isEditing ? (
                       <form
                         onSubmit={(e) => {
@@ -320,7 +339,7 @@ export function StepVerificationPanel({
                           value={editingValue}
                           onChange={(e) => setEditingValue(e.target.value)}
                           aria-label={fact.label}
-                          className="min-w-0 flex-1 rounded-lg border border-gb-ink/30 bg-white px-3 py-1.5 text-sm text-gb-ink focus:outline-none"
+                          className="gb-field min-w-0 flex-1 px-3 py-2 text-[15px]"
                         />
                         <IconButton label="Enregistrer" type="submit">
                           <Check className="h-4 w-4" />
@@ -330,7 +349,7 @@ export function StepVerificationPanel({
                         </IconButton>
                       </form>
                     ) : (
-                      <p className="mt-0.5 text-[15px] text-gb-ink">{fact.value}</p>
+                      <p className="mt-0.5 text-[16px] font-medium text-gb-ink">{fact.value}</p>
                     )}
                   </div>
                   {!isEditing && (
@@ -359,10 +378,10 @@ function Radio({ checked }: { checked: boolean }) {
     <span
       aria-hidden="true"
       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-        checked ? "border-gb-coral-text" : "border-gb-border"
+        checked ? "border-gb-coral bg-gb-coral" : "border-[#D8CCC1] bg-white"
       }`}
     >
-      {checked && <span className="h-2.5 w-2.5 rounded-full bg-gb-coral-text" />}
+      {checked && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
     </span>
   );
 }
@@ -384,7 +403,7 @@ function IconButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gb-ink-muted transition-colors hover:bg-[#F1ECE6] hover:text-gb-ink"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gb-ink-muted transition-colors hover:bg-gb-peach-card hover:text-gb-coral-text"
     >
       {children}
     </button>
@@ -392,43 +411,132 @@ function IconButton({
 }
 
 /* ============================================================================
- * STEP 3: Visual identity
+ * STEP 3: Approach (style first, then the brief the agent follows)
  * ========================================================================== */
+
+const fmtRatio = (r: number) => `${r.toFixed(1).replace(".", ",")}:1`;
+
+// Ink or white label, whichever reads on that swatch.
+function labelOn(hex: string) {
+  const h = hex.replace("#", "");
+  if (h.length < 6) return "#1C2A39";
+  const [r, g, b] = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.6 ? "#1C2A39" : "#FFFFFF";
+}
+
+// Counts up to the corrected contrast ratio when the card appears.
+function CountUp({ to }: { to: number }) {
+  const reduced = useReducedMotion();
+  const [v, setV] = useState(reduced ? to : 1);
+  useEffect(() => {
+    if (reduced) {
+      setV(to);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      setV(1 + (to - 1) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, reduced]);
+  return <>{fmtRatio(v)}</>;
+}
+
+// A palette as a strip of its six colours: hover a colour to widen it and read its code.
 function PaletteCard({
   pal,
+  index,
   selected,
   disabled,
   onSelect,
 }: {
   pal: ColorPalette6;
+  index: number;
   selected: boolean;
   disabled: boolean;
   onSelect: () => void;
 }) {
+  const reduced = useReducedMotion();
+  const swatches = [
+    { hex: pal.primary, w: 3 },
+    { hex: pal.primary_dark, w: 3 },
+    { hex: pal.accent, w: 3 },
+    { hex: pal.background, w: 1.5 },
+    { hex: pal.surface, w: 1.5 },
+    { hex: pal.text_primary, w: 1.5 },
+  ];
   return (
-    <button
+    <motion.button
       type="button"
       role="radio"
       aria-checked={selected}
       disabled={disabled}
       onClick={onSelect}
-      className={`overflow-hidden rounded-2xl border-2 bg-white text-left transition-colors duration-150 disabled:opacity-60 ${
-        selected ? "border-gb-coral-text" : "border-gb-border hover:border-gb-ink/25"
+      initial={reduced ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className={`group relative flex flex-col overflow-hidden rounded-[22px] border-2 bg-white text-left transition-[transform,box-shadow,border-color] duration-300 disabled:opacity-60 ${
+        selected
+          ? "border-gb-coral shadow-[0_22px_44px_-26px_rgba(254,108,117,0.85)]"
+          : "border-[#F1E6DC] hover:-translate-y-1 hover:shadow-[0_22px_44px_-30px_rgba(28,42,57,0.45)]"
       }`}
     >
-      <div className="flex h-16">
-        {[pal.primary, pal.primary_dark, pal.accent, pal.background, pal.text_primary].map((hex, i) => (
-          <span key={i} className="flex-1" style={{ backgroundColor: hex }} />
+      <span className="gb-stripes flex h-[112px] w-full">
+        {swatches.map((sw, k) => (
+          <motion.span
+            key={k}
+            initial={reduced ? false : { scaleY: 0 }}
+            animate={{ scaleY: 1 }}
+            transition={{ duration: 0.5, delay: index * 0.08 + 0.1 + k * 0.05, ease: [0.22, 1, 0.36, 1] }}
+            className="gb-stripe relative flex origin-top items-end justify-center pb-2"
+            style={{ backgroundColor: sw.hex, ["--w" as string]: sw.w }}
+          >
+            <span
+              className="gb-stripe-code font-mono text-[10px] font-semibold tracking-wide uppercase"
+              style={{ color: labelOn(sw.hex) }}
+            >
+              {sw.hex.replace("#", "")}
+            </span>
+          </motion.span>
         ))}
-      </div>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <p className="font-heading text-[17px] font-bold text-gb-ink">{pal.name}</p>
-          <Radio checked={selected} />
-        </div>
-        <p className="mt-1 text-sm text-gb-ink-muted">{pal.mood_tagline}</p>
-      </div>
-    </button>
+      </span>
+
+      <span className="flex flex-1 flex-col px-5 pt-4 pb-4">
+        <span className="flex items-start justify-between gap-3">
+          <span className="font-heading text-[19px] leading-tight font-bold text-gb-ink">{pal.name}</span>
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 ${
+              selected ? "border-gb-coral" : "border-[#CFC4BA] group-hover:border-gb-ink/50"
+            }`}
+          >
+            <motion.span
+              initial={false}
+              animate={{ scale: selected ? 1 : 0 }}
+              transition={{ type: "spring", stiffness: 520, damping: 24 }}
+              className="h-2.5 w-2.5 rounded-full bg-gb-coral"
+            />
+          </span>
+        </span>
+        <span className="mt-2 text-[15px] leading-snug text-gb-ink-muted">{pal.mood_tagline}</span>
+
+        <span className="mt-auto flex items-center justify-between border-t border-[#F1E6DC] pt-3.5 text-[14px]">
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <span className="text-gb-ink-subtle">{fmtRatio(pal.wcag_before_ratio)}</span>
+            <ArrowRight className="h-3.5 w-3.5 text-gb-ink-subtle" />
+            <span className="font-bold text-gb-ink">
+              <CountUp to={pal.wcag_after_ratio} />
+            </span>
+          </span>
+          <span className="font-semibold text-gb-success-text">WCAG {pal.wcag_level}</span>
+        </span>
+      </span>
+    </motion.button>
   );
 }
 
@@ -436,7 +544,7 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
   const saved = session.approach ?? "";
   const [text, setText] = useState(saved);
   const [dirty, setDirty] = useState(false);
-  const [tab, setTab] = useState<"consignes" | "couleurs">("consignes");
+  const [colorIdea, setColorIdea] = useState("");
   const blueprint = session.blueprint;
 
   // Follow the server text until the user starts editing.
@@ -446,9 +554,6 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
 
   if (!blueprint) return null;
 
-  const activePalette =
-    blueprint.palettes.find((p) => p.id === blueprint.selected_palette_id) ?? blueprint.palettes[0];
-
   const save = () => {
     if (dirty && text.trim()) onResolve({ approach: text.trim() });
     setDirty(false);
@@ -456,100 +561,112 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
 
   return (
     <PanelShell
-      title="Votre approche"
-      subtitle="Ajustez les consignes ou choisissez l'ambiance visuelle que l'IA appliquera dans GoodBarber."
-      aside={
-        <div
-          role="tablist"
-          aria-label="Vue de l'approche"
-          className="inline-flex rounded-full bg-[#F1ECE6] p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "consignes"}
-            onClick={() => setTab("consignes")}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-              tab === "consignes"
-                ? "bg-white text-gb-ink shadow-xs"
-                : "text-gb-ink-muted hover:text-gb-ink"
-            }`}
-          >
-            Consignes
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "couleurs"}
-            onClick={() => setTab("couleurs")}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
-              tab === "couleurs"
-                ? "bg-white text-gb-ink shadow-xs"
-                : "text-gb-ink-muted hover:text-gb-ink"
-            }`}
-          >
-            {activePalette && (
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: activePalette.primary }}
-              />
-            )}
-            Couleurs &amp; style
-          </button>
-        </div>
+      title={
+        <>
+          Votre <Hl>approche</Hl>
+        </>
       }
+      subtitle="Choisissez les couleurs de votre app, puis dites comment la construire. Tout reste modifiable."
     >
-      {tab === "consignes" ? (
-        <Card className="p-5">
-          <label htmlFor="approach" className="text-sm font-semibold text-gb-ink">
-            Consignes pour l&apos;IA
-          </label>
-          <textarea
-            id="approach"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setDirty(true);
-            }}
-            onBlur={save}
-            rows={10}
-            className="mt-3 block w-full resize-y rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-3 text-[15px] leading-relaxed text-gb-ink focus:border-gb-ink/40 focus:bg-white focus:outline-none"
-          />
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="text-sm text-gb-ink-subtle">
-              {dirty ? "Modifications non enregistrées" : "Enregistré"}
-            </p>
-            <button
-              type="button"
-              disabled={!dirty || isBusy}
-              onClick={save}
-              className="rounded-xl border border-gb-border bg-white px-4 py-2 text-sm font-semibold text-gb-ink hover:border-gb-ink/40 disabled:opacity-40"
-            >
-              Enregistrer
-            </button>
-          </div>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          <div role="radiogroup" aria-label="Ambiance" className="grid gap-4 sm:grid-cols-3">
-            {blueprint.palettes.slice(0, 3).map((pal) => (
-              <PaletteCard
-                key={pal.id}
-                pal={pal}
-                selected={blueprint.selected_palette_id === pal.id}
-                disabled={isBusy}
-                onSelect={() => onResolve({ selected_palette_id: pal.id })}
-              />
-            ))}
-          </div>
-          <RequestBar
-            isBusy={isBusy}
-            placeholder="Autres couleurs ? Ex : plus chaleureux, bleu marin…"
-            onSubmit={(instruction) => onRegenerate("palettes", instruction)}
-          />
+      {/* 1. Style */}
+      <section aria-labelledby="style-title">
+        <h3 id="style-title" className="font-heading text-[22px] font-bold text-gb-ink">
+          Choisissez un style
+        </h3>
+        <div role="radiogroup" aria-labelledby="style-title" className="mt-5 grid gap-5 sm:grid-cols-3">
+          {blueprint.palettes.slice(0, 3).map((pal, k) => (
+            <PaletteCard
+              key={pal.id}
+              pal={pal}
+              index={k}
+              selected={blueprint.selected_palette_id === pal.id}
+              disabled={isBusy}
+              onSelect={() => onResolve({ selected_palette_id: pal.id })}
+            />
+          ))}
         </div>
-      )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!colorIdea.trim()) return;
+            onRegenerate("palettes", colorIdea.trim());
+            setColorIdea("");
+          }}
+          className="mt-6 flex items-center gap-2 rounded-[18px] border-[1.5px] border-[#F1E6DC] bg-white p-2 pl-5 transition-[border-color,box-shadow] duration-150 focus-within:border-gb-coral focus-within:shadow-[0_0_0_4px_rgba(254,108,117,0.14)]"
+        >
+          <input
+            id="color-idea"
+            type="text"
+            value={colorIdea}
+            onChange={(e) => setColorIdea(e.target.value)}
+            disabled={isBusy}
+            aria-label="Décrivez d'autres couleurs"
+            placeholder="Ex : plus solaire et chaleureux, bleu marine, vert maquis…"
+            className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-gb-ink placeholder:text-[#8C97A8] focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={isBusy || !colorIdea.trim()}
+            className="gb-btn-primary group/regen inline-flex h-12 shrink-0 items-center gap-2 px-6 text-[16px] font-semibold disabled:opacity-50"
+          >
+            {isBusy ? (
+              <Loader2 className="h-4.5 w-4.5 animate-spin" />
+            ) : (
+              <RotateCw className="h-4.5 w-4.5 transition-transform duration-500 group-hover/regen:rotate-180" />
+            )}
+            Régénérer
+          </button>
+        </form>
+        <p className="mt-3 text-sm text-gb-ink-muted">
+          Chaque ambiance est corrigée pour rester lisible en extérieur, même en plein soleil.
+        </p>
+      </section>
+
+      <hr className="border-gb-line" />
+
+      {/* 2. Brief */}
+      <section aria-labelledby="brief-title">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h3 id="brief-title" className="font-heading text-[22px] font-bold text-gb-ink">
+            Comment construire votre app
+          </h3>
+          <span className="inline-flex items-center gap-1.5 text-sm text-gb-ink-subtle" aria-live="polite">
+            {dirty ? (
+              <>
+                Modifications non enregistrées ·
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={save}
+                  className="font-semibold text-gb-coral-text hover:underline"
+                >
+                  Enregistrer
+                </button>
+              </>
+            ) : (
+              <>
+                <Check className="h-4 w-4 text-gb-coral-text" strokeWidth={3} /> Enregistré
+              </>
+            )}
+          </span>
+        </div>
+        <p className="mt-1.5 text-[15px] text-gb-ink-muted">
+          Rubriques, ton, ce qu&apos;il faut mettre en avant : l&apos;agent GoodBarber suit ce texte. Réécrivez-le à votre façon.
+        </p>
+        <textarea
+          id="approach"
+          aria-labelledby="brief-title"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setDirty(true);
+          }}
+          onBlur={save}
+          rows={14}
+          className="gb-field mt-4 block w-full resize-y px-5 py-4 text-[15px] leading-[1.7]"
+        />
+      </section>
     </PanelShell>
   );
 }
@@ -561,12 +678,12 @@ function BuildMilestones({ session }: { session: SessionState }) {
   const milestones = session.agent_milestones ?? [];
   if (milestones.length === 0) return null;
   return (
-    <Card className="divide-y divide-gb-border">
+    <Card className="divide-y divide-gb-line">
       {milestones.map((ms) => (
         <div key={ms.id} className="flex items-start gap-3.5 px-5 py-3.5">
           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
             {ms.status === "done" ? (
-              <Check className="h-4 w-4 text-gb-success-text" strokeWidth={2.5} />
+              <Check className="h-4 w-4 text-gb-coral-text" strokeWidth={3} />
             ) : ms.status === "failed" ? (
               <X className="h-4 w-4 text-gb-alert-text" strokeWidth={2.5} />
             ) : ms.status === "running" ? (
@@ -595,16 +712,16 @@ function AgentSteps({ session }: { session: SessionState }) {
   const steps = session.agent_steps;
   if (steps.length === 0) return null;
   return (
-    <details className="rounded-2xl border border-gb-border bg-white">
+    <details className="group/log rounded-[20px] border border-gb-line bg-white">
       <summary className="cursor-pointer select-none px-5 py-3 text-sm font-medium text-gb-ink-muted hover:text-gb-ink">
         Détails techniques
       </summary>
-      <div className="no-scrollbar max-h-[220px] divide-y divide-gb-border overflow-y-auto border-t border-gb-border">
+      <div className="no-scrollbar max-h-[220px] divide-y divide-gb-line overflow-y-auto border-t border-gb-line">
         {steps.map((st) => (
           <div key={st.id} className="flex items-start gap-3 px-5 py-2.5">
             <span className="mt-0.5 shrink-0">
               {st.status === "done" ? (
-                <Check className="h-3.5 w-3.5 text-gb-success-text" strokeWidth={2.5} />
+                <Check className="h-3.5 w-3.5 text-gb-coral-text" strokeWidth={3} />
               ) : st.status === "failed" ? (
                 <X className="h-3.5 w-3.5 text-gb-alert-text" strokeWidth={2.5} />
               ) : (
@@ -631,7 +748,7 @@ function PreviewLink({ url }: { url: string | null }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
+      className="gb-btn-outline inline-flex items-center gap-2 px-5 py-3 text-base font-medium"
     >
       Voir l&apos;aperçu GoodBarber
       <ExternalLink className="h-4 w-4" />
@@ -641,11 +758,14 @@ function PreviewLink({ url }: { url: string | null }) {
 
 function NotConnected() {
   return (
-    <Card className="border-gb-warn/60 p-5">
+    <Card className="flex items-start gap-3 bg-gb-warn-bg p-5">
+      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-gb-warn-text" />
+      <div>
       <p className="text-[15px] font-semibold text-gb-ink">GoodBarber n&apos;est pas connecté sur ce serveur</p>
       <p className="mt-1 text-sm text-gb-ink-muted">
         À faire une seule fois, dans un terminal : <code className="rounded bg-gb-canvas px-1.5 py-0.5">cd backend && uv run python scripts/gb_mcp_login.py</code>
       </p>
+      </div>
     </Card>
   );
 }
@@ -672,13 +792,17 @@ export function StepBuildPanel({
 
   return (
     <PanelShell
-      title="Construction"
+      title={
+        <>
+          <Hl>Construction</Hl> de votre app
+        </>
+      }
       subtitle="L'agent travaille directement dans GoodBarber : design, rubriques, contenu et page d'accueil."
     >
       {!session.mcp_connected && <NotConnected />}
 
-      <Card className="p-6">
-        <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
+      <Card className="bg-gb-peach-card p-7">
+        <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-7 w-auto" />
         <p className="mt-3 text-[15px] text-gb-ink-muted">
           L&apos;agent prépare « {appName} » directement dans GoodBarber : visuels, identité,
           navigation, rubriques et page d&apos;accueil.
@@ -698,7 +822,7 @@ export function StepBuildPanel({
               type="button"
               disabled={isBusy}
               onClick={onResume}
-              className="rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
+              className="gb-btn-outline px-5 py-3 text-base font-medium"
             >
               Reprendre là où l&apos;agent s&apos;est arrêté
             </button>
@@ -708,7 +832,7 @@ export function StepBuildPanel({
             <button
               type="button"
               onClick={onOpenLaunchKit}
-              className="rounded-full border border-gb-border bg-white px-5 py-3 text-base font-semibold text-gb-ink hover:border-gb-ink/40"
+              className="gb-btn-outline px-5 py-3 text-base font-medium"
             >
               Kit de lancement
             </button>
@@ -798,14 +922,28 @@ export function StepChatPanel({
     rec.start();
   };
 
+  const reduced = useReducedMotion();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const empty = session.chat_history.length === 0 && !running;
+
+  const applySuggestion = (text: string) => {
+    setInput(text);
+    window.setTimeout(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(text.length, text.length);
+    }, 0);
+  };
+
   return (
-    <div className="flex h-full flex-col pt-10 pb-6">
+    <div className="flex h-full flex-col pt-12 pb-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="font-heading text-[34px] leading-[1.1] font-extrabold tracking-tight text-gb-ink lg:text-[38px]">
-            Ajustements
+          <h2 className="font-heading text-[34px] leading-[1.15] font-bold tracking-tight text-gb-ink lg:text-[38px]">
+            Ajustez <Hl>votre app</Hl>
           </h2>
-          <p className="mt-2 text-base leading-relaxed text-gb-ink-muted">
+          <p className="mt-4 text-[18px] leading-relaxed text-gb-ink">
             Dites ce que vous voulez changer : l&apos;agent le fait directement dans votre app GoodBarber.
           </p>
         </div>
@@ -818,56 +956,133 @@ export function StepChatPanel({
         </div>
       )}
 
-      <div className="no-scrollbar mt-6 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
-        {session.chat_history.length === 0 && (
-          <p className="text-[15px] text-gb-ink-muted">
-            Par exemple : « Mets les horaires d&apos;été dans la rubrique Accès », « Passe le menu en
-            bleu marin », « Ajoute une rubrique Événements avec le concert du 21 juin ».
-          </p>
-        )}
-        {session.chat_history.map((msg, idx) => {
-          const isLastAssistant =
-            msg.role === "assistant" && idx === session.chat_history.length - 1;
-          return (
-            <div
-              key={msg.id}
-              className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
-                msg.role === "user"
-                  ? "ml-auto rounded-br-md bg-gb-ink text-white"
-                  : "rounded-bl-md border border-gb-border bg-white text-gb-ink"
-              }`}
-            >
-              <p className="whitespace-pre-wrap">{msg.content}</p>
-              {isLastAssistant && !running && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-3 border-t border-gb-border/70 pt-2 text-xs text-gb-ink-muted">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-gb-success-text">
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                    Appliqué dans GoodBarber
-                  </span>
-                  {session.preview_url && (
-                    <a
-                      href={session.preview_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-gb-ink hover:underline"
-                    >
-                      Voir l&apos;aperçu
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              )}
+      <div className="no-scrollbar mt-7 min-h-0 flex-1 overflow-y-auto pr-1">
+        {empty ? (
+          <div>
+            <p className="font-heading text-lg font-bold text-gb-ink">Par où commencer ?</p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {CHAT_IDEAS.map((idea, i) => {
+                const Icon = idea.icon;
+                return (
+                  <motion.button
+                    key={idea.title}
+                    type="button"
+                    onClick={() => applySuggestion(idea.prompt)}
+                    initial={reduced ? false : { opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                    className="group flex flex-col rounded-[22px] bg-gb-peach-card p-5 text-left transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_-22px_rgba(254,108,117,0.7)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon
+                        className="h-6 w-6 text-gb-ink transition-transform duration-300 group-hover:-rotate-6"
+                        strokeWidth={1.75}
+                      />
+                      <span className="font-heading text-[17px] font-bold text-gb-ink">{idea.title}</span>
+                    </span>
+                    <span className="mt-3 text-[15px] leading-relaxed text-gb-ink-muted">« {idea.prompt} »</span>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gb-coral-text">
+                      Utiliser
+                      <ArrowRight className="gb-arrow h-4 w-4 group-hover:translate-x-1" />
+                    </span>
+                  </motion.button>
+                );
+              })}
             </div>
-          );
-        })}
-        {running && (
-          <div className="inline-flex max-w-[85%] items-center gap-2.5 rounded-2xl rounded-bl-md border border-gb-border bg-white px-4 py-3 text-sm text-gb-ink-muted">
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gb-coral-text" />
-            <span className="truncate">
-              {session.agent_steps.length > 0
-                ? session.agent_steps[session.agent_steps.length - 1].label
-                : "L'agent applique votre demande dans GoodBarber…"}
-            </span>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {session.chat_history.map((msg, idx) =>
+              msg.role === "user" ? (
+                <motion.div
+                  key={msg.id}
+                  initial={reduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: "bottom right" }}
+                  className="ml-auto w-fit max-w-[80%] rounded-[20px] rounded-br-md bg-gb-ink px-5 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap text-white"
+                >
+                  {msg.content}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={msg.id}
+                  initial={reduced ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex max-w-[88%] items-start gap-3"
+                >
+                  <AgentAvatar />
+                  <div className="min-w-0">
+                    <p className="mb-1.5 text-[13px] font-semibold text-gb-ink-subtle">Agent GoodBarber</p>
+                    <div className="rounded-[20px] rounded-tl-md bg-gb-peach-card px-5 py-3.5 text-[15px] leading-relaxed text-gb-ink">
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      {/* Last reply, once the agent is done: confirm it landed in GoodBarber */}
+                      {idx === session.chat_history.length - 1 && !running && (
+                        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[#F3DCCB] pt-2.5 text-[13px]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-gb-coral-text">
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                            Appliqué dans GoodBarber
+                          </span>
+                          {session.preview_url && (
+                            <a
+                              href={session.preview_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-gb-ink hover:underline"
+                            >
+                              Voir l&apos;aperçu
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              )
+            )}
+            {running && (
+              <motion.div
+                initial={reduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex max-w-[88%] items-start gap-3"
+              >
+                <AgentAvatar />
+                <div className="min-w-0 flex-1">
+                  <p className="mb-1.5 text-[13px] font-semibold text-gb-ink-subtle">
+                    Agent GoodBarber · travaille dans votre app
+                  </p>
+                  <div className="inline-flex max-w-full items-center gap-3 rounded-[20px] rounded-tl-md bg-gb-peach-card px-5 py-3.5">
+                    <span className="inline-flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                      {[0, 1, 2].map((d) => (
+                        <motion.span
+                          key={d}
+                          className="h-2 w-2 rounded-full bg-gb-coral"
+                          animate={reduced ? undefined : { y: [0, -5, 0], opacity: [0.5, 1, 0.5] }}
+                          transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15, ease: "easeInOut" }}
+                        />
+                      ))}
+                    </span>
+                    {/* What the agent is doing right now (latest step) */}
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={session.agent_steps.length}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="truncate text-sm text-gb-ink-muted"
+                      >
+                        {session.agent_steps.length > 0
+                          ? session.agent_steps[session.agent_steps.length - 1].label
+                          : "L'agent applique votre demande dans GoodBarber…"}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </motion.div>
+            )}
           </div>
         )}
         <div ref={endRef} />
@@ -881,9 +1096,10 @@ export function StepChatPanel({
           setInput("");
           onSend(msg);
         }}
-        className="mt-4 flex items-end gap-2 rounded-2xl border border-gb-border bg-white p-2 focus-within:border-gb-ink/40"
+        className="mt-5 rounded-[24px] border-[1.5px] border-gb-line bg-white p-3 shadow-[0_14px_34px_-26px_rgba(28,42,57,0.45)] transition-[border-color,box-shadow] duration-150 focus-within:border-gb-coral focus-within:shadow-[0_0_0_4px_rgba(254,108,117,0.14)]"
       >
         <textarea
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -895,20 +1111,72 @@ export function StepChatPanel({
           rows={2}
           disabled={isBusy}
           aria-label="Votre demande de modification"
-          placeholder="Votre demande…"
-          className="min-h-[48px] flex-1 resize-none bg-transparent px-3 py-2 text-[15px] text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
+          placeholder={isListening ? "Je vous écoute…" : "Décrivez le changement à faire dans votre app…"}
+          className="block min-h-[56px] w-full resize-none bg-transparent px-3 py-2 text-[16px] text-gb-ink placeholder:text-[#8C97A8] focus:outline-none"
         />
-        <IconButton label={isListening ? "Arrêter la dictée" : "Dicter au micro"} onClick={handleVoice}>
-          {isListening ? <Square className="h-3.5 w-3.5 fill-current text-gb-alert-text" /> : <Mic className="h-4 w-4" />}
-        </IconButton>
-        <button
-          type="submit"
-          disabled={isBusy || running || !input.trim()}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-gb-ink px-4 text-sm font-semibold text-white disabled:opacity-40"
-        >
-          <Send className="h-4 w-4" /> Envoyer
-        </button>
+        <div className="mt-1 flex items-center justify-between gap-3 pl-3">
+          <p className="hidden text-[13px] text-gb-ink-subtle sm:block">
+            Entrée pour envoyer · Maj + Entrée pour aller à la ligne
+          </p>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleVoice}
+              aria-label={isListening ? "Arrêter la dictée" : "Dicter au micro"}
+              title={isListening ? "Arrêter la dictée" : "Dicter au micro"}
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] transition-colors duration-150 ${
+                isListening
+                  ? "border-gb-coral bg-gb-peach-card text-gb-coral-text"
+                  : "border-gb-line text-gb-ink-muted hover:border-gb-ink hover:text-gb-ink"
+              }`}
+            >
+              {isListening && !reduced && (
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full border-2 border-gb-coral"
+                  animate={{ scale: [1, 1.35], opacity: [0.6, 0] }}
+                  transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut" }}
+                />
+              )}
+              {isListening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-[18px] w-[18px]" />}
+            </button>
+            <button
+              type="submit"
+              disabled={isBusy || running || !input.trim()}
+              className="gb-btn-next inline-flex h-11 items-center gap-2 px-6 font-heading text-[16px] font-medium"
+            >
+              Envoyer
+              <ArrowRight className="gb-arrow h-4.5 w-4.5" />
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   );
 }
+
+function AgentAvatar() {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gb-line bg-white">
+      <img src="/icon.svg" alt="" className="h-5 w-5" />
+    </span>
+  );
+}
+
+const CHAT_IDEAS = [
+  {
+    icon: Clock,
+    title: "Horaires",
+    prompt: "Mets les horaires d'été dans la rubrique Accès",
+  },
+  {
+    icon: Palette,
+    title: "Couleurs",
+    prompt: "Passe le menu en bleu marine",
+  },
+  {
+    icon: CalendarPlus,
+    title: "Nouvelle rubrique",
+    prompt: "Ajoute une rubrique Événements avec le concert du 21 juin",
+  },
+];
