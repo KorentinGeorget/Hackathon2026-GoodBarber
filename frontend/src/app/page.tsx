@@ -19,15 +19,12 @@ import {
   sendMcpChat,
   subscribeSessionEvents,
   undoGoodBarberOperation,
-  updateGoodBarberConfig,
   type ChatPayload,
   type CreateSessionPayload,
-  type GoodBarberConfigPayload,
   type ResolvePayload,
 } from "@/lib/api";
 import type {
   DemoPreset,
-  GoodBarberConfig,
   RegenerateTarget,
   SessionState,
 } from "@/types/studio";
@@ -41,15 +38,7 @@ import {
   StepVerificationPanel,
 } from "@/components/StepPanels";
 import { LaunchKitModal } from "@/components/LaunchKitModal";
-import { GoodBarberConnectModal } from "@/components/GoodBarberConnectModal";
 import { AdminMetricsDrawer } from "@/components/AdminMetricsDrawer";
-
-const DEFAULT_GB_CONFIG: GoodBarberConfig = {
-  connected: false,
-  dry_run: true,
-  host: "classic.goodbarber.dev",
-  webzine_id: null,
-};
 
 // Phone pose per studio step: a gentle drift between steps, no tilt.
 const PHONE_POSES = [
@@ -80,7 +69,6 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [showLaunchKit, setShowLaunchKit] = useState(false);
-  const [showConnect, setShowConnect] = useState(false);
   const [showMetrics, setShowMetrics] = useState(false);
 
   const eventSourceRef = useRef<EventSource | null>(null);
@@ -242,28 +230,6 @@ export default function HomePage() {
     }
   };
 
-  const handleSaveConnect = async (payload: GoodBarberConfigPayload) => {
-    if (!session) {
-      setShowConnect(false);
-      return;
-    }
-    setError(null);
-    setIsBusy(true);
-    try {
-      const updated = await updateGoodBarberConfig(session.session_id, payload);
-      setSession(updated);
-      setShowConnect(false);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Erreur de configuration GoodBarber."
-      );
-    } finally {
-      setIsBusy(false);
-    }
-  };
-
   const handleDeploy = async () => {
     if (!session) return;
     setError(null);
@@ -363,7 +329,6 @@ export default function HomePage() {
     setStep(target);
   };
 
-  const gbConfig = session?.goodbarber_config ?? DEFAULT_GB_CONFIG;
 
   return (
     <div
@@ -531,7 +496,6 @@ export default function HomePage() {
                       onUndo={handleUndo}
                       onSendChat={handleSendChat}
                       onOpenLaunchKit={() => setShowLaunchKit(true)}
-                      onOpenConnect={() => setShowConnect(true)}
                       onOpenMetrics={() => setShowMetrics(true)}
                     />
                   )}
@@ -599,14 +563,6 @@ export default function HomePage() {
           onClose={() => setShowLaunchKit(false)}
         />
       )}
-
-      <GoodBarberConnectModal
-        open={showConnect}
-        config={gbConfig}
-        isSaving={isBusy}
-        onSave={handleSaveConnect}
-        onClose={() => setShowConnect(false)}
-      />
 
       <AdminMetricsDrawer
         open={showMetrics}

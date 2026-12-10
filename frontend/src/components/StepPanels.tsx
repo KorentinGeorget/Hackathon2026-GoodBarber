@@ -777,7 +777,6 @@ interface StepDeployPanelProps {
   onUndo: (journalId: string) => void;
   onSendChat: (payload: ChatPayload) => void;
   onOpenLaunchKit: () => void;
-  onOpenConnect: () => void;
   onOpenMetrics: () => void;
 }
 
@@ -801,7 +800,6 @@ export function StepDeployPanel({
   onUndo,
   onSendChat,
   onOpenLaunchKit,
-  onOpenConnect,
   onOpenMetrics,
 }: StepDeployPanelProps) {
   const [tab, setTab] = useState<"deploy" | "mcp">("deploy");
@@ -867,8 +865,8 @@ export function StepDeployPanel({
             <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
             <p className="mt-3 text-[15px] text-gb-ink-muted">
               {live
-                ? `Connecté à ${cfg.host}${cfg.webzine_id ? `, app ${cfg.webzine_id}` : ""}. La palette puis chaque rubrique seront ajoutées à cette app.`
-                : "Mode simulation : rien n'est envoyé tant que la connexion n'est pas configurée."}
+                ? `Votre app « ${cfg.app_title || cfg.webzine_id} »${cfg.app_family ? ` (GoodBarber ${cfg.app_family === "commerce" ? "eCommerce" : "Contenu"})` : ""} recevra la palette puis chaque rubrique.`
+                : "Mode simulation : rien n'est envoyé à GoodBarber."}
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
@@ -889,9 +887,6 @@ export function StepDeployPanel({
               </button>
             </div>
             <div className="mt-5 flex flex-wrap gap-5 text-sm">
-              <button type="button" onClick={onOpenConnect} className="font-medium text-gb-ink-muted underline-offset-4 hover:text-gb-ink hover:underline">
-                Paramètres de connexion
-              </button>
               <button type="button" onClick={onOpenMetrics} className="font-medium text-gb-ink-muted underline-offset-4 hover:text-gb-ink hover:underline">
                 Coût et métriques
               </button>
@@ -900,8 +895,8 @@ export function StepDeployPanel({
 
           {done && live && (
             <p className="text-[15px] text-gb-ink">
-              C&apos;est fait. Ouvrez votre back-office GoodBarber{cfg.webzine_id ? ` (app ${cfg.webzine_id})` : ""} :
-              la palette est appliquée et les rubriques sont publiées dans le menu.
+              C&apos;est fait. Dans votre back-office GoodBarber, app « {cfg.app_title || cfg.webzine_id} » :
+              la palette est appliquée et les rubriques sont ajoutées au menu. Publiez l&apos;app pour les voir sur téléphone.
             </p>
           )}
 

@@ -2,7 +2,6 @@ import type {
   AdminMetrics,
   AttachmentItem,
   DemoPreset,
-  GoodBarberHost,
   GoodBarberOperation,
   McpChatMessage,
   RegenerateTarget,
@@ -175,32 +174,6 @@ export async function regenerateSession(
       }),
     }
   );
-}
-
-export interface GoodBarberConfigPayload {
-  webzine_id?: string | null;
-  api_key?: string | null;
-  host: GoodBarberHost;
-  dry_run: boolean;
-}
-
-export async function updateGoodBarberConfig(
-  sessionId: string,
-  payload: GoodBarberConfigPayload
-): Promise<SessionState> {
-  await apiFetch(
-    `/api/v1/sessions/${encodeURIComponent(sessionId)}/goodbarber/config`,
-    {
-      method: "POST",
-      body: JSON.stringify({
-        webzine_id: payload.webzine_id,
-        api_key: payload.api_key,
-        host: payload.host,
-        force_dry_run: payload.dry_run,
-      }),
-    }
-  );
-  return getSession(sessionId);
 }
 
 export async function deployToGoodBarber(

@@ -15,6 +15,26 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+async def fetch_app_identity(
+    host: str, webzine_id: str | None, api_key: str
+) -> tuple[str | None, str | None]:
+    """Title and family ("classic"/"commerce") of the app the key manages, or (None, None)."""
+    if not (webzine_id and api_key):
+        return None, None
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(
+                f"https://{host}/myappapi/v1/apps",
+                headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"},
+            )
+        for app_info in resp.json().get("apps", []):
+            if str(app_info.get("webzine_id")) == str(webzine_id):
+                return app_info.get("title"), app_info.get("family")
+    except (httpx.HTTPError, ValueError, AttributeError):
+        pass
+    return None, None
+
+
 class GoodBarberBuilderClient:
     """
     Client for GoodBarber Builder API v1:

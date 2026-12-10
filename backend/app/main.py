@@ -31,7 +31,7 @@ from app.services.architect_service import (
     generate_app_blueprint,
     regenerate_blueprint_target,
 )
-from app.services.goodbarber_builder import GoodBarberBuilderClient
+from app.services.goodbarber_builder import GoodBarberBuilderClient, fetch_app_identity
 from app.services.goodbarber_mcp_chat import handle_mcp_chat
 from app.services.intake_service import run_multimodal_intake
 from app.services.osint_provider import (
@@ -309,6 +309,20 @@ async def _run_session_pipeline(
         rt.event_signal.set()
 
 
+_APP_IDENTITY: tuple[str | None, str | None] | None = None
+
+
+async def _attach_app_identity(rt: SessionRuntime) -> None:
+    """Show which GoodBarber app (and type) the server key manages; fetched once, then cached."""
+    global _APP_IDENTITY
+    cfg = rt.state.goodbarber_config
+    if cfg.dry_run:
+        return
+    if _APP_IDENTITY is None or _APP_IDENTITY == (None, None):
+        _APP_IDENTITY = await fetch_app_identity(cfg.host, cfg.webzine_id, rt.api_key_secret)
+    cfg.app_title, cfg.app_family = _APP_IDENTITY
+
+
 def _create_session_runtime() -> SessionRuntime:
     session_id = f"sess_{uuid4().hex[:12]}"
     state = SessionState(
@@ -353,6 +367,7 @@ async def create_session(req: CreateSessionRequest) -> dict[str, Any]:
     if req.demo_id and req.demo_id not in {d["id"] for d in DEMO_CATALOG}:
         raise HTTPException(status_code=400, detail=f"Démo inconnue: {req.demo_id}")
     rt = _create_session_runtime()
+    await _attach_app_identity(rt)
     asyncio.create_task(_run_session_pipeline(rt, req))
     return {"session_id": rt.state.session_id, "phase": rt.state.phase}
 
@@ -364,6 +379,7 @@ async def ingest_osint(payload: dict[str, Any]) -> dict[str, Any]:
     except Exception:
         bundle = normalize_arbitrary_osint_json(payload)
     rt = _create_session_runtime()
+    await _attach_app_identity(rt)
     req = CreateSessionRequest(osint_bundle=bundle)
     asyncio.create_task(_run_session_pipeline(rt, req))
     return {

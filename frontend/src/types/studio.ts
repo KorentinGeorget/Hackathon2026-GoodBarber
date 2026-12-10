@@ -288,6 +288,8 @@ export interface GoodBarberConfig {
   dry_run: boolean;
   host: GoodBarberHost;
   webzine_id: string | null;
+  app_title: string | null;
+  app_family: string | null;
 }
 
 export interface SessionState {

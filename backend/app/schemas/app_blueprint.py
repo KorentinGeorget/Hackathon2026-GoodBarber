@@ -191,6 +191,8 @@ class GoodBarberConfigState(BaseModel):
     dry_run: bool = True
     host: GoodBarberHost = "classic.goodbarber.dev"
     webzine_id: str | None = None
+    app_title: str | None = None
+    app_family: str | None = None  # "classic" (Contenu) or "commerce" (eCommerce), read from the key
 
 
 class SessionState(BaseModel):
