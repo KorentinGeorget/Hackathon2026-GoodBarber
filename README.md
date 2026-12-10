@@ -88,6 +88,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 goodBarber2026/
 ├── .env.example                 # Toutes les variables, commentées
 ├── PROJECT_SYNC.md              # Mémoire partagée Claude ↔ Gemini (décisions, avancement)
+├── osint/                       # Module OSINT du coéquipier (contrat dans osint/README.md)
 ├── backend/                     # FastAPI + Gemini + MCP GoodBarber (uv, Python 3.12+)
 │   ├── scripts/gb_mcp_login.py  # Connexion OAuth au MCP (une fois)
 │   ├── app/
