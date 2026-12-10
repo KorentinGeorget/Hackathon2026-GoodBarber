@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import type { AttachmentItem, DemoPreset } from "@/types/studio";
+import { WebcamCaptureModal } from "@/components/WebcamCaptureModal";
 import type { CreateSessionPayload } from "@/lib/api";
 
 interface MultimodalComposerProps {
@@ -99,6 +100,7 @@ export function MultimodalComposer({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [webcamOpen, setWebcamOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const speechRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -532,7 +534,13 @@ export function MultimodalComposer({
               type="button"
               whileHover={{ scale: 1.04, y: -1 }}
               whileTap={{ scale: 0.96 }}
-              onClick={() => cameraInputRef.current?.click()}
+              onClick={() => {
+                // Phones: native camera via capture. Computers: webcam in a modal.
+                const isPhone = window.matchMedia("(pointer: coarse)").matches;
+                // mediaDevices is missing on non-HTTPS origins other than localhost
+                if (!isPhone && "mediaDevices" in navigator) setWebcamOpen(true);
+                else cameraInputRef.current?.click();
+              }}
               disabled={isSubmitting}
               aria-label="Prendre une photo"
               title="Prendre une photo (devanture, carte de visite, menu…)"
@@ -540,7 +548,12 @@ export function MultimodalComposer({
             >
               <Camera className="h-4 w-4" />
             </motion.button>
-            {/* capture opens the rear camera on phones; desktop falls back to an image picker */}
+            <WebcamCaptureModal
+              open={webcamOpen}
+              onClose={() => setWebcamOpen(false)}
+              onCapture={(file) => void processFiles([file])}
+            />
+            {/* capture opens the rear camera on phones */}
             <input
               ref={cameraInputRef}
               type="file"
