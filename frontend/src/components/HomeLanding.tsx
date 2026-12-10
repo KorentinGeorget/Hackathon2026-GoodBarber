@@ -170,7 +170,7 @@ const OFFER = [
 function focusComposer() {
   window.scrollTo({ top: 0, behavior: "smooth" });
   window.setTimeout(
-    () => document.querySelector<HTMLInputElement>("#creer input")?.focus(),
+    () => document.querySelector<HTMLTextAreaElement>("#creer textarea")?.focus(),
     450
   );
 }

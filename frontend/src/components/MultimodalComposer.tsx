@@ -8,6 +8,7 @@ import {
   FileText,
   Loader2,
   Mic,
+  Camera,
   Paperclip,
   Square,
   UploadCloud,
@@ -97,6 +98,8 @@ export function MultimodalComposer({
   const [localError, setLocalError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const speechRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordStartRef = useRef<number>(0);
@@ -367,6 +370,17 @@ export function MultimodalComposer({
     });
   };
 
+  // Grow the field with its content (capped by max-h, then it scrolls).
+  const shownText = interimText ? `${query}${query ? " " : ""}${interimText}` : query;
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+    // Scrollbar only once the field hits its max height (max-h-48 = 192px).
+    el.style.overflowY = el.scrollHeight > 192 ? "auto" : "hidden";
+  }, [shownText]);
+
   return (
     <div className="mx-auto w-full max-w-2xl">
       {/* Full-screen Drag & Drop Overlay */}
@@ -459,18 +473,27 @@ export function MultimodalComposer({
         )}
 
         {/* Input row */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-end gap-2">
           <div className="relative flex-1 px-3 py-1.5">
-            <input
-              type="text"
+            <textarea
+              ref={textareaRef}
+              rows={1}
               value={interimText ? `${query}${query ? " " : ""}${interimText}` : query}
               onChange={(e) => {
                 setInterimText("");
                 setQuery(e.target.value);
               }}
+              onKeyDown={(e) => {
+                // Enter sends, Shift+Enter adds a line
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
               disabled={isSubmitting}
-              placeholder="Nom d'activité, URL, photo, PDF ou JSON…"
-              className="w-full bg-transparent text-[15px] text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
+              aria-label="Décrivez votre activité"
+              placeholder="Nom de votre commerce, ce que vous faites, votre site…"
+              className="block max-h-48 w-full resize-none overflow-y-hidden bg-transparent py-1.5 text-[15px] leading-6 text-gb-ink placeholder:text-gb-ink-subtle focus:outline-none"
             />
             {isListening && (
               <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-gb-ai">
@@ -509,9 +532,35 @@ export function MultimodalComposer({
               type="button"
               whileHover={{ scale: 1.04, y: -1 }}
               whileTap={{ scale: 0.96 }}
+              onClick={() => cameraInputRef.current?.click()}
+              disabled={isSubmitting}
+              aria-label="Prendre une photo"
+              title="Prendre une photo (devanture, carte de visite, menu…)"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
+            >
+              <Camera className="h-4 w-4" />
+            </motion.button>
+            {/* capture opens the rear camera on phones; desktop falls back to an image picker */}
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => {
+                if (e.target.files) void processFiles(e.target.files);
+                e.target.value = "";
+              }}
+              className="hidden"
+            />
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => fileInputRef.current?.click()}
               disabled={isSubmitting}
-              title="Ajouter fichiers (image, PDF, JSON OSINT, audio)"
+              aria-label="Joindre un fichier"
+              title="Joindre une photo ou un document"
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gb-border bg-gb-canvas text-gb-ink-muted transition-colors duration-150 hover:border-gb-primary/40 hover:text-gb-primary"
             >
               <Paperclip className="h-4 w-4" />

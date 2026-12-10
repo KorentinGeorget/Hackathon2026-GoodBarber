@@ -31,7 +31,6 @@ import type {
   RegenerateTarget,
   SessionState,
 } from "@/types/studio";
-import { AmbientStudioCanvas, STEP_TINTS } from "@/components/AmbientStudioCanvas";
 import { HomeLanding } from "@/components/HomeLanding";
 import { LivingPhoneStage } from "@/components/LivingPhoneStage";
 import {
@@ -52,14 +51,14 @@ const DEFAULT_GB_CONFIG: GoodBarberConfig = {
   webzine_id: null,
 };
 
-// Phone pose per studio step: it drifts, zooms and tilts as the user moves through the flow.
+// Phone pose per studio step: a gentle drift between steps, no tilt.
 const PHONE_POSES = [
-  { x: 0, y: 0, scale: 1, rotate: 0, rotateY: 0 },
-  { x: 0, y: 12, scale: 0.92, rotate: -2, rotateY: 10 },
-  { x: -10, y: 0, scale: 0.96, rotate: 1.5, rotateY: -8 },
-  { x: 0, y: -6, scale: 1.04, rotate: 0, rotateY: 0 },
-  { x: 10, y: 0, scale: 0.98, rotate: -1.5, rotateY: 8 },
-  { x: 0, y: 0, scale: 1, rotate: 0, rotateY: 0 },
+  { x: 0, y: 0, scale: 1 },
+  { x: 0, y: 10, scale: 0.97 },
+  { x: -8, y: 0, scale: 1 },
+  { x: 0, y: -6, scale: 1.02 },
+  { x: 8, y: 0, scale: 1 },
+  { x: 0, y: 0, scale: 1 },
 ];
 
 const STEP_LABELS = [
@@ -109,9 +108,16 @@ export default function HomePage() {
   const attachSse = useCallback(
     (sessionId: string) => {
       closeSse();
+      // Events fire refreshes in bursts: only the latest request may update state,
+      // otherwise a stale "analyzing" response can land after the final one.
+      let lastSent = 0;
+      let lastApplied = 0;
       const refresh = async () => {
+        const seq = ++lastSent;
         try {
           const fresh = await getSession(sessionId);
+          if (seq < lastApplied) return;
+          lastApplied = seq;
           setSession(fresh);
           if (
             fresh.phase === "awaiting_validation" ||
@@ -314,6 +320,18 @@ export default function HomePage() {
       ? Boolean(session?.blueprint)
       : step >= 2 && step < 5 && Boolean(session?.blueprint);
 
+  const sectionCount = session?.blueprint?.sections.length ?? 0;
+  const footerHint =
+    step === 1
+      ? session?.blueprint
+        ? "Analyse terminée"
+        : "Analyse en cours…"
+      : step === 4
+        ? `${sectionCount} rubrique${sectionCount > 1 ? "s" : ""}`
+        : step === 5
+          ? ""
+          : "Modifiable à tout moment";
+
   const handleBack = () => {
     setDirection(-1);
     if (step <= 1) {
@@ -350,7 +368,7 @@ export default function HomePage() {
   return (
     <div
       className={
-        step === 0 ? "relative" : "relative h-dvh w-screen overflow-hidden"
+        step === 0 ? "relative" : "relative h-dvh w-screen overflow-hidden bg-[#FAF6F1]"
       }
     >
       {/* Floating Error Toast */}
@@ -388,41 +406,91 @@ export default function HomePage() {
 
       {step >= 1 && session && (
         <>
-          <AmbientStudioCanvas />
+          {/* Studio header: logo + app name, then the step tracker */}
+          <header className="relative z-20 h-20 border-b border-gb-border bg-white">
+            <div className="mx-auto flex h-full w-full max-w-[1360px] items-center gap-10 px-6">
+              <button
+                type="button"
+                onClick={() => goToStep(0)}
+                title="Retour à l'accueil"
+                className="flex shrink-0 flex-col items-start"
+              >
+                <img
+                  src="/goodbarber-logo.svg"
+                  alt="GoodBarber"
+                  width={132}
+                  height={28}
+                  className="h-6 w-auto"
+                />
+                <span className="mt-1 max-w-[180px] truncate text-xs text-gb-ink-subtle">
+                  {session.blueprint?.app_name ||
+                    session.osint_bundle?.business_name ||
+                    "Nouvelle app"}
+                </span>
+              </button>
 
-          {/* Minimal studio header: GoodBarber logo + app being built */}
-          <header className="relative z-20 mx-auto flex h-16 w-full max-w-[1360px] items-center justify-between px-6">
-            <button
-              type="button"
-              onClick={() => goToStep(0)}
-              title="Retour à l'accueil"
-              className="flex items-center"
-            >
-              <img
-                src="/goodbarber-logo.svg"
-                alt="GoodBarber"
-                width={132}
-                height={28}
-                className="h-7 w-auto"
-              />
-            </button>
-            <p className="max-w-[40%] truncate text-sm font-semibold text-gb-ink">
-              {session.blueprint?.app_name ||
-                session.osint_bundle?.business_name ||
-                "Nouvelle app"}
-            </p>
+              <ol aria-label="Étapes" className="hidden flex-1 items-center md:flex">
+                {STEP_LABELS.map((label, idx) => {
+                  if (idx === 0) return null;
+                  const isCurrent = step === idx;
+                  const isDone = idx < step;
+                  const isReachable = idx === 1 || Boolean(session?.blueprint);
+                  return (
+                    <li key={label} className="flex flex-1 items-center last:flex-none">
+                      <button
+                        type="button"
+                        disabled={!isReachable}
+                        onClick={() => goToStep(idx)}
+                        aria-current={isCurrent ? "step" : undefined}
+                        className="flex shrink-0 items-center gap-2 text-sm disabled:cursor-not-allowed"
+                      >
+                        <span
+                          className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                            isDone
+                              ? "bg-gb-coral-text text-white"
+                              : isCurrent
+                                ? "border-2 border-gb-coral-text"
+                                : "border-2 border-gb-border"
+                          }`}
+                        >
+                          {isDone && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                          {isCurrent && <span className="h-2 w-2 rounded-full bg-gb-coral-text" />}
+                        </span>
+                        <span
+                          className={
+                            isCurrent
+                              ? "font-semibold text-gb-coral-text"
+                              : isDone
+                                ? "font-medium text-gb-ink"
+                                : "text-gb-ink-subtle"
+                          }
+                        >
+                          {label}
+                        </span>
+                      </button>
+                      {idx < STEP_LABELS.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className={`mx-3 h-px flex-1 ${isDone ? "bg-gb-coral-text" : "bg-gb-border"}`}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </header>
 
-          <main className="relative z-10 mx-auto grid h-[calc(100%-4rem)] w-full max-w-[1360px] grid-cols-1 gap-8 px-6 pt-2 pb-20 lg:grid-cols-[1fr_480px]">
+          <main className="relative z-10 mx-auto grid h-[calc(100%-10rem)] w-full max-w-[1360px] grid-cols-1 gap-10 px-6 lg:grid-cols-[1fr_400px]">
             <div className="h-full overflow-hidden">
               <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={`panel-${step}`}
                   custom={direction}
                   variants={{
-                    enter: (dir: number) => ({ x: dir * 48, opacity: 0 }),
+                    enter: (dir: number) => ({ x: dir * 40, opacity: 0 }),
                     center: { x: 0, opacity: 1 },
-                    exit: (dir: number) => ({ x: dir * -36, opacity: 0 }),
+                    exit: (dir: number) => ({ x: dir * -30, opacity: 0 }),
                   }}
                   initial="enter"
                   animate="center"
@@ -471,107 +539,53 @@ export default function HomePage() {
               </AnimatePresence>
             </div>
 
-            {/* Phone column: pastel stage tinted per step, the phone travels / zooms between steps */}
+            {/* Live preview: the phone drifts gently from one step to the next */}
             <motion.div
-              animate={{ backgroundColor: STEP_TINTS[step] }}
-              transition={{ duration: 0.5 }}
-              className="relative hidden h-full items-center justify-center overflow-hidden rounded-[40px] lg:flex"
-              style={{ perspective: 1400 }}
+              animate={reduceMotion ? undefined : PHONE_POSES[step]}
+              transition={{ type: "spring", stiffness: 140, damping: 20 }}
+              className="hidden h-full items-center justify-center lg:flex"
             >
-              <motion.div
-                animate={reduceMotion ? undefined : PHONE_POSES[step]}
-                transition={{ type: "spring", stiffness: 140, damping: 18 }}
-                className="flex h-full w-full items-center justify-center"
-              >
-                <LivingPhoneStage
-                  step={step}
-                  blueprint={session.blueprint}
-                  completeness={session.completeness}
-                  activeSeason={session.active_season}
-                  businessName={session.osint_bundle?.business_name}
-                />
-              </motion.div>
+              <LivingPhoneStage
+                step={step}
+                blueprint={session.blueprint}
+                completeness={session.completeness}
+                activeSeason={session.active_season}
+                businessName={session.osint_bundle?.business_name}
+              />
             </motion.div>
           </main>
 
-          {/* Step navigation */}
+          {/* Bottom bar */}
           <nav
             aria-label="Navigation des étapes"
-            className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between border-t border-gb-border bg-white px-6 py-3"
+            className="fixed inset-x-0 bottom-0 z-30 h-20 border-t border-gb-border bg-white"
           >
-            <motion.div
-              aria-hidden="true"
-              animate={{ scaleX: step / 5 }}
-              transition={{ type: "spring", stiffness: 220, damping: 28 }}
-              style={{ originX: 0 }}
-              className="absolute inset-x-0 top-0 h-[3px] bg-gb-coral"
-            />
-
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-1.5 rounded-full border border-gb-border px-4 py-2 text-sm font-medium text-gb-ink-muted transition-colors hover:border-gb-ink/30 hover:text-gb-ink"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{step === 1 ? "Accueil" : "Retour"}</span>
-            </button>
-
-            <ol className="flex items-center gap-1">
-              {STEP_LABELS.map((label, idx) => {
-                if (idx === 0) return null;
-                const isCurrent = step === idx;
-                const isReachable = idx === 1 || Boolean(session?.blueprint);
-                return (
-                  <li key={label}>
-                    <button
-                      type="button"
-                      disabled={!isReachable}
-                      onClick={() => goToStep(idx)}
-                      aria-current={isCurrent ? "step" : undefined}
-                      className={`relative flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:opacity-35 ${
-                        isCurrent
-                          ? "text-white"
-                          : "text-gb-ink-subtle hover:text-gb-ink"
-                      }`}
-                    >
-                      {isCurrent && (
-                        <motion.span
-                          layoutId="active-step-pill"
-                          transition={{ type: "spring", stiffness: 340, damping: 30 }}
-                          className="absolute inset-0 -z-10 rounded-full bg-gb-ink"
-                        />
-                      )}
-                      <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
-                          isCurrent
-                            ? "bg-white/15"
-                            : idx < step
-                              ? "bg-gb-success text-white"
-                              : "bg-gb-canvas"
-                        }`}
-                      >
-                        {idx < step ? <Check className="h-3 w-3" strokeWidth={3} /> : idx}
-                      </span>
-                      <span className="hidden md:inline">{label}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-
-            {step < 5 ? (
+            <div className="mx-auto grid h-full w-full max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-6">
               <button
                 type="button"
-                disabled={!canGoNext}
-                onClick={handleNext}
-                className="gb-btn-primary inline-flex items-center gap-1.5 px-5 py-2 text-sm font-semibold disabled:opacity-40"
+                onClick={handleBack}
+                className="inline-flex items-center gap-2 justify-self-start rounded-full px-2 py-2 text-[15px] font-semibold text-gb-ink hover:text-gb-coral-text"
               >
-                <span>Continuer</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4" />
+                <span>{step === 1 ? "Accueil" : "Retour"}</span>
               </button>
-            ) : (
-              <div className="w-[120px]" />
-            )}
+
+              <p className="text-sm text-gb-ink-muted">{footerHint}</p>
+
+              {step < 5 ? (
+                <button
+                  type="button"
+                  disabled={!canGoNext}
+                  onClick={handleNext}
+                  className="gb-btn-primary inline-flex items-center gap-2 justify-self-end px-7 py-3 text-base font-semibold disabled:opacity-40"
+                >
+                  <span>Continuer</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <span />
+              )}
+            </div>
           </nav>
         </>
       )}

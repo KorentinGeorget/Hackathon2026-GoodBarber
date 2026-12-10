@@ -183,6 +183,22 @@ def test_fastapi_full_flow_ajaccio_and_corti_and_ingest_and_metrics() -> None:
         assert res.json()["phase"] == "studio"
         assert res.json()["contradictions"][0]["resolved"] is True
 
+        # Reorder + rename sections: blueprint (preview and deploy) follows the client
+        sec_ids = [sec["id"] for sec in res.json()["blueprint"]["sections"]]
+        reordered = list(reversed(sec_ids))
+        res2 = client.post(
+            f"/api/v1/sessions/{sid1}/resolve",
+            json={
+                "section_order": reordered,
+                "section_titles": {reordered[0]: "Nouveau titre " + "x" * 40},
+            },
+        )
+        assert res2.status_code == 200
+        secs = res2.json()["blueprint"]["sections"]
+        assert [sec["id"] for sec in secs] == reordered
+        assert secs[0]["title"].startswith("Nouveau titre")
+        assert len(secs[0]["title"]) == 32
+
         # GoodBarber config (Dry-Run) + Deploy + Undo
         cfg = client.post(
             f"/api/v1/sessions/{sid1}/goodbarber/config",

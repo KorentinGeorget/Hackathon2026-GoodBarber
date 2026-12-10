@@ -133,6 +133,8 @@ export interface ResolvePayload {
   active_season?: SeasonMode;
   fact_updates?: Record<string, string>;
   edited_facts?: Array<{ id: string; value: string }>;
+  section_order?: string[];
+  section_titles?: Record<string, string>;
   proceed_to_studio?: boolean;
 }
 

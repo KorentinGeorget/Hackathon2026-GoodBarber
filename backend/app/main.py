@@ -114,6 +114,8 @@ class ResolveSessionRequest(BaseModel):
     selected_palette_id: str | None = None
     active_season: SeasonMode | None = None
     edited_facts: list[FactItem] | list[dict[str, Any]] | None = None
+    section_order: list[str] | None = None
+    section_titles: dict[str, str] | None = None
 
 
 class RegenerateRequest(BaseModel):
@@ -156,15 +158,20 @@ def _add_timeline(
     status: str,
     detail: str,
 ) -> TimelineStep:
+    # Same step again (e.g. running -> done): update it in place instead of adding a line.
+    existing = next((t for t in rt.state.timeline if t.step == step), None)
     item = TimelineStep(
-        id=f"tl_{uuid4().hex[:8]}",
+        id=existing.id if existing else f"tl_{uuid4().hex[:8]}",
         step=step,
         label=label,
         status=status,  # type: ignore[arg-type]
         detail=detail,
         timestamp=_now_iso(),
     )
-    rt.state.timeline.append(item)
+    if existing:
+        rt.state.timeline[rt.state.timeline.index(existing)] = item
+    else:
+        rt.state.timeline.append(item)
     rt.emit("timeline_step", item.model_dump())
     return item
 
@@ -186,9 +193,9 @@ async def _run_session_pipeline(
         _add_timeline(
             rt,
             "osint",
-            "Collecte OSINT & Open Data Corsica",
+            "Recherche de vos informations",
             "running",
-            "Agrégation des sources publiques, INSEE SIRENE et data.corsica…",
+            "Site web, fiches publiques et annuaires…",
         )
         if req.osint_bundle is not None:
             bundle = req.osint_bundle.model_copy(deep=True)
@@ -209,16 +216,16 @@ async def _run_session_pipeline(
         )
         rt.state.osint_bundle = bundle
         inj_note = (
-            f" ({len(bundle.prompt_injection_flags)} tentative(s) filtrée(s))"
+            f" ({len(bundle.prompt_injection_flags)} contenu(s) suspect(s) ignoré(s))"
             if bundle.prompt_injection_flags
-            else " (aucune injection détectée)"
+            else ""
         )
         _add_timeline(
             rt,
             "osint",
-            "Collecte OSINT & Sécurité anti-injection",
+            "Informations rassemblées",
             "warning" if bundle.prompt_injection_flags else "done",
-            f"{len(bundle.facts)} faits collectés pour {bundle.business_name}{inj_note}.",
+            f"{len(bundle.facts)} informations trouvées pour {bundle.business_name}{inj_note}.",
         )
 
         # 3. Completeness, Contradictions & Express Interview
@@ -243,10 +250,13 @@ async def _run_session_pipeline(
         _add_timeline(
             rt,
             "trust",
-            "Audit de fiabilité & Contradictions",
+            "Vérification des sources",
             "warning" if (contradictions or questions) else "done",
-            f"Complétude {completeness.overall_score}% · Fiabilité {completeness.reliability_score}% · "
-            f"{len(contradictions)} contradiction(s) · {len(questions)} question(s).",
+            (
+                f"{len(contradictions) + len(questions)} point(s) à confirmer avec vous."
+                if (contradictions or questions)
+                else "Toutes les sources concordent."
+            ),
         )
 
         # 4. Brand Uplift WCAG 2.1
@@ -255,9 +265,9 @@ async def _run_session_pipeline(
         _add_timeline(
             rt,
             "brand",
-            "Brand Uplift WCAG 2.1",
+            "Couleurs de votre app",
             "done",
-            f"3 ambiances générées (contraste validé jusqu'à {max(p.wcag_after_ratio for p in palettes)}:1).",
+            f"{len(palettes)} ambiances proposées, toutes lisibles.",
         )
 
         # 5. Architect Blueprint + 3 Personas Auto-QA
@@ -279,9 +289,9 @@ async def _run_session_pipeline(
         _add_timeline(
             rt,
             "architect",
-            "Blueprint GoodBarber & 3 Personas Auto-QA",
+            "Rubriques de votre app",
             "done",
-            f"{len(blueprint.sections)} rubriques + Custom Code Section + Kit de lancement prêts.",
+            f"{len(blueprint.sections)} rubriques préparées pour GoodBarber.",
         )
 
         next_phase = (
@@ -487,6 +497,18 @@ async def resolve_session(
 
     if req.active_season:
         state.active_season = req.active_season
+
+    if req.section_titles and state.blueprint:
+        for sec in state.blueprint.sections:
+            title = (req.section_titles.get(sec.id) or "").strip()
+            if title:
+                sec.title = title[:32]  # GoodBarber content.add_section caps titles at 32 chars
+                sec.origin = "validated"
+
+    if req.section_order and state.blueprint:
+        rank = {sid: i for i, sid in enumerate(req.section_order)}
+        # Unknown ids keep their relative order after the ones the client sent.
+        state.blueprint.sections.sort(key=lambda sec: rank.get(sec.id, len(rank)))
 
     if state.osint_bundle:
         state.completeness = compute_completeness(state.osint_bundle)
