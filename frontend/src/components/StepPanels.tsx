@@ -416,7 +416,7 @@ function PaletteCard({
         selected ? "border-gb-coral-text" : "border-gb-border hover:border-gb-ink/25"
       }`}
     >
-      <div className="flex h-24">
+      <div className="flex h-16">
         {[pal.primary, pal.primary_dark, pal.accent, pal.background, pal.text_primary].map((hex, i) => (
           <span key={i} className="flex-1" style={{ backgroundColor: hex }} />
         ))}
@@ -436,6 +436,7 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
   const saved = session.approach ?? "";
   const [text, setText] = useState(saved);
   const [dirty, setDirty] = useState(false);
+  const [tab, setTab] = useState<"consignes" | "couleurs">("consignes");
   const blueprint = session.blueprint;
 
   // Follow the server text until the user starts editing.
@@ -445,6 +446,9 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
 
   if (!blueprint) return null;
 
+  const activePalette =
+    blueprint.palettes.find((p) => p.id === blueprint.selected_palette_id) ?? blueprint.palettes[0];
+
   const save = () => {
     if (dirty && text.trim()) onResolve({ approach: text.trim() });
     setDirty(false);
@@ -453,57 +457,99 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
   return (
     <PanelShell
       title="Votre approche"
-      subtitle="L'IA suivra ce texte pour construire votre app dans GoodBarber. Réécrivez-le comme vous voulez : rubriques, ton, ce qu'il faut mettre en avant."
-    >
-      <Card className="p-5">
-        <label htmlFor="approach" className="text-sm font-semibold text-gb-ink">
-          Consignes pour l&apos;IA
-        </label>
-        <textarea
-          id="approach"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setDirty(true);
-          }}
-          onBlur={save}
-          rows={14}
-          className="mt-3 block w-full resize-y rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-3 text-[15px] leading-relaxed text-gb-ink focus:border-gb-ink/40 focus:bg-white focus:outline-none"
-        />
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-sm text-gb-ink-subtle">
-            {dirty ? "Modifications non enregistrées" : "Enregistré"}
-          </p>
+      subtitle="Ajustez les consignes ou choisissez l'ambiance visuelle que l'IA appliquera dans GoodBarber."
+      aside={
+        <div
+          role="tablist"
+          aria-label="Vue de l'approche"
+          className="inline-flex rounded-full bg-[#F1ECE6] p-1"
+        >
           <button
             type="button"
-            disabled={!dirty || isBusy}
-            onClick={save}
-            className="rounded-xl border border-gb-border bg-white px-4 py-2 text-sm font-semibold text-gb-ink hover:border-gb-ink/40 disabled:opacity-40"
+            role="tab"
+            aria-selected={tab === "consignes"}
+            onClick={() => setTab("consignes")}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+              tab === "consignes"
+                ? "bg-white text-gb-ink shadow-xs"
+                : "text-gb-ink-muted hover:text-gb-ink"
+            }`}
           >
-            Enregistrer
+            Consignes
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "couleurs"}
+            onClick={() => setTab("couleurs")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+              tab === "couleurs"
+                ? "bg-white text-gb-ink shadow-xs"
+                : "text-gb-ink-muted hover:text-gb-ink"
+            }`}
+          >
+            {activePalette && (
+              <span
+                aria-hidden="true"
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: activePalette.primary }}
+              />
+            )}
+            Couleurs &amp; style
           </button>
         </div>
-      </Card>
-
-      <div className="space-y-3">
-        <SectionLabel>Couleurs</SectionLabel>
-        <div role="radiogroup" aria-label="Ambiance" className="grid gap-4 sm:grid-cols-3">
-          {blueprint.palettes.slice(0, 3).map((pal) => (
-            <PaletteCard
-              key={pal.id}
-              pal={pal}
-              selected={blueprint.selected_palette_id === pal.id}
-              disabled={isBusy}
-              onSelect={() => onResolve({ selected_palette_id: pal.id })}
-            />
-          ))}
+      }
+    >
+      {tab === "consignes" ? (
+        <Card className="p-5">
+          <label htmlFor="approach" className="text-sm font-semibold text-gb-ink">
+            Consignes pour l&apos;IA
+          </label>
+          <textarea
+            id="approach"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setDirty(true);
+            }}
+            onBlur={save}
+            rows={10}
+            className="mt-3 block w-full resize-y rounded-xl border border-gb-border bg-[#FCFAF8] px-4 py-3 text-[15px] leading-relaxed text-gb-ink focus:border-gb-ink/40 focus:bg-white focus:outline-none"
+          />
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="text-sm text-gb-ink-subtle">
+              {dirty ? "Modifications non enregistrées" : "Enregistré"}
+            </p>
+            <button
+              type="button"
+              disabled={!dirty || isBusy}
+              onClick={save}
+              className="rounded-xl border border-gb-border bg-white px-4 py-2 text-sm font-semibold text-gb-ink hover:border-gb-ink/40 disabled:opacity-40"
+            >
+              Enregistrer
+            </button>
+          </div>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          <div role="radiogroup" aria-label="Ambiance" className="grid gap-4 sm:grid-cols-3">
+            {blueprint.palettes.slice(0, 3).map((pal) => (
+              <PaletteCard
+                key={pal.id}
+                pal={pal}
+                selected={blueprint.selected_palette_id === pal.id}
+                disabled={isBusy}
+                onSelect={() => onResolve({ selected_palette_id: pal.id })}
+              />
+            ))}
+          </div>
+          <RequestBar
+            isBusy={isBusy}
+            placeholder="Autres couleurs ? Ex : plus chaleureux, bleu marin…"
+            onSubmit={(instruction) => onRegenerate("palettes", instruction)}
+          />
         </div>
-        <RequestBar
-          isBusy={isBusy}
-          placeholder="Autres couleurs ? Ex : plus chaleureux, bleu marin…"
-          onSubmit={(instruction) => onRegenerate("palettes", instruction)}
-        />
-      </div>
+      )}
     </PanelShell>
   );
 }
@@ -511,31 +557,70 @@ export function StepApproachPanel({ session, isBusy, onResolve, onRegenerate }: 
 /* ============================================================================
  * Agent (GoodBarber MCP): live steps, build, chat
  * ========================================================================== */
-function AgentSteps({ session }: { session: SessionState }) {
-  const steps = session.agent_steps;
-  if (steps.length === 0) return null;
+function BuildMilestones({ session }: { session: SessionState }) {
+  const milestones = session.agent_milestones ?? [];
+  if (milestones.length === 0) return null;
   return (
-    <Card className="no-scrollbar max-h-[320px] divide-y divide-gb-border overflow-y-auto">
-      {steps.map((st) => (
-        <div key={st.id} className="flex items-start gap-3 px-5 py-3">
-          <span className="mt-0.5 shrink-0">
-            {st.status === "done" ? (
+    <Card className="divide-y divide-gb-border">
+      {milestones.map((ms) => (
+        <div key={ms.id} className="flex items-start gap-3.5 px-5 py-3.5">
+          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+            {ms.status === "done" ? (
               <Check className="h-4 w-4 text-gb-success-text" strokeWidth={2.5} />
-            ) : st.status === "failed" ? (
+            ) : ms.status === "failed" ? (
               <X className="h-4 w-4 text-gb-alert-text" strokeWidth={2.5} />
+            ) : ms.status === "running" ? (
+              <Loader2 className="h-4 w-4 animate-spin text-gb-coral-text" />
             ) : (
-              <Loader2 className="h-4 w-4 animate-spin text-gb-ink-subtle" />
+              <span className="h-2.5 w-2.5 rounded-full border-2 border-gb-border" />
             )}
           </span>
           <div className="min-w-0">
-            <p className="text-sm text-gb-ink">{st.label}</p>
-            {st.status === "failed" && st.detail && (
-              <p className="mt-0.5 line-clamp-2 text-xs text-gb-ink-subtle">{st.detail}</p>
-            )}
+            <p
+              className={`text-[15px] font-semibold ${
+                ms.status === "pending" ? "text-gb-ink-subtle" : "text-gb-ink"
+              }`}
+            >
+              {ms.label}
+            </p>
+            {ms.detail && <p className="mt-0.5 text-sm text-gb-ink-muted">{ms.detail}</p>}
           </div>
         </div>
       ))}
     </Card>
+  );
+}
+
+function AgentSteps({ session }: { session: SessionState }) {
+  const steps = session.agent_steps;
+  if (steps.length === 0) return null;
+  return (
+    <details className="rounded-2xl border border-gb-border bg-white">
+      <summary className="cursor-pointer select-none px-5 py-3 text-sm font-medium text-gb-ink-muted hover:text-gb-ink">
+        Détails techniques
+      </summary>
+      <div className="no-scrollbar max-h-[220px] divide-y divide-gb-border overflow-y-auto border-t border-gb-border">
+        {steps.map((st) => (
+          <div key={st.id} className="flex items-start gap-3 px-5 py-2.5">
+            <span className="mt-0.5 shrink-0">
+              {st.status === "done" ? (
+                <Check className="h-3.5 w-3.5 text-gb-success-text" strokeWidth={2.5} />
+              ) : st.status === "failed" ? (
+                <X className="h-3.5 w-3.5 text-gb-alert-text" strokeWidth={2.5} />
+              ) : (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-gb-ink-subtle" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs text-gb-ink-muted">{st.label}</p>
+              {st.status === "failed" && st.detail && (
+                <p className="mt-0.5 line-clamp-2 text-xs text-gb-ink-subtle">{st.detail}</p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -595,8 +680,8 @@ export function StepBuildPanel({
       <Card className="p-6">
         <img src="/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
         <p className="mt-3 text-[15px] text-gb-ink-muted">
-          L&apos;agent remet « {appName} » à zéro (les pages actuelles sont retirées), puis construit
-          votre app en suivant votre approche. Comptez quelques minutes.
+          L&apos;agent prépare « {appName} » directement dans GoodBarber : visuels, identité,
+          navigation, rubriques et page d&apos;accueil.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button
@@ -646,6 +731,7 @@ export function StepBuildPanel({
         </Card>
       )}
 
+      <BuildMilestones session={session} />
       <AgentSteps session={session} />
     </PanelShell>
   );
@@ -739,24 +825,49 @@ export function StepChatPanel({
             bleu marin », « Ajoute une rubrique Événements avec le concert du 21 juin ».
           </p>
         )}
-        {session.chat_history.map((msg) => (
-          <div
-            key={msg.id}
-            className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
-              msg.role === "user"
-                ? "ml-auto rounded-br-md bg-gb-ink text-white"
-                : "rounded-bl-md border border-gb-border bg-white text-gb-ink"
-            }`}
-          >
-            {msg.content}
-          </div>
-        ))}
+        {session.chat_history.map((msg, idx) => {
+          const isLastAssistant =
+            msg.role === "assistant" && idx === session.chat_history.length - 1;
+          return (
+            <div
+              key={msg.id}
+              className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
+                msg.role === "user"
+                  ? "ml-auto rounded-br-md bg-gb-ink text-white"
+                  : "rounded-bl-md border border-gb-border bg-white text-gb-ink"
+              }`}
+            >
+              <p className="whitespace-pre-wrap">{msg.content}</p>
+              {isLastAssistant && !running && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-3 border-t border-gb-border/70 pt-2 text-xs text-gb-ink-muted">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-gb-success-text">
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    Appliqué dans GoodBarber
+                  </span>
+                  {session.preview_url && (
+                    <a
+                      href={session.preview_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-gb-ink hover:underline"
+                    >
+                      Voir l&apos;aperçu
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
         {running && (
-          <div className="max-w-[85%] space-y-2">
-            <p className="inline-flex items-center gap-2 text-sm text-gb-ink-muted">
-              <Loader2 className="h-4 w-4 animate-spin" /> L&apos;agent travaille dans GoodBarber…
-            </p>
-            <AgentSteps session={session} />
+          <div className="inline-flex max-w-[85%] items-center gap-2.5 rounded-2xl rounded-bl-md border border-gb-border bg-white px-4 py-3 text-sm text-gb-ink-muted">
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gb-coral-text" />
+            <span className="truncate">
+              {session.agent_steps.length > 0
+                ? session.agent_steps[session.agent_steps.length - 1].label
+                : "L'agent applique votre demande dans GoodBarber…"}
+            </span>
           </div>
         )}
         <div ref={endRef} />

@@ -1,19 +1,26 @@
 from __future__ import annotations
 
+import logging
+import re
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
 import httpx
 
+from app.config import Settings
 from app.schemas.osint import (
     CompetitorItem,
     FactItem,
     OpenDataItem,
     OsintBundle,
+    OsintPhoto,
+    OsintSocial,
     SectorType,
     SourceSnippet,
 )
+
+logger = logging.getLogger("atelier.osint")
 
 DEMO_CATALOG: list[dict[str, str]] = [
     {
@@ -384,8 +391,12 @@ async def build_bundle_from_query(
     raw_notes: str | None = None,
 ) -> OsintBundle:
     """Build an OsintBundle from free-form query/URL with INSEE fallback."""
-    label = (query or url or "Entreprise Locale Corse").strip()
-    insee = await lookup_insee_fallback(query or "") if query else None
+    url_match = re.search(r"https?://[^\s<>\"']+", query or "", re.I)
+    if not url and url_match:
+        url = url_match.group(0).rstrip(".,);")
+    clean_query = re.sub(r"https?://[^\s<>\"']+", "", query or "", flags=re.I).strip()
+    label = (clean_query or url or "Entreprise Locale Corse").strip()
+    insee = await lookup_insee_fallback(clean_query) if clean_query else None
 
     business_name = label
     city = "Ajaccio"
@@ -483,12 +494,406 @@ async def build_bundle_from_query(
     )
 
 
+_POSTAL_CITY_RE = re.compile(r"\b(\d{5})\s+([A-Za-zÀ-ÖØ-öø-ÿ' -]{2,40})")
+_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def is_brandkit_payload(payload: dict[str, Any]) -> bool:
+    """Detect the colleague's OSINT BrandKit schema (raw or POST /api/v1/brandkit wrapper)."""
+    if not isinstance(payload, dict):
+        return False
+    candidate = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+    if not isinstance(candidate, dict):
+        return False
+    if not isinstance(candidate.get("identity"), dict):
+        return False
+    markers = ("branding", "contact", "brand_guidelines", "media", "services", "hours")
+    return any(k in candidate for k in markers)
+
+
+def _infer_city_and_dept_from_address(address: str | None) -> tuple[str, str]:
+    if not address:
+        return "Ajaccio", "2A"
+    m = _POSTAL_CITY_RE.search(address)
+    if m:
+        postal, city = m.group(1), m.group(2).strip(" ,")
+        if postal.startswith("202"):
+            return city, "2B"
+        if postal.startswith(("200", "201")):
+            return city, "2A"
+        return city, postal[:2]
+    lower = address.lower()
+    if any(k in lower for k in ("bastia", "corte", "calvi", "ile-rousse", "île-rousse", "patrimonio")):
+        return address.split(",")[-1].strip() or "Corte", "2B"
+    return "Ajaccio", "2A"
+
+
+def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
+    """Convert the colleague's OSINT BrandKit JSON (raw or /api/v1/brandkit response) into OsintBundle."""
+    logo_block = payload.get("logo") if isinstance(payload.get("logo"), dict) else {}
+    kit = payload.get("data") if isinstance(payload.get("data"), dict) and isinstance(payload["data"].get("identity"), dict) else payload
+
+    identity = kit.get("identity") if isinstance(kit.get("identity"), dict) else {}
+    branding = kit.get("branding") if isinstance(kit.get("branding"), dict) else {}
+    contact = kit.get("contact") if isinstance(kit.get("contact"), dict) else {}
+    guidelines = kit.get("brand_guidelines") if isinstance(kit.get("brand_guidelines"), dict) else {}
+    media = kit.get("media") if isinstance(kit.get("media"), dict) else {}
+    meta = kit.get("meta") if isinstance(kit.get("meta"), dict) else {}
+
+    business_name = (
+        str(identity.get("name") or identity.get("company") or "").strip()
+        or "Entreprise Locale"
+    )
+    address = str(contact.get("address") or "").strip() or None
+    city, department = _infer_city_and_dept_from_address(address)
+    website_url = str(contact.get("website") or "").strip() or None
+    tagline = str(identity.get("tagline") or "").strip() or None
+    description = str(identity.get("description") or "").strip() or None
+
+    services_raw = kit.get("services") if isinstance(kit.get("services"), list) else []
+    services_text_parts: list[str] = []
+    for svc in services_raw:
+        if isinstance(svc, dict) and svc.get("title"):
+            title = str(svc["title"]).strip()
+            desc = str(svc.get("description") or "").strip()
+            services_text_parts.append(f"{title} ({desc})" if desc else title)
+
+    sector_hint = _infer_sector_from_text(
+        " ".join(x for x in [business_name, tagline or "", description or "", " ".join(services_text_parts)] if x)
+    )
+
+    facts: list[FactItem] = [
+        FactItem(
+            id="fact_name",
+            category="identity",
+            field="business_name",
+            label="Nom de l'établissement",
+            value=business_name,
+            source="OSINT BrandKit",
+            confidence=0.96,
+            origin="collected",
+            status="verified",
+        )
+    ]
+    if tagline:
+        facts.append(
+            FactItem(
+                id="fact_tagline",
+                category="identity",
+                field="tagline",
+                label="Positionnement",
+                value=tagline,
+                source="OSINT BrandKit",
+                confidence=0.92,
+                origin="collected",
+                status="verified",
+            )
+        )
+    if description:
+        facts.append(
+            FactItem(
+                id="fact_description",
+                category="identity",
+                field="description",
+                label="Présentation",
+                value=description,
+                source="OSINT BrandKit",
+                confidence=0.90,
+                origin="collected",
+                status="verified",
+            )
+        )
+    if address:
+        facts.append(
+            FactItem(
+                id="fact_address",
+                category="contact",
+                field="address",
+                label="Adresse",
+                value=address,
+                source="OSINT BrandKit",
+                confidence=0.95,
+                origin="collected",
+                status="verified",
+            )
+        )
+    if contact.get("phone"):
+        facts.append(
+            FactItem(
+                id="fact_phone",
+                category="contact",
+                field="phone",
+                label="Téléphone",
+                value=str(contact["phone"]).strip(),
+                source="OSINT BrandKit",
+                confidence=0.95,
+                origin="collected",
+                status="verified",
+            )
+        )
+    if contact.get("email"):
+        facts.append(
+            FactItem(
+                id="fact_email",
+                category="contact",
+                field="email",
+                label="Email",
+                value=str(contact["email"]).strip(),
+                source="OSINT BrandKit",
+                confidence=0.93,
+                origin="collected",
+                status="verified",
+            )
+        )
+    if website_url:
+        facts.append(
+            FactItem(
+                id="fact_website",
+                category="communication",
+                field="website_url",
+                label="Site web",
+                value=website_url,
+                source="OSINT BrandKit",
+                confidence=0.96,
+                origin="collected",
+                status="verified",
+            )
+        )
+
+    hours_raw = kit.get("hours") if isinstance(kit.get("hours"), list) else []
+    hour_parts: list[str] = []
+    for h in hours_raw:
+        if isinstance(h, dict) and h.get("day"):
+            day = str(h["day"]).strip()
+            op = str(h.get("open") or "").strip()
+            cl = str(h.get("close") or "").strip()
+            if op and cl:
+                hour_parts.append(f"{day} {op}–{cl}")
+            elif op:
+                hour_parts.append(f"{day} {op}")
+            else:
+                hour_parts.append(f"{day} fermé")
+    if hour_parts:
+        facts.append(
+            FactItem(
+                id="fact_hours",
+                category="contact",
+                field="opening_hours",
+                label="Horaires d'ouverture",
+                value=" · ".join(hour_parts),
+                source="OSINT BrandKit",
+                confidence=0.92,
+                origin="collected",
+                status="verified",
+            )
+        )
+
+    if services_text_parts:
+        facts.append(
+            FactItem(
+                id="fact_services",
+                category="services",
+                field="signature_products",
+                label="Offre & Spécialités",
+                value=", ".join(services_text_parts[:10]),
+                source="OSINT BrandKit",
+                confidence=0.92,
+                origin="collected",
+                status="verified",
+            )
+        )
+
+    # Brand colors & fonts measured by OSINT brand_guidelines
+    role_rank = {"primary": 0, "secondary": 1, "accent": 2, "neutral": 3}
+    raw_colors = guidelines.get("colors") if isinstance(guidelines.get("colors"), list) else []
+    ordered_colors = sorted(
+        [c for c in raw_colors if isinstance(c, dict) and isinstance(c.get("hex"), str)],
+        key=lambda c: (role_rank.get(str(c.get("role") or "").lower(), 4), -float(c.get("share") or 0.0)),
+    )
+    brand_colors = [
+        str(c["hex"]).strip().upper()
+        for c in ordered_colors
+        if _HEX_RE.match(str(c["hex"]).strip())
+    ]
+    if brand_colors:
+        facts.append(
+            FactItem(
+                id="fact_brand_color",
+                category="media",
+                field="brand_color_primary",
+                label="Couleur dominante détectée",
+                value=brand_colors[0],
+                source=f"Charte mesurée ({guidelines.get('source') or 'OSINT'})",
+                confidence=0.92,
+                origin="collected",
+                status="verified",
+            )
+        )
+    brand_fonts = [
+        str(f).strip()
+        for f in (guidelines.get("fonts") if isinstance(guidelines.get("fonts"), list) else [])
+        if isinstance(f, str) and f.strip()
+    ]
+
+    # Logo: when found online, prefer public https URL; when extracted from a local photo
+    # (found_online=False), prefer self-contained png_base64 over internal Docker/localhost /uploads URLs.
+    if logo_block.get("found_online"):
+        logo_candidates = [
+            logo_block.get("url"),
+            branding.get("logo_url"),
+            logo_block.get("png_base64"),
+        ]
+    else:
+        logo_candidates = [
+            branding.get("logo_url") if str(branding.get("logo_url") or "").startswith("https://") else None,
+            logo_block.get("png_base64"),
+            logo_block.get("url"),
+            branding.get("logo_png_url"),
+        ]
+    logo_url: str | None = None
+    for cand in logo_candidates:
+        if isinstance(cand, str) and cand.strip().startswith(("https://", "http://", "data:image/")):
+            logo_url = cand.strip()
+            break
+    logo_bg = str(logo_block.get("background_hex") or branding.get("logo_background_hex") or "").strip() or None
+
+    # Photos
+    media_photos: list[OsintPhoto] = []
+    for p in (media.get("photos") if isinstance(media.get("photos"), list) else []):
+        if isinstance(p, dict) and isinstance(p.get("url"), str) and p["url"].strip().startswith(("https://", "http://")):
+            media_photos.append(
+                OsintPhoto(
+                    url=p["url"].strip(),
+                    description=str(p.get("description") or "").strip() or None,
+                    kind=str(p.get("kind") or "").strip() or None,
+                    source_url=str(p.get("source_url") or "").strip() or None,
+                )
+            )
+
+    # Social links
+    social_links: list[OsintSocial] = []
+    social_summary: list[str] = []
+    for s in (kit.get("social") if isinstance(kit.get("social"), list) else []):
+        if isinstance(s, dict) and s.get("network"):
+            net = str(s["network"]).strip()
+            surl = str(s.get("url") or "").strip() or None
+            handle = str(s.get("handle") or "").strip() or None
+            social_links.append(OsintSocial(network=net, url=surl, handle=handle))
+            social_summary.append(f"{net}: {handle or surl or ''}".strip(": "))
+    if social_summary:
+        facts.append(
+            FactItem(
+                id="fact_social",
+                category="communication",
+                field="social_instagram",
+                label="Réseaux sociaux",
+                value=" · ".join(social_summary[:4]),
+                source="OSINT BrandKit",
+                confidence=0.90,
+                origin="collected",
+                status="verified",
+            )
+        )
+
+    # Reviews
+    now = _now_iso()
+    reviews: list[SourceSnippet] = []
+    for r in (kit.get("reviews") if isinstance(kit.get("reviews"), list) else [])[:10]:
+        if isinstance(r, dict) and r.get("text"):
+            reviews.append(
+                SourceSnippet(
+                    source_name=str(r.get("source") or r.get("author") or "Avis OSINT"),
+                    url=None,
+                    snippet=str(r["text"]).strip(),
+                    fetched_at=now,
+                    rating=float(r["rating"]) if isinstance(r.get("rating"), (int, float)) else None,
+                )
+            )
+
+    notes_parts = [str(meta.get("notes") or "").strip()]
+    conflicts = meta.get("conflicts") if isinstance(meta.get("conflicts"), list) else []
+    if conflicts:
+        notes_parts.append("Conflits détectés : " + " ; ".join(str(c) for c in conflicts if c))
+    raw_notes = " | ".join(p for p in notes_parts if p) or description
+
+    return OsintBundle(
+        bundle_id=f"osint_bk_{uuid4().hex[:8]}",
+        business_name=business_name,
+        sector_hint=sector_hint,
+        city=city,
+        department=department,
+        website_url=website_url,
+        siret=None,
+        has_online_presence=bool(website_url or social_links or media_photos),
+        facts=facts,
+        reviews=reviews,
+        open_data_corsica=[
+            OpenDataItem(
+                dataset="data.corsica — Mobilité & Tourisme Corse",
+                title=f"Contexte territorial — {city} ({department})",
+                insight="Enrichissement automatique Open Data Corsica appliqué au dossier BrandKit.",
+                source_url="https://data.corsica/explore/",
+            )
+        ],
+        competitors=[],
+        raw_notes=raw_notes,
+        prompt_injection_flags=[],
+        logo_url=logo_url,
+        logo_background_hex=logo_bg,
+        brand_colors=brand_colors,
+        brand_fonts=brand_fonts,
+        media_photos=media_photos,
+        social_links=social_links,
+    )
+
+
+async def fetch_osint_brandkit(
+    settings: Settings,
+    query: str | None = None,
+    url: str | None = None,
+    media_base64: str | None = None,
+    media_mime_type: str | None = None,
+) -> OsintBundle | None:
+    """Call the colleague's OSINT BrandKit API (POST /api/v1/brandkit) when OSINT_API_URL is set."""
+    base = settings.osint_api_url.strip().rstrip("/")
+    if not base:
+        return None
+    text = " ".join(p for p in [(query or "").strip(), (url or "").strip()] if p)
+    if not text and not media_base64:
+        return None
+
+    headers: dict[str, str] = {"Content-Type": "application/json"}
+    if settings.osint_api_key.strip():
+        headers["X-API-Key"] = settings.osint_api_key.strip()
+
+    body: dict[str, Any] = {"text": text}
+    if media_base64:
+        body["image_base64"] = media_base64
+        if media_mime_type:
+            body["image_mime"] = media_mime_type
+
+    try:
+        async with httpx.AsyncClient(timeout=95.0) as client:
+            resp = await client.post(f"{base}/api/v1/brandkit", json=body, headers=headers)
+            if resp.status_code != 200:
+                logger.warning("OSINT BrandKit API returned HTTP %s", resp.status_code)
+                return None
+            data = resp.json()
+            if isinstance(data, dict) and is_brandkit_payload(data):
+                return normalize_brandkit_json(data)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("OSINT BrandKit API unreachable (%s): falling back to INSEE", exc)
+    return None
+
+
 def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
     """
     Tolerant normalizer for arbitrary OSINT JSON payloads from teammates or external scrapers.
     Extracts name, city, department, website, sector, hours, phone, address, reviews, and facts
     without ever raising a Pydantic 422 validation error.
     """
+    if is_brandkit_payload(payload):
+        return normalize_brandkit_json(payload)
     def _pick(d: dict[str, Any], keys: list[str], default: str | None = None) -> str | None:
         for k in keys:
             val = d.get(k)
