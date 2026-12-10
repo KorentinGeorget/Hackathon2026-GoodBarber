@@ -40,6 +40,9 @@ interface LivingPhoneStageProps {
   completeness: CompletenessScore | null;
   activeSeason: SeasonMode;
   businessName?: string;
+  logoUrl?: string | null;
+  previewUrl?: string | null;
+  onRefreshPreview?: () => void;
 }
 
 // Header 104px + small gaps + one caption row: as tall as the screen allows, never under the header.
@@ -139,8 +142,20 @@ export function LivingPhoneStage({
   blueprint,
   activeSeason,
   businessName,
+  logoUrl,
+  previewUrl,
+  onRefreshPreview,
 }: LivingPhoneStageProps) {
   const [showQr, setShowQr] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [logoUrl]);
+  const canTestOnMobile = Boolean(previewUrl);
+  useEffect(() => {
+    if (!previewUrl) setShowQr(false);
+  }, [previewUrl]);
   const reduced = useReducedMotion();
   const [justUpdated, setJustUpdated] = useState(false);
   useEffect(() => {
@@ -184,8 +199,6 @@ export function LivingPhoneStage({
   const ready = step >= 2 && Boolean(blueprint);
   const appName = blueprint?.app_name || businessName || "Votre app";
   const muted = "#59677E";
-  const qrUrl =
-    blueprint?.launch_kit?.vitrine_qr_url || "https://www.goodbarber.com";
 
   const headerTitle =
     activeTab === "home"
@@ -265,10 +278,19 @@ export function LivingPhoneStage({
                   <ChevronLeft className="h-5 w-5" />
                 </button>
               )}
-              <p className="truncate font-heading text-[15px] font-bold">
-                {/* Only the app name animates its edits; switching tabs just swaps the title */}
-                {activeTab === "home" ? <Live value={appName} /> : headerTitle}
-              </p>
+              {activeTab === "home" && logoUrl && !logoFailed ? (
+                <img
+                  src={logoUrl}
+                  alt={appName}
+                  onError={() => setLogoFailed(true)}
+                  className="max-h-7 max-w-[130px] rounded bg-white/90 px-2 py-0.5 object-contain"
+                />
+              ) : (
+                <p className="truncate font-heading text-[15px] font-bold">
+                  {/* Only the app name animates its edits; switching tabs just swaps the title */}
+                  {activeTab === "home" ? <Live value={appName} /> : headerTitle}
+                </p>
+              )}
             </div>
             </div>
           </div>
@@ -383,16 +405,55 @@ export function LivingPhoneStage({
             </nav>
           )}
 
-          {showQr && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-white p-6 text-center">
-              <QRCodeSVG value={qrUrl} size={150} fgColor="#1C2A39" bgColor="#FFFFFF" />
+          {showQr && previewUrl && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-white p-5 text-center">
+              <div className="rounded-2xl border border-gb-border bg-white p-2 shadow-xs">
+                <QRCodeSVG
+                  value={previewUrl}
+                  size={216}
+                  level="L"
+                  includeMargin
+                  fgColor="#1C2A39"
+                  bgColor="#FFFFFF"
+                />
+              </div>
               <p className="text-sm font-semibold text-gb-ink">
-                Scannez pour ouvrir l&apos;app
+                Scannez avec l&apos;appareil photo
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <a
+                  href={previewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-gb-ink px-3.5 py-1.5 text-xs font-semibold text-white"
+                >
+                  Ouvrir
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(previewUrl).catch(() => {});
+                    setCopiedUrl(true);
+                    window.setTimeout(() => setCopiedUrl(false), 1800);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-gb-border px-3 py-1.5 text-xs font-medium text-gb-ink"
+                >
+                  {copiedUrl ? "Copié" : "Copier"}
+                </button>
+                {onRefreshPreview && (
+                  <button
+                    type="button"
+                    onClick={onRefreshPreview}
+                    className="inline-flex items-center gap-1 rounded-full border border-gb-border px-3 py-1.5 text-xs font-medium text-gb-ink"
+                  >
+                    Actualiser
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setShowQr(false)}
-                className="inline-flex items-center gap-1 rounded-full border border-gb-border px-3 py-1.5 text-xs font-medium text-gb-ink"
+                className="inline-flex items-center gap-1 text-xs font-medium text-gb-ink-subtle hover:text-gb-ink"
               >
                 <X className="h-3.5 w-3.5" /> Fermer
               </button>
@@ -420,19 +481,16 @@ export function LivingPhoneStage({
             </motion.span>
           </AnimatePresence>
         </p>
-      <button
-        type="button"
-        onClick={() => setShowQr((q) => !q)}
-        disabled={!ready}
-        aria-hidden={!ready}
-        tabIndex={ready ? 0 : -1}
-        className={`inline-flex h-6 shrink-0 items-center gap-1.5 text-sm font-semibold text-gb-ink transition-opacity duration-300 hover:text-gb-coral-text ${
-          ready ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      >
-        <QrCode className="h-4 w-4" />
-        Tester sur mobile
-      </button>
+        {canTestOnMobile && (
+          <button
+            type="button"
+            onClick={() => setShowQr((q) => !q)}
+            className="inline-flex h-6 shrink-0 items-center gap-1.5 text-sm font-semibold text-gb-ink transition-opacity duration-300 hover:text-gb-coral-text"
+          >
+            <QrCode className="h-4 w-4" />
+            Tester sur mobile
+          </button>
+        )}
       </div>
       </div>
     </div>

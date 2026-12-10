@@ -220,34 +220,63 @@ def generate_interview_questions(
     return questions[:3]
 
 
-def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
-    """Generate 3 WCAG 2.1 AA/AAA compliant 6-color GoodBarber palettes."""
-    brand_fact = next((f for f in bundle.facts if f.field == "brand_color_primary"), None)
-    detected_colors = [c for c in bundle.brand_colors if isinstance(c, str) and c.startswith("#") and len(c) == 7]
-    raw_primary = (
-        detected_colors[0]
-        if detected_colors
-        else (brand_fact.value if (brand_fact and brand_fact.value.startswith("#")) else "#58B7DD")
-    )
-    detected_accent = detected_colors[1] if len(detected_colors) >= 2 else "#863BF4"
-    palette_1_name = "Identité détectée" if detected_colors else "Azur Méditerranée"
-    palette_1_mood = (
-        "Ancrée sur la charte mesurée de votre marque, contraste vérifié"
-        if detected_colors
-        else "Lumineux, maritime et lisible en plein soleil"
-    )
+def _darken_hex(hex_color: str, factor: float = 0.72) -> str:
+    r, g, b = _hex_to_rgb(hex_color)
+    return _rgb_to_hex(int(r * factor), int(g * factor), int(b * factor))
 
-    # Palette 1: Uplifted from client's brand or GoodBarber Signature Mediterranean
+
+def _pick_light_bg(colors: list[str], fallback: str = "#FAF7F2") -> str:
+    for c in colors:
+        if relative_luminance(c) >= 0.85:
+            return c.upper()
+    return fallback
+
+
+def _pick_dark_ink(colors: list[str], fallback: str = "#1C2A39") -> str:
+    darks = [c.upper() for c in colors if relative_luminance(c) <= 0.08]
+    return min(darks, key=relative_luminance) if darks else fallback
+
+
+def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
+    """Generate 3 WCAG 2.1 AA/AAA compliant 6-color GoodBarber palettes anchored on real OSINT colors."""
+    brand_fact = next((f for f in bundle.facts if f.field == "brand_color_primary"), None)
+    detected_colors = [
+        c.upper()
+        for c in bundle.brand_colors
+        if isinstance(c, str) and c.startswith("#") and len(c) == 7
+    ]
+    brand_only = [c for c in detected_colors if 0.04 < relative_luminance(c) < 0.82]
+
+    if detected_colors:
+        raw_primary = brand_only[0] if brand_only else detected_colors[0]
+        raw_dark = brand_only[1] if len(brand_only) >= 2 else _darken_hex(raw_primary, 0.70)
+        raw_accent = brand_only[2] if len(brand_only) >= 3 else (brand_only[1] if len(brand_only) >= 2 else raw_primary)
+        bg_1 = _pick_light_bg(detected_colors, "#FAF7F2")
+        ink_1 = _pick_dark_ink(detected_colors, "#1C2A39")
+        palette_1_name = "Charte officielle"
+        palette_1_mood = "Fidèle aux vraies couleurs mesurées de votre marque"
+    else:
+        raw_primary = brand_fact.value if (brand_fact and brand_fact.value.startswith("#")) else "#1B5E8A"
+        raw_dark = _darken_hex(raw_primary, 0.72)
+        raw_accent = "#C86D44"
+        bg_1 = "#F5F7F8"
+        ink_1 = "#1C2A39"
+        palette_1_name = "Azur Méditerranée"
+        palette_1_mood = "Lumineux, maritime et lisible en plein soleil"
+
+    # Palette 1: True brand charte (uplifted to WCAG AA on white)
     before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
     uplifted_1, after_1 = ensure_wcag_aa(raw_primary, "#FFFFFF", target_ratio=4.8)
+    dark_1, _ = ensure_wcag_aa(raw_dark, "#FFFFFF", target_ratio=6.0)
+    accent_1, _ = ensure_wcag_aa(raw_accent, "#FFFFFF", target_ratio=4.6)
 
-    # Palette 2: Maquis & Terre Corse (warm terracotta / olive)
-    raw_2 = "#C86D44"
+    # Palette 2: Warm craft / Terroir (no neon green!)
+    raw_2 = "#974812"
     before_2 = compute_wcag_contrast_ratio(raw_2, "#FFFFFF")
     uplifted_2, after_2 = ensure_wcag_aa(raw_2, "#FFFFFF", target_ratio=5.0)
 
-    # Palette 3: Atelier Studio Cobalt (deep editorial)
-    raw_3 = "#2A66E8"
+    # Palette 3: Editorial Slate / Forest
+    raw_3 = "#234E52"
     before_3 = compute_wcag_contrast_ratio(raw_3, "#FFFFFF")
     uplifted_3, after_3 = ensure_wcag_aa(raw_3, "#FFFFFF", target_ratio=5.2)
 
@@ -257,52 +286,52 @@ def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
             name=palette_1_name,
             mood_tagline=palette_1_mood,
             primary=uplifted_1,
-            primary_dark="#1032CF",
-            accent=detected_accent,
-            background="#F5F7F8",
+            primary_dark=dark_1,
+            accent=accent_1,
+            background=bg_1,
             surface="#FFFFFF",
-            text_primary="#1C2A39",
+            text_primary=ink_1,
             wcag_before_ratio=before_1,
             wcag_after_ratio=after_1,
             wcag_level="AAA" if after_1 >= 7.0 else "AA",
             uplift_notes=(
-                f"Couleur source {raw_primary} ({before_1}:1) ajustée vers {uplifted_1} ({after_1}:1) "
-                "pour garantir la conformité WCAG 2.1 AA sur fond blanc."
+                f"Couleur source {raw_primary} ({before_1}:1) calibrée à {uplifted_1} ({after_1}:1) "
+                f"sur fond {bg_1} avec encre {ink_1}."
             ),
         ),
         ColorPalette6(
             id="palette_terroir",
-            name="Terroir & Pierre Corse",
-            mood_tagline="Chaleureux, artisanal et authentique",
+            name="Terroir & Artisanal",
+            mood_tagline="Chaleureux, authentique et haute lisibilité",
             primary=uplifted_2,
-            primary_dark="#6E2E14",
-            accent="#009872",
+            primary_dark="#5C2808",
+            accent="#7A5B3A",
             background="#FAF7F2",
             surface="#FFFFFF",
-            text_primary="#1C2A39",
+            text_primary="#201B12",
             wcag_before_ratio=before_2,
             wcag_after_ratio=after_2,
             wcag_level="AAA" if after_2 >= 7.0 else "AA",
             uplift_notes=(
                 f"Teinte terre cuite {raw_2} ({before_2}:1) renforcée à {uplifted_2} ({after_2}:1) "
-                "pour une lisibilité optimale des boutons et badges."
+                "pour une lisibilité optimale."
             ),
         ),
         ColorPalette6(
             id="palette_studio",
-            name="Cobalt Premium",
-            mood_tagline="Éditorial, contemporain et haute précision",
+            name="Éditorial & Nature",
+            mood_tagline="Élégant, contemporain et contrasté",
             primary=uplifted_3,
-            primary_dark="#102770",
-            accent="#15A0DA",
-            background="#F4F6FA",
+            primary_dark="#153235",
+            accent="#8C6239",
+            background="#F4F7F6",
             surface="#FFFFFF",
             text_primary="#1C2A39",
             wcag_before_ratio=before_3,
             wcag_after_ratio=after_3,
             wcag_level="AAA" if after_3 >= 7.0 else "AA",
             uplift_notes=(
-                f"Bleu cobalt {raw_3} ({before_3}:1) calibré à {uplifted_3} ({after_3}:1) "
+                f"Teinte profonde {raw_3} ({before_3}:1) calibrée à {uplifted_3} ({after_3}:1) "
                 "avec contraste texte principal > 14:1."
             ),
         ),

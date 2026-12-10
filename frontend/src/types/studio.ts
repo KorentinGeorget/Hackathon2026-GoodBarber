@@ -99,6 +99,60 @@ export interface CompetitorItem {
   has_app: boolean;
   strengths: string[];
   gap_opportunity: string;
+  website?: string | null;
+  match?: string | null;
+  positioning?: string | null;
+  weaknesses?: string[];
+  price_level?: string | null;
+  tone?: string | null;
+  site_features?: string[];
+  standout?: string[];
+  rating_count?: number | null;
+}
+
+export interface OsintReferenceCompany {
+  name: string;
+  website?: string | null;
+  positioning?: string | null;
+  tone?: string | null;
+  rating?: number | null;
+  standout?: string[];
+  site_features?: string[];
+}
+
+export interface OsintExpectedFeature {
+  feature: string;
+  why?: string | null;
+  priority?: string | null;
+}
+
+export interface OsintPortfolioItem {
+  title: string;
+  description?: string | null;
+  category?: string | null;
+  url?: string | null;
+  image_url?: string | null;
+}
+
+export interface OsintInspiration {
+  area?: string | null;
+  summary?: string | null;
+  tone_of_voice?: string | null;
+  price_positioning?: string | null;
+  client_color_position?: string | null;
+  common_services?: string[];
+  services_missing_for_client?: string[];
+  typical_site_sections?: string[];
+  design_trends?: string[];
+  differentiators?: string[];
+  gaps_opportunities?: string[];
+  recommendations?: string[];
+  font_trends?: string[];
+  best_in_sector?: OsintReferenceCompany[];
+  unique_services?: string[];
+  advantages_to_highlight?: string[];
+  expected_features?: OsintExpectedFeature[];
+  notes?: string | null;
 }
 
 export interface OsintPhoto {
@@ -108,10 +162,32 @@ export interface OsintPhoto {
   source_url?: string | null;
 }
 
+export interface OsintVideo {
+  url: string;
+  title?: string | null;
+  thumbnail?: string | null;
+  description?: string | null;
+}
+
 export interface OsintSocial {
   network: string;
   url?: string | null;
   handle?: string | null;
+}
+
+export interface OsintService {
+  title: string;
+  description?: string | null;
+  price?: string | null;
+}
+
+export interface OsintArticle {
+  title: string;
+  summary?: string | null;
+  content?: string | null;
+  url?: string | null;
+  date?: string | null;
+  image_url?: string | null;
 }
 
 export interface OsintBundle {
@@ -134,7 +210,22 @@ export interface OsintBundle {
   brand_colors?: string[];
   brand_fonts?: string[];
   media_photos?: OsintPhoto[];
+  media_videos?: OsintVideo[];
   social_links?: OsintSocial[];
+  services_detail?: OsintService[];
+  scraped_articles?: OsintArticle[];
+  portfolio_items?: OsintPortfolioItem[];
+  osint_events?: string[];
+  seasonality?: string[];
+  audience_targets?: string[];
+  service_area?: string[];
+  visual_mood?: string | null;
+  photo_style?: string | null;
+  review_merits?: string[];
+  best_quotes?: string[];
+  seo_keywords?: string[];
+  faq_questions?: string[];
+  inspiration?: OsintInspiration | null;
 }
 
 export interface CategoryCompleteness {

@@ -14,8 +14,10 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any, Literal
+from urllib.parse import urljoin
 
 import httpx
 
@@ -142,6 +144,176 @@ async def search_wikimedia_https_images(query: str, limit: int = 4) -> list[str]
     return found
 
 
+WATERMARK_DOMAINS = (
+    "shutterstock",
+    "istockphoto",
+    "gettyimages",
+    "alamy",
+    "depositphotos",
+    "123rf",
+    "dreamstime",
+    "vecteezy",
+    "stock.adobe",
+    "watermark",
+)
+PREFERRED_STOCK_DOMAINS = (
+    "images.unsplash.com",
+    "images.pexels.com",
+    "upload.wikimedia.org",
+    "cdn.pixabay.com",
+    "images.stockcake.com",
+)
+
+
+WEBSITE_IMG_SKIP = (
+    "logo",
+    "favicon",
+    "icon",
+    "avatar",
+    "sprite",
+    "badge",
+    "emoji",
+    "pixel",
+    "1x1",
+    "gravatar",
+    "wp-includes",
+    "cookie",
+    "flag",
+    "arrow",
+)
+
+
+async def _scrape_website_images(website_url: str, limit: int = 6) -> list[tuple[str, str]]:
+    """Lightweight HTML scrape of the client's official website to harvest real business photos first."""
+    if not website_url or not website_url.startswith(("http://", "https://")):
+        return []
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    try:
+        async with httpx.AsyncClient(headers=HTTP_HEADERS, timeout=4.5, follow_redirects=True) as client:
+            resp = await client.get(website_url)
+            if resp.status_code != 200 or "html" not in (resp.headers.get("content-type") or "").lower():
+                return []
+            html = resp.text[:250_000]
+            base_url = str(resp.url)
+            candidates: list[tuple[str, str]] = []
+
+            for m in re.finditer(
+                r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                html,
+                flags=re.IGNORECASE,
+            ):
+                u = urljoin(base_url, m.group(1).strip())
+                if u.startswith("https://") and u not in seen:
+                    seen.add(u)
+                    candidates.append((u, "Photo officielle du site"))
+
+            for m in re.finditer(r"<img\b[^>]+>", html, flags=re.IGNORECASE):
+                tag = m.group(0)
+                src_m = re.search(r'(?:data-src|src)=["\']([^"\']+)["\']', tag, flags=re.IGNORECASE)
+                if not src_m:
+                    continue
+                raw_src = src_m.group(1).strip()
+                if raw_src.startswith("data:"):
+                    continue
+                u = urljoin(base_url, raw_src)
+                low = u.lower()
+                if not low.startswith("https://") or u in seen:
+                    continue
+                if any(bad in low for bad in WEBSITE_IMG_SKIP) or any(
+                    low.endswith(ext) for ext in (".svg", ".gif", ".ico")
+                ):
+                    continue
+                alt_m = re.search(r'alt=["\']([^"\']*)["\']', tag, flags=re.IGNORECASE)
+                alt = (alt_m.group(1).strip() if alt_m else "") or "Photo du site officiel"
+                seen.add(u)
+                candidates.append((u, alt[:100]))
+                if len(candidates) >= limit * 3:
+                    break
+
+            if candidates:
+                checks = await asyncio.gather(
+                    *(_is_valid_image_url(client, u) for u, _ in candidates),
+                    return_exceptions=True,
+                )
+                for (u, alt), ok in zip(candidates, checks):
+                    if ok is True:
+                        found.append((u, alt))
+                        if len(found) >= limit:
+                            break
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Website image scrape skipped for %s: %s", website_url, exc)
+    return found
+
+
+def _is_clean_stock_url(url: str) -> bool:
+    low = url.lower()
+    if not low.startswith("https://"):
+        return False
+    if any(bad in low for bad in WATERMARK_DOMAINS):
+        return False
+    if any(low.endswith(ext) for ext in (".svg", ".gif", ".ico")):
+        return False
+    return True
+
+
+async def search_stock_images(
+    query: str,
+    limit: int = 4,
+    searxng_url: str = "http://localhost:8080",
+) -> list[str]:
+    """Fast, free stock photo search via local SearXNG (Unsplash/Pexels/Wikimedia) with Wikimedia API fallback."""
+    if not query.strip():
+        return []
+    found: list[str] = []
+    seen: set[str] = set()
+    base = (searxng_url or "").strip().rstrip("/")
+
+    if base:
+        try:
+            async with httpx.AsyncClient(headers=HTTP_HEADERS, timeout=5.0) as client:
+                r = await client.get(
+                    f"{base}/search",
+                    params={"q": query, "categories": "images", "format": "json"},
+                )
+                if r.status_code == 200:
+                    results = r.json().get("results") or []
+                    preferred: list[str] = []
+                    others: list[str] = []
+                    for item in results[:24]:
+                        img_url = str(item.get("img_src") or "").strip()
+                        if not _is_clean_stock_url(img_url) or img_url in seen:
+                            continue
+                        seen.add(img_url)
+                        if any(dom in img_url.lower() for dom in PREFERRED_STOCK_DOMAINS):
+                            preferred.append(img_url)
+                        else:
+                            others.append(img_url)
+                    candidates = (preferred + others)[: max(limit * 3, 10)]
+                    if candidates:
+                        checks = await asyncio.gather(
+                            *(_is_valid_image_url(client, u) for u in candidates),
+                            return_exceptions=True,
+                        )
+                        for u, ok in zip(candidates, checks):
+                            if ok is True:
+                                found.append(u)
+                                if len(found) >= limit:
+                                    break
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("SearXNG image search unavailable for %r: %s", query, exc)
+
+    if len(found) < limit:
+        wiki_urls = await search_wikimedia_https_images(query, limit=limit - len(found))
+        for u in wiki_urls:
+            if u not in found:
+                found.append(u)
+                if len(found) >= limit:
+                    break
+
+    return found
+
+
 async def search_wikimedia_https_image(query: str) -> str | None:
     """Find a single verified public HTTPS landscape JPEG/PNG image on Wikimedia Commons."""
     urls = await search_wikimedia_https_images(query, limit=1)
@@ -212,6 +384,16 @@ async def prepare_media_pack(
                 pack.logo_https_url = bundle.logo_url
 
         osint_candidates = [p for p in bundle.media_photos if p.url.startswith("https://")][:6]
+        seen_osint_urls = {p.url for p in osint_candidates}
+        for pit in bundle.portfolio_items[:4]:
+            if pit.image_url and pit.image_url.startswith("https://") and pit.image_url not in seen_osint_urls:
+                seen_osint_urls.add(pit.image_url)
+                osint_candidates.append(
+                    type(bundle.media_photos[0])(url=pit.image_url, description=pit.title, kind="portfolio")
+                    if bundle.media_photos
+                    else None
+                )
+        osint_candidates = [p for p in osint_candidates if p is not None][:6]
         if osint_candidates:
             checks = await asyncio.gather(
                 *(_is_valid_image_url(client, p.url) for p in osint_candidates),
@@ -232,7 +414,28 @@ async def prepare_media_pack(
                         pack.banner_https_url = photo.url
                     idx += 1
 
-    # 2. Generate missing editorial photos with Gemini Image (up to MAX_AI_IMAGES, in parallel)
+    # 1B. Harvest additional real photos directly from the official website before touching stock banks
+    if len(pack.assets) < MAX_AI_IMAGES and bundle.website_url:
+        site_imgs = await _scrape_website_images(bundle.website_url, limit=MAX_AI_IMAGES - len(pack.assets))
+        existing_urls = {a.source_value for a in pack.assets.values()}
+        site_idx = 1
+        for img_url, alt in site_imgs:
+            if len(pack.assets) >= MAX_AI_IMAGES:
+                break
+            if img_url not in existing_urls:
+                existing_urls.add(img_url)
+                key = f"img://site_{site_idx}"
+                pack.assets[key] = MediaAsset(
+                    key=key,
+                    subject=alt or f"Photo {bundle.business_name}",
+                    source_value=img_url,
+                    is_public_https=True,
+                    origin="collected",
+                )
+                if pack.banner_https_url is None:
+                    pack.banner_https_url = img_url
+                site_idx += 1
+
     palette = next((p for p in blueprint.palettes if p.id == blueprint.selected_palette_id), blueprint.palettes[0])
     targets: list[tuple[str, str]] = []
     for sec in blueprint.sections:
@@ -243,7 +446,53 @@ async def prepare_media_pack(
         if len(targets) >= MAX_AI_IMAGES:
             break
 
-    # If OSINT already provided >= 4 verified photos, generate at most 2 complementary photos
+    # 2. Fast & free stock photo bank (SearXNG Unsplash/Pexels/Wikimedia) ONLY for remaining slots
+    stock_needed = max(0, MAX_AI_IMAGES - len(pack.assets))
+    if stock_needed > 0:
+        stock_queries: list[tuple[str, str]] = []
+        style_hint = (bundle.photo_style or "").split(",")[0].strip()[:30]
+        # Priority: concrete subject keywords WITHOUT ambiguous brand name
+        for pit in bundle.portfolio_items[:stock_needed]:
+            stock_queries.append((pit.title, f"{pit.title} {style_hint}".strip()))
+        for svc in bundle.services_detail:
+            if len(stock_queries) >= stock_needed:
+                break
+            stock_queries.append((svc.title, f"{svc.title} {style_hint}".strip()))
+        if not stock_queries:
+            for _, subj in targets[:stock_needed]:
+                clean_subj = subj.split("—")[0].strip()
+                stock_queries.append((subj, f"{clean_subj} {style_hint}".strip()))
+        if not stock_queries:
+            stock_queries.append((bundle.business_name, _sector_wikimedia_query(blueprint.sector, bundle.city)))
+
+        # Fetch stock pool in parallel (fast: ~0.5s via local SearXNG)
+        stock_batches = await asyncio.gather(
+            *(search_stock_images(q, limit=2, searxng_url=settings.searxng_url) for _, q in stock_queries),
+            return_exceptions=True,
+        )
+        used_urls = {a.source_value for a in pack.assets.values()}
+        stock_idx = 1
+        for (subj, _), batch in zip(stock_queries, stock_batches):
+            if len(pack.assets) >= MAX_AI_IMAGES:
+                break
+            if isinstance(batch, list):
+                for url in batch:
+                    if url not in used_urls:
+                        used_urls.add(url)
+                        key = f"img://stock_{stock_idx}"
+                        pack.assets[key] = MediaAsset(
+                            key=key,
+                            subject=subj,
+                            source_value=url,
+                            is_public_https=True,
+                            origin="stock",
+                        )
+                        if pack.banner_https_url is None:
+                            pack.banner_https_url = url
+                        stock_idx += 1
+                        break
+
+    # 3. Optional AI generation ONLY when explicitly enabled (enable_image_generation=True)
     ai_quota = max(0, MAX_AI_IMAGES - len(pack.assets))
     if ai_quota > 0 and settings.enable_image_generation and settings.gemini_api_key.strip():
         sem = asyncio.Semaphore(3)

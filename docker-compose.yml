@@ -47,6 +47,8 @@ services:
       - .env
     environment:
       - OSINT_API_URL=http://osint:8001
+      - SEARXNG_URL=http://searxng:8080
+      - ENABLE_IMAGE_GENERATION=${ENABLE_IMAGE_GENERATION:-false}
       - GOODBARBER_MCP_TOKEN_FILE=/app/.mcp/goodbarber_mcp.json
     volumes:
       - ./backend/.mcp:/app/.mcp:Z

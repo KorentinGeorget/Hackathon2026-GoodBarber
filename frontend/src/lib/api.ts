@@ -78,6 +78,9 @@ export interface CreateSessionPayload {
   attachment_name?: string;
   audio_base64?: string;
   audio_mime?: string;
+  logo_url?: string;
+  logo_base64?: string;
+  logo_mime_type?: string;
 }
 
 export async function createSession(
@@ -94,6 +97,9 @@ export async function createSession(
     media_filename: payload.attachment_name ?? firstAttachment?.filename,
     audio_base64: payload.audio_base64,
     audio_mime_type: payload.audio_mime,
+    logo_url: payload.logo_url,
+    logo_base64: payload.logo_base64,
+    logo_mime_type: payload.logo_mime_type,
   };
   const res = await apiFetch<SessionState | { session_id: string }>(
     "/api/v1/sessions",
@@ -134,6 +140,9 @@ export interface ResolvePayload {
   section_order?: string[];
   section_titles?: Record<string, string>;
   approach?: string;
+  logo_url?: string;
+  logo_base64?: string;
+  logo_mime_type?: string;
   proceed_to_studio?: boolean;
 }
 
@@ -216,6 +225,12 @@ export async function startBuild(sessionId: string, resume = false): Promise<Ses
   return apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/build${query}`, {
     method: "POST",
     body: JSON.stringify({}),
+  });
+}
+
+export async function refreshPreview(sessionId: string): Promise<SessionState> {
+  return apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/preview/refresh`, {
+    method: "POST",
   });
 }
 

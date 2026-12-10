@@ -82,6 +82,60 @@ class CompetitorItem(BaseModel):
     has_app: bool
     strengths: list[str]
     gap_opportunity: str
+    website: str | None = None
+    match: str | None = None
+    positioning: str | None = None
+    weaknesses: list[str] = Field(default_factory=list)
+    price_level: str | None = None
+    tone: str | None = None
+    site_features: list[str] = Field(default_factory=list)
+    standout: list[str] = Field(default_factory=list)
+    rating_count: int | None = None
+
+
+class OsintReferenceCompany(BaseModel):
+    name: str
+    website: str | None = None
+    positioning: str | None = None
+    tone: str | None = None
+    rating: float | None = None
+    standout: list[str] = Field(default_factory=list)
+    site_features: list[str] = Field(default_factory=list)
+
+
+class OsintExpectedFeature(BaseModel):
+    feature: str
+    why: str | None = None
+    priority: str | None = None
+
+
+class OsintPortfolioItem(BaseModel):
+    title: str
+    description: str | None = None
+    category: str | None = None
+    url: str | None = None
+    image_url: str | None = None
+
+
+class OsintInspiration(BaseModel):
+    area: str | None = None
+    summary: str | None = None
+    tone_of_voice: str | None = None
+    price_positioning: str | None = None
+    client_color_position: str | None = None
+    common_services: list[str] = Field(default_factory=list)
+    services_missing_for_client: list[str] = Field(default_factory=list)
+    typical_site_sections: list[str] = Field(default_factory=list)
+    design_trends: list[str] = Field(default_factory=list)
+    differentiators: list[str] = Field(default_factory=list)
+    gaps_opportunities: list[str] = Field(default_factory=list)
+    recommendations: list[str] = Field(default_factory=list)
+    font_trends: list[str] = Field(default_factory=list)
+    best_in_sector: list[OsintReferenceCompany] = Field(default_factory=list)
+    unique_services: list[str] = Field(default_factory=list)
+    advantages_to_highlight: list[str] = Field(default_factory=list)
+    expected_features: list[OsintExpectedFeature] = Field(default_factory=list)
+    notes: str | None = None
 
 
 class OsintPhoto(BaseModel):
@@ -91,10 +145,32 @@ class OsintPhoto(BaseModel):
     source_url: str | None = None
 
 
+class OsintVideo(BaseModel):
+    url: str
+    title: str | None = None
+    thumbnail: str | None = None
+    description: str | None = None
+
+
 class OsintSocial(BaseModel):
     network: str
     url: str | None = None
     handle: str | None = None
+
+
+class OsintService(BaseModel):
+    title: str
+    description: str | None = None
+    price: str | None = None
+
+
+class OsintArticle(BaseModel):
+    title: str
+    summary: str | None = None
+    content: str | None = None
+    url: str | None = None
+    date: str | None = None
+    image_url: str | None = None
 
 
 class OsintBundle(BaseModel):
@@ -117,4 +193,19 @@ class OsintBundle(BaseModel):
     brand_colors: list[str] = Field(default_factory=list)
     brand_fonts: list[str] = Field(default_factory=list)
     media_photos: list[OsintPhoto] = Field(default_factory=list)
+    media_videos: list[OsintVideo] = Field(default_factory=list)
     social_links: list[OsintSocial] = Field(default_factory=list)
+    services_detail: list[OsintService] = Field(default_factory=list)
+    scraped_articles: list[OsintArticle] = Field(default_factory=list)
+    portfolio_items: list[OsintPortfolioItem] = Field(default_factory=list)
+    osint_events: list[str] = Field(default_factory=list)
+    seasonality: list[str] = Field(default_factory=list)
+    audience_targets: list[str] = Field(default_factory=list)
+    service_area: list[str] = Field(default_factory=list)
+    visual_mood: str | None = None
+    photo_style: str | None = None
+    review_merits: list[str] = Field(default_factory=list)
+    best_quotes: list[str] = Field(default_factory=list)
+    seo_keywords: list[str] = Field(default_factory=list)
+    faq_questions: list[str] = Field(default_factory=list)
+    inspiration: OsintInspiration | None = None

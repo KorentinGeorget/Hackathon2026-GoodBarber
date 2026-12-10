@@ -19,8 +19,9 @@ class Settings(BaseSettings):
     gemini_intake_model: str = "gemini-3.5-flash-lite"
     gemini_architect_model: str = "gemini-3.8-flash"
     gemini_image_model: str = "gemini-3.1-flash-image"
-    enable_image_generation: bool = True
+    enable_image_generation: bool = False
     enable_gemini_grounding: bool = False
+    searxng_url: str = "http://localhost:8080"
 
     # OSINT BrandKit API (optional local/remote colleague service)
     osint_api_url: str = ""

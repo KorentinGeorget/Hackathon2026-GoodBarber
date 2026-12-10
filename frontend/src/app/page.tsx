@@ -19,6 +19,7 @@ import {
   getDemos,
   getSession,
   ingestOsint,
+  refreshPreview,
   regenerateSession,
   resolveSession,
   sendAgentMessage,
@@ -63,6 +64,82 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [showLaunchKit, setShowLaunchKit] = useState(false);
+  const [notifyEnabled, setNotifyEnabled] = useState(false);
+
+  const handleRequestNotify = useCallback(async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (Notification.permission === "granted") {
+      setNotifyEnabled(true);
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") setNotifyEnabled(true);
+    } catch {
+      // ignore unsupported browser prompt
+    }
+  }, []);
+
+  const notifyUser = useCallback(
+    (title: string, body: string) => {
+      if (typeof document !== "undefined" && document.hidden) {
+        document.title = `✓ ${title} — GoodBarber`;
+      }
+      if (
+        notifyEnabled &&
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        try {
+          const n = new Notification(title, { body, icon: "/icon.svg" });
+          n.onclick = () => {
+            window.focus();
+            n.close();
+          };
+        } catch {
+          // ignore notification error
+        }
+      }
+    },
+    [notifyEnabled]
+  );
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden && document.title.startsWith("✓ ")) {
+        document.title = "GoodBarber — Votre app montée pour vous";
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  const prevAnalyzingRef = useRef(false);
+  const prevBuildingRef = useRef(false);
+  useEffect(() => {
+    const isAnalyzing = Boolean(session && (session.phase === "analyzing" || !session.blueprint));
+    if (prevAnalyzingRef.current && !isAnalyzing && session?.blueprint) {
+      notifyUser("Analyse terminée", `Vos informations pour ${session.blueprint.app_name} sont prêtes.`);
+    }
+    prevAnalyzingRef.current = isAnalyzing;
+
+    const isBuilding = Boolean(session && session.agent_status === "running" && session.agent_task === "build");
+    if (prevBuildingRef.current && !isBuilding && session?.app_built) {
+      notifyUser("Votre app est prête", `${session.blueprint?.app_name || "Votre app"} a été construite dans GoodBarber.`);
+    }
+    prevBuildingRef.current = isBuilding;
+  }, [session, notifyUser]);
+
+  const handleRefreshPreview = useCallback(async () => {
+    if (!session) return;
+    try {
+      const updated = await refreshPreview(session.session_id);
+      setSession(updated);
+    } catch {
+      // keep current preview url
+    }
+  }, [session]);
 
   const eventSourceRef = useRef<EventSource | null>(null);
   const reduceMotion = useReducedMotion();
@@ -554,7 +631,13 @@ export default function HomePage() {
                     transition={{ type: "spring", stiffness: 290, damping: 30 }}
                     className="h-full"
                   >
-                    {step === 1 && <StepAnalysisPanel session={session} />}
+                    {step === 1 && (
+                      <StepAnalysisPanel
+                        session={session}
+                        notifyEnabled={notifyEnabled}
+                        onRequestNotify={handleRequestNotify}
+                      />
+                    )}
                     {step === 2 && (
                       <StepVerificationPanel
                         session={session}
@@ -578,6 +661,8 @@ export default function HomePage() {
                         onBuild={() => handleBuild()}
                         onResume={() => handleBuild(true)}
                         onOpenLaunchKit={() => setShowLaunchKit(true)}
+                        notifyEnabled={notifyEnabled}
+                        onRequestNotify={handleRequestNotify}
                       />
                     )}
                     {step === 5 && (
@@ -632,6 +717,9 @@ export default function HomePage() {
                       completeness={session.completeness}
                       activeSeason={session.active_season}
                       businessName={session.osint_bundle?.business_name}
+                      logoUrl={session.osint_bundle?.logo_url}
+                      previewUrl={session.preview_url}
+                      onRefreshPreview={handleRefreshPreview}
                     />
                   </motion.div>
                 </motion.div>
@@ -647,6 +735,10 @@ export default function HomePage() {
           open={showLaunchKit}
           appName={session.blueprint.app_name}
           launchKit={session.blueprint.launch_kit}
+          previewUrl={session.preview_url}
+          telemetry={session.telemetry}
+          facts={session.blueprint.facts}
+          osintBundle={session.osint_bundle}
           onClose={() => setShowLaunchKit(false)}
         />
       )}
