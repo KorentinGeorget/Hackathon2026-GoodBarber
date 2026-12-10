@@ -129,7 +129,7 @@ function insightsHtml(ins) {
     ${row("Services absents chez le client", list(ins.services_missing_for_client))}
     ${row("Rubriques typiques du site", list(ins.typical_site_sections))}
     ${row("Ton", esc(ins.tone_of_voice))}${row("Prix", esc(ins.price_positioning))}
-    ${row("Tendances visuelles", list(ins.design_trends))}
+    ${row("Tendances visuelles", list(ins.design_trends))}${row("Style des photos", list(ins.photo_style_trends))}
     ${row("Pour se différencier", list(ins.differentiators))}
     ${row("Opportunités", list(ins.gaps_opportunities))}
     ${row("Recommandations", list(ins.recommendations))}</div>`;
@@ -149,7 +149,55 @@ function companyCard(c, ref) {
     ${(c.site_features || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Site :</span> ${c.site_features.map(esc).join(", ")}</div>` : ""}
     ${(c.standout || []).length ? `<div class="text-xs mt-1 text-emerald-800"><span class="font-medium">À réutiliser :</span> ${c.standout.map(esc).join(" ; ")}</div>` : ""}
     ${c.tone ? `<div class="text-xs mt-1"><span class="text-slate-500">Ton :</span> ${esc(c.tone)}</div>` : ""}
+    ${c.target_audience || c.service_area ? `<div class="text-xs mt-1"><span class="text-slate-500">Cible / zone :</span> ${esc([c.target_audience, c.service_area].filter(Boolean).join(" · "))}</div>` : ""}
+    ${(c.offers || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Offres :</span> ${c.offers.map(o => esc(o.title + (o.price ? " (" + o.price + ")" : ""))).join(" ; ")}</div>` : ""}
+    ${(c.portfolio_examples || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Mis en avant :</span> ${c.portfolio_examples.map(esc).join(" ; ")}</div>` : ""}
+    ${c.photo_style || c.typography_notes ? `<div class="text-xs mt-1"><span class="text-slate-500">Style :</span> ${esc([c.photo_style && "photos : " + c.photo_style, c.typography_notes && "typo : " + c.typography_notes].filter(Boolean).join(" ; "))}</div>` : ""}
+    ${(c.keywords_seen || []).length ? `<div class="text-xs mt-1"><span class="text-slate-500">Mots-clés :</span> ${c.keywords_seen.map(esc).join(", ")}</div>` : ""}
+    ${(c.reviews || []).length ? `<details class="text-xs mt-1"><summary class="cursor-pointer text-slate-500">Avis (${c.reviews.length})</summary>${c.reviews.map(r => `<blockquote class="border-l-2 pl-2 mt-1">${esc(r.rating ? r.rating + "/5 — " : "")}${esc(r.text)}</blockquote>`).join("")}</details>` : ""}
     ${sw ? `<div class="flex gap-1 mt-2 items-center">${sw}<span class="text-xs text-slate-500 ml-1">${(c.fonts || []).map(esc).join(", ")}</span></div>` : ""}</div>`;
+}
+
+function adviceHtml(d) {
+  let h = "";
+  const ins = d.inspiration || {}, adv = ins.advantages;
+  const advList = (a) => (a || []).length ? `<ul class="list-disc pl-5 space-y-0.5">${a.map(x => `<li><b>${esc(x.topic)}</b>${x.evidence ? " — " + esc(x.evidence) : ""}</li>`).join("")}</ul>` : "";
+  if (adv && (adv.unique_services?.length || adv.better_than_competitors?.length || adv.competitors_stronger?.length || adv.to_highlight?.length))
+    h += sec("Avantages du client", `<div class="text-sm space-y-2">
+      ${adv.unique_services?.length ? `<div><b>Services que les autres ne proposent pas</b>${list(adv.unique_services)}</div>` : ""}
+      ${adv.better_than_competitors?.length ? `<div><b>Fait mieux, selon les avis</b>${advList(adv.better_than_competitors)}</div>` : ""}
+      ${adv.competitors_stronger?.length ? `<div><b>Là où d'autres font mieux</b>${advList(adv.competitors_stronger)}</div>` : ""}
+      ${adv.to_highlight?.length ? `<div><b>À mettre en avant</b>${list(adv.to_highlight)}</div>` : ""}</div>`);
+  if ((ins.expected_features || []).length)
+    h += sec("Fonctionnalités attendues", `<ul class="text-sm space-y-1">${ins.expected_features.map(f => `<li><b>${esc(f.feature)}</b> <span class="text-xs px-1.5 rounded bg-slate-100">${esc(f.priority || "")}</span>${f.why ? " — " + esc(f.why) : ""}${(f.evidence || []).length ? `<div class="text-xs text-slate-500">${f.evidence.map(esc).join(" · ")}</div>` : ""}</li>`).join("")}</ul>`);
+  return h;
+}
+function clientExtrasHtml(d) {
+  let h = "";
+  const a = d.audience, ra = d.review_analysis, n = d.news, vs = d.visual_style, seo = d.seo;
+  if (a && (a.target?.length || a.service_area?.length || a.languages?.length || a.notes))
+    h += sec("Cible et zone d'intervention", `<div class="text-sm space-y-1">${a.target?.length ? `<div><span class="text-slate-500">Cible :</span> ${a.target.map(esc).join(", ")}</div>` : ""}
+      ${a.service_area?.length ? `<div><span class="text-slate-500">Zone :</span> ${a.service_area.map(esc).join(", ")}</div>` : ""}
+      ${a.languages?.length ? `<div><span class="text-slate-500">Langues :</span> ${a.languages.map(esc).join(", ")}</div>` : ""}${a.notes ? `<div>${esc(a.notes)}</div>` : ""}</div>`);
+  if ((d.offers || []).length) h += sec("Offres et tarifs publics", `<ul class="text-sm space-y-1">${d.offers.map(o => `<li><b>${esc(o.title)}</b>${o.price ? " — " + esc(o.price) : ""}${o.details ? " · " + esc(o.details) : ""} ${safeUrl(o.source_url) ? link(o.source_url, "source") : ""}</li>`).join("")}</ul>`);
+  if ((d.portfolio || []).length) h += sec("Réalisations / portfolio", `<div class="grid grid-cols-2 md:grid-cols-3 gap-3">${d.portfolio.map(p => `<div class="text-xs">${safeUrl(p.image_url) ? `<img src="${esc(p.image_url)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="h-24 w-full object-cover rounded border">` : ""}<div class="font-medium mt-1">${safeUrl(p.url) ? link(p.url, p.title) : esc(p.title)}</div><div class="text-slate-500">${esc([p.category, p.description].filter(Boolean).join(" — "))}</div></div>`).join("")}</div>`);
+  if (vs && (vs.photo_style || vs.mood || vs.typography_notes || vs.graphic_elements?.length))
+    h += sec("Style visuel", `<div class="text-sm space-y-1">${vs.photo_style ? `<div><span class="text-slate-500">Photos :</span> ${esc(vs.photo_style)}</div>` : ""}${vs.mood ? `<div><span class="text-slate-500">Ambiance :</span> ${esc(vs.mood)}</div>` : ""}
+      ${vs.typography_notes ? `<div><span class="text-slate-500">Typographie :</span> ${esc(vs.typography_notes)}</div>` : ""}${vs.graphic_elements?.length ? `<div><span class="text-slate-500">Éléments graphiques :</span> ${vs.graphic_elements.map(esc).join(", ")}</div>` : ""}</div>`);
+  if (ra && (ra.merits?.length || ra.best_quotes?.length || ra.expected_features?.length))
+    h += sec("Analyse des avis", `<div class="text-sm space-y-2">${ra.merits?.length ? `<div><b>Mérites à mettre en avant</b>${list(ra.merits)}</div>` : ""}
+      ${ra.weaknesses?.length ? `<div><b>Points faibles cités</b>${list(ra.weaknesses)}</div>` : ""}${ra.themes?.length ? `<div><b>Thèmes</b> ${ra.themes.map(esc).join(", ")}</div>` : ""}
+      ${ra.best_quotes?.length ? `<div><b>Citations</b>${ra.best_quotes.map(q => `<blockquote class="border-l-4 border-indigo-200 pl-3 mt-1">${esc(q.text)}<div class="text-xs text-slate-500">${esc(q.author || "")}${q.rating ? " · " + esc(q.rating) + "/5" : ""}${q.source ? " · " + esc(q.source) : ""}</div></blockquote>`).join("")}</div>` : ""}
+      ${ra.expected_features?.length ? `<div><b>Attentes des clients</b>${list(ra.expected_features)}</div>` : ""}</div>`);
+  if (seo && (seo.primary_keywords?.length || seo.local_keywords?.length))
+    h += sec("Mots-clés et SEO local", `<div class="text-sm space-y-1">
+      ${[["Principaux", seo.primary_keywords], ["Locaux", seo.local_keywords], ["Longue traîne", seo.long_tail], ["Questions clients", seo.questions], ["Vus chez les concurrents", seo.competitor_keywords]].filter(x => x[1]?.length).map(x => `<div><span class="text-slate-500">${x[0]} :</span> ${x[1].map(esc).join(" · ")}</div>`).join("")}
+      ${seo.suggested_title ? `<div><span class="text-slate-500">Titre proposé :</span> ${esc(seo.suggested_title)}</div>` : ""}${seo.suggested_meta_description ? `<div><span class="text-slate-500">Description proposée :</span> ${esc(seo.suggested_meta_description)}</div>` : ""}
+      ${seo.notes ? `<div class="text-xs text-slate-500">${esc(seo.notes)}</div>` : ""}</div>`);
+  if (n && (n.articles?.length || n.seasonality?.length || n.events?.length))
+    h += sec("Actualité et saisonnalité", `<div class="text-sm space-y-2">${n.articles?.length ? `<ul class="space-y-1">${n.articles.map(x => `<li>${link(x.url, x.title)}<span class="text-xs text-slate-500"> ${esc([x.source, x.date].filter(Boolean).join(" · "))}</span>${x.summary ? `<div class="text-xs">${esc(x.summary)}</div>` : ""}</li>`).join("")}</ul>` : ""}
+      ${n.seasonality?.length ? `<div><b>Saisonnalité</b>${list(n.seasonality)}</div>` : ""}${n.events?.length ? `<div><b>Événements</b>${list(n.events)}</div>` : ""}</div>`);
+  return h;
 }
 function inspirationHtml(insp) {
   if (!insp) return "";
@@ -224,7 +272,7 @@ function render(d) {
   h += sec("Coordonnées", rows.length ? `<dl class="text-sm grid grid-cols-[110px_1fr] gap-y-1">${rows.map(r => `<dt class="text-slate-500">${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl>` : "");
   h += sec("Horaires", (d.hours || []).length ? `<table class="text-sm">${d.hours.map(x => `<tr><td class="pr-4 text-slate-500">${esc(x.day)}</td><td>${esc([x.open, x.close].filter(Boolean).join(" – ") || "Fermé / non précisé")}</td></tr>`).join("")}</table>` : "");
   h += sec("Services", (d.services || []).length ? `<ul class="text-sm space-y-1">${d.services.map(s => `<li><b>${esc(s.title)}</b>${s.description ? " — " + esc(s.description) : ""}</li>`).join("")}</ul>` : "");
-  h += inspirationHtml(d.inspiration);
+  h += clientExtrasHtml(d) + adviceHtml(d) + inspirationHtml(d.inspiration);
   h += sec("Réseaux sociaux", (d.social || []).length ? `<div class="flex flex-wrap gap-2">${d.social.map(s => `<span class="px-2 py-1 rounded-full bg-indigo-50 text-sm">${esc(s.network)} : ${safeUrl(s.url) ? link(s.url, s.handle || s.url) : esc(s.handle)}</span>`).join("")}</div>` : "");
   h += sec("Photos", (md.photos || []).length ? `<div class="grid grid-cols-2 md:grid-cols-3 gap-3">${md.photos.map(p => `<figure class="text-xs">
       ${safeUrl(p.url) ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(p.url)}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="h-28 w-full object-cover rounded border"></a>` : ""}

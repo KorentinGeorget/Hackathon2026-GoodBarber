@@ -127,3 +127,12 @@ Après la fiche du client, l'agent lance une 2e phase de recherche (désactivabl
 - `inspiration.best_in_sector` : 3 à 5 entreprises de référence et ce qui est réutilisable (`standout`), avec la même synthèse.
 Les notes, distances, classements, couleurs et polices sont **calculés par l'application** ; l'IA ne fait que chercher et analyser. Sans clé Google Places, notes et avis sont absents (OSM n'en fournit pas) : le classement repose alors surtout sur la proximité.
 Compte ~2 à 4 minutes et quelques dizaines d'appels IA de plus par recherche.
+
+### Pays et nouvelles sections (v2 de l'inspiration)
+- Le **pays du client** est déduit de son adresse géolocalisée ; recherches dans la langue du pays, et tout établissement situé dans un autre pays est écarté.
+- Nouvelles sections du JSON : `audience` (cible, zone d'intervention), `offers` (offres/tarifs publics), `portfolio` (réalisations, produits, projets... selon l'activité), `news` (articles de presse, saisonnalité, événements), `visual_style` (photos, ambiance, typographie), `review_analysis` (mérites, citations VERBATIM vérifiées, attentes), `seo` (mots-clés, mots-clés locaux, questions, titre/description proposés), `inspiration.advantages` et `inspiration.expected_features` (d'après les avis et les sites du client, des concurrents et des références).
+- Limites : Google Places ne renvoie que 5 avis par établissement ; l'agent complète avec les pages d'avis publiques qu'il peut lire. Les volumes de recherche SEO ne sont pas mesurés.
+
+### Logo en ligne et presse locale (v3)
+- **Logo en ligne** : l'application le cherche elle-même (elle ne se fie plus à l'IA) : données structurées du site (JSON-LD), image « logo » de l'en-tête, icône Apple/SVG, page rendue (sites en JavaScript), Wikidata, puis recherche d'images limitée au site officiel. Chaque candidat est téléchargé et vérifié. L'URL proposée par l'IA est aussi vérifiée. Désactivable : `LOGO_SEARCH=0`.
+- **Actualité locale** : repère les journaux de la ville/région (dans la langue du pays), cherche le client dans l'actualité puis directement sur chaque journal (`site:`), vérifie que l'article parle bien du client, et classe la presse locale d'abord. Aucune URL inventée : l'IA ne peut choisir que parmi les résultats trouvés. Désactivable : `NEWS_SEARCH=0`. Nécessite que SearXNG renvoie la catégorie « news » (activée par défaut).

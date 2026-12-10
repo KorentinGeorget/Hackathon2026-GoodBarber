@@ -6,9 +6,10 @@ from llm import agent_client, AGENT_MODEL
 from schema import BrandKit, SourceImage, reset_server_fields
 from branding import enrich_branding
 from inspiration import build_inspiration
+from news_search import enrich_news
 from tools.registry import TOOLS, run_tool, to_text
 
-MAX_STEPS = 14
+MAX_STEPS = 22
 
 SYSTEM_PROMPT = """Tu es un agent qui collecte les informations PUBLIQUES et MARKETING d'une entreprise ou d'un professionnel,
 pour préparer un site vitrine ou des supports de communication. Pas d'infos administratives (SIRET, bilans, DNS...).
@@ -20,6 +21,12 @@ Méthode :
 3. places_lookup (nom + ville) pour adresse, téléphone, horaires, avis.
 4. Cherche les réseaux sociaux (liens trouvés sur le site + search_web). Pour les vidéos YouTube trouvées -> video_info.
 5. Quelques photos pertinentes (site, og_image) -> describe_photos (max 6).
+5b. Avis : places_lookup donne au plus 5 avis ; cherche aussi « avis <nom> <ville> » (search_web) et lis les pages d'avis ou de témoignages
+   publiques (site officiel, annuaires d'avis, réseaux) pour reprendre un maximum d'avis RÉELS, VERBATIM (reviews : author, rating, text, source, date, url).
+5c. Complète, toujours avec des sources : audience (cibles, zone d'intervention, langues), offers (offres et tarifs PUBLICS tels qu'écrits),
+   portfolio (réalisations, produits phares, projets, événements, menus, programmes... selon l'activité : pâtisserie, mairie, association, artisan...),
+   news (search_web category "news" et recherche web dans la presse LOCALE ; l'application complète ensuite : ARTICLES qui parlent réellement de l'entreprise, avec titre, url, source, date ; saisonnalité et
+   événements UNIQUEMENT s'ils sont écrits dans une source), visual_style (style des photos et ambiance, d'après les photos décrites et le site).
 6. Recoupe les sources ; en cas de contradiction (téléphone, adresse...), note-la dans meta.conflicts.
 7. Termine OBLIGATOIREMENT par submit_brandkit.
 
@@ -34,6 +41,7 @@ Règles strictes :
 - contact.website : le site OFFICIEL de l'entreprise (pas Facebook, Instagram, annuaire...), sinon null.
 - La charte graphique (couleurs, polices) est calculée automatiquement après ta réponse : ne cherche pas les couleurs.
 - Remplis meta.sources avec les URLs réellement utilisées, et meta.confidence entre 0 et 1.
+- Adapte la langue de recherche (paramètre language des outils) et le contexte au PAYS de l'entreprise : elle n'est pas forcément française.
 - Réponds en français. Sois économe : pas d'appels d'outils inutiles ni répétés."""
 
 
@@ -105,6 +113,7 @@ async def run_agent(user_text: str, image_facts: dict | None, emit) -> BrandKit 
                         await enrich_branding(kit, image_facts, emit)
                     except Exception as e:  # noqa: BLE001 - jamais bloquant : on livre la fiche quoi qu'il arrive
                         await emit({"type": "info", "msg": f"Logo / charte graphique non calculés : {type(e).__name__}: {str(e)[:150]}"})
+                    await enrich_news(kit, emit)
                     try:
                         await build_inspiration(kit, emit)
                     except Exception as e:  # noqa: BLE001 - section facultative

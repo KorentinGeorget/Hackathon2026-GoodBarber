@@ -50,6 +50,8 @@ class Review(BaseModel):
     rating: Optional[float] = None
     text: Optional[str] = None
     source: Optional[str] = None
+    date: Optional[str] = None
+    url: Optional[str] = None
 
 
 class Photo(BaseModel):
@@ -92,6 +94,100 @@ class BrandGuidelines(BaseModel):
     fonts: list[str] = Field(default_factory=list)
 
 
+class Audience(BaseModel):
+    target: list[str] = Field(default_factory=list)        # à qui s'adresse l'entreprise (particuliers, entreprises, familles, administrés...)
+    service_area: list[str] = Field(default_factory=list)  # zone d'intervention / de chalandise (communes, régions, pays, en ligne)
+    languages: list[str] = Field(default_factory=list)
+    notes: Optional[str] = None
+
+
+class Offer(BaseModel):
+    title: str
+    price: Optional[str] = None                            # prix ou fourchette PUBLICS, tels qu'écrits
+    details: Optional[str] = None
+    source_url: Optional[str] = None
+
+
+class PortfolioItem(BaseModel):
+    """Réalisation, produit phare, projet, événement, plat, programme... : ce qui se montre selon l'activité."""
+    title: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    url: Optional[str] = None
+    image_url: Optional[str] = None
+
+
+class Article(BaseModel):
+    title: str
+    url: str
+    source: Optional[str] = None                           # journal / site
+    date: Optional[str] = None
+    summary: Optional[str] = None
+
+
+class News(BaseModel):
+    articles: list[Article] = Field(default_factory=list)  # articles de presse qui parlent réellement de l'entreprise
+    seasonality: list[str] = Field(default_factory=list)   # périodes fortes / saisonnalité, si une source l'indique
+    events: list[str] = Field(default_factory=list)        # événements, ouvertures, projets annoncés
+    notes: Optional[str] = None
+
+
+class VisualStyle(BaseModel):
+    photo_style: Optional[str] = None                      # style des photos (lumineux, ambiance, cadrage, sujets, retouche...)
+    mood: Optional[str] = None
+    graphic_elements: list[str] = Field(default_factory=list)   # formes, pictos, textures, illustrations récurrentes
+    typography_notes: Optional[str] = None                 # style typographique observé (les polices exactes sont mesurées dans brand_guidelines)
+
+
+class ReviewAnalysis(BaseModel):
+    """Calculé après coup à partir des avis réellement collectés."""
+    merits: list[str] = Field(default_factory=list)        # mérites à mettre en avant (avec le vocabulaire des clients)
+    weaknesses: list[str] = Field(default_factory=list)
+    themes: list[str] = Field(default_factory=list)
+    best_quotes: list[Review] = Field(default_factory=list)     # citations VERBATIM réutilisables
+    expected_features: list[str] = Field(default_factory=list)  # ce que les clients demandent ou apprécient
+    notes: Optional[str] = None
+
+
+class Seo(BaseModel):
+    primary_keywords: list[str] = Field(default_factory=list)
+    local_keywords: list[str] = Field(default_factory=list)     # métier/service + lieu
+    long_tail: list[str] = Field(default_factory=list)
+    questions: list[str] = Field(default_factory=list)          # questions que se posent les clients (FAQ)
+    competitor_keywords: list[str] = Field(default_factory=list)
+    suggested_title: Optional[str] = None
+    suggested_meta_description: Optional[str] = None
+    notes: Optional[str] = None                                 # ex. : pas de volumes de recherche disponibles
+
+
+class Advantage(BaseModel):
+    topic: str
+    evidence: Optional[str] = None
+    sources: list[str] = Field(default_factory=list)
+
+
+class Advantages(BaseModel):
+    unique_services: list[str] = Field(default_factory=list)     # que le client propose et pas (ou peu) les autres
+    better_than_competitors: list[Advantage] = Field(default_factory=list)   # que le client fait mieux, d'après les avis
+    competitors_stronger: list[Advantage] = Field(default_factory=list)      # où d'autres font mieux (à combler)
+    to_highlight: list[str] = Field(default_factory=list)
+
+
+class ExpectedFeature(BaseModel):
+    feature: str
+    why: Optional[str] = None
+    evidence: list[str] = Field(default_factory=list)       # « avis du client », « avis des concurrents », « site de X »...
+    priority: Optional[str] = None                          # essentiel | utile | bonus
+
+
+class Synthesis(BaseModel):
+    """Remis par l'IA en fin de phase inspiration."""
+    review_analysis: ReviewAnalysis = Field(default_factory=ReviewAnalysis)
+    advantages: Advantages = Field(default_factory=Advantages)
+    expected_features: list[ExpectedFeature] = Field(default_factory=list)
+    seo: Seo = Field(default_factory=Seo)
+
+
 class Competitor(BaseModel):
     """Concurrent ou entreprise de référence. Les champs « mesurés » sont remplis par l'application, pas par l'IA."""
     name: str
@@ -106,9 +202,19 @@ class Competitor(BaseModel):
     tone: Optional[str] = None                # ton éditorial (chaleureux, expert, premium...)
     site_features: list[str] = Field(default_factory=list)     # rubriques / fonctions du site (devis en ligne, galerie, prise de RDV...)
     standout: list[str] = Field(default_factory=list)          # ce qui est réutilisable chez cette entreprise (références uniquement)
+    target_audience: Optional[str] = None
+    service_area: Optional[str] = None
+    offers: list[Offer] = Field(default_factory=list)          # offres / tarifs PUBLICS
+    portfolio_examples: list[str] = Field(default_factory=list)  # réalisations / produits / projets mis en avant
+    photo_style: Optional[str] = None
+    typography_notes: Optional[str] = None
+    page_title: Optional[str] = None
+    meta_description: Optional[str] = None
+    keywords_seen: list[str] = Field(default_factory=list)     # mots-clés visibles (titre, description, intertitres)
     social: list[Social] = Field(default_factory=list)
     sources: list[str] = Field(default_factory=list)
     # --- mesuré par l'application
+    reviews: list[Review] = Field(default_factory=list)       # avis publics récupérés (verbatim)
     rank: Optional[int] = None
     distance_km: Optional[float] = None
     rating: Optional[float] = None
@@ -130,6 +236,7 @@ class SectorInsights(BaseModel):
     tone_of_voice: Optional[str] = None
     price_positioning: Optional[str] = None
     design_trends: list[str] = Field(default_factory=list)
+    photo_style_trends: list[str] = Field(default_factory=list)
     differentiators: list[str] = Field(default_factory=list)   # ce qui pourrait distinguer le client
     gaps_opportunities: list[str] = Field(default_factory=list)
     recommendations: list[str] = Field(default_factory=list)   # idées concrètes à reprendre pour le site / les supports
@@ -153,8 +260,11 @@ class BestInSector(BaseModel):
 
 
 class Inspiration(BaseModel):
+    country: Optional[str] = None
     competition: Optional[Competition] = None
     best_in_sector: Optional[BestInSector] = None
+    advantages: Optional[Advantages] = None                   # calculé en fin de phase
+    expected_features: list[ExpectedFeature] = Field(default_factory=list)
     notes: Optional[str] = None
 
 
@@ -182,6 +292,13 @@ class BrandKit(BaseModel):
     social: list[Social] = Field(default_factory=list)
     source_image: Optional[SourceImage] = None
     brand_guidelines: Optional[BrandGuidelines] = None   # null si ni site, ni logo exploitable
+    audience: Optional[Audience] = None
+    offers: list[Offer] = Field(default_factory=list)
+    portfolio: list[PortfolioItem] = Field(default_factory=list)
+    news: Optional[News] = None
+    visual_style: Optional[VisualStyle] = None
+    review_analysis: Optional[ReviewAnalysis] = None      # calculé après l'agent (phase inspiration)
+    seo: Optional[Seo] = None                             # calculé après l'agent (phase inspiration)
     inspiration: Optional[Inspiration] = None             # concurrence + meilleurs du secteur (calculé après l'agent)
     meta: Meta = Field(default_factory=Meta)
 
@@ -193,11 +310,13 @@ def reset_server_fields(kit: "BrandKit") -> None:
     """Efface ce que l'IA aurait pu écrire dans les champs calculés par l'application."""
     kit.brand_guidelines = None
     kit.inspiration = None
+    kit.review_analysis = None
+    kit.seo = None
     for f in SERVER_BRANDING_FIELDS:
         setattr(kit.branding, f, None)
 
 
-SERVER_COMPETITOR_FIELDS = ("rank", "distance_km", "rating", "rating_count", "popularity_score", "proximity_score",
+SERVER_COMPETITOR_FIELDS = ("reviews", "rank", "distance_km", "rating", "rating_count", "popularity_score", "proximity_score",
                             "rank_score", "maps_url", "colors", "fonts")
 SERVER_INSIGHT_FIELDS = ("color_trends", "font_trends", "client_color_position")
 
@@ -210,7 +329,14 @@ def inspiration_draft_schema() -> dict:
         defs["Competitor"]["properties"].pop(f, None)
     for f in SERVER_INSIGHT_FIELDS:
         defs["SectorInsights"]["properties"].pop(f, None)
+    for k in ("advantages", "expected_features", "country"):
+        schema["properties"].pop(k, None)
     return _flatten(schema, defs)
+
+
+def synthesis_schema() -> dict:
+    schema = Synthesis.model_json_schema()
+    return _flatten(schema, schema.get("$defs", {}))
 
 
 def simplified_json_schema() -> dict:
@@ -220,7 +346,8 @@ def simplified_json_schema() -> dict:
     # champs calculés par l'application : on ne les montre pas à l'IA
     schema["properties"].pop("brand_guidelines", None)
     schema["properties"].pop("source_image", None)
-    schema["properties"].pop("inspiration", None)
+    for k in ("inspiration", "review_analysis", "seo"):
+        schema["properties"].pop(k, None)
     for f in SERVER_BRANDING_FIELDS:
         defs["Branding"]["properties"].pop(f, None)
 
