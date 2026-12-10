@@ -284,12 +284,110 @@ def _build_sections_for_sector(bundle: OsintBundle, sector: SectorType) -> list[
             ),
         ]
 
-    # Generic tailored sections for hotel_tourism, culture_event, association_collectivite, local_service
+    # OSINT-driven dynamic sections when real services, articles, or photos were collected
+    if bundle.services_detail or bundle.scraped_articles or bundle.media_photos:
+        dyn_sections: list[AppSection] = []
+        primary_items: list[AppSectionItem] = []
+        for idx, svc in enumerate(bundle.services_detail[:6], start=1):
+            primary_items.append(
+                AppSectionItem(
+                    id=f"item_svc_{idx}",
+                    title=svc.title[:80],
+                    subtitle=(svc.description or f"Proposé par {bundle.business_name}")[:120],
+                    meta=svc.price,
+                    badge="Collecté",
+                    origin="collected",
+                )
+            )
+        for idx, art in enumerate(bundle.scraped_articles[:4], start=1):
+            primary_items.append(
+                AppSectionItem(
+                    id=f"item_art_{idx}",
+                    title=art.title[:80],
+                    subtitle=(art.summary or f"Article issu du site {bundle.business_name}")[:120],
+                    meta=art.date,
+                    badge="Site web",
+                    origin="collected",
+                )
+            )
+        if not primary_items:
+            primary_items.append(
+                AppSectionItem(
+                    id="item_g1",
+                    title=bundle.business_name,
+                    subtitle=f"Services locaux à {bundle.city} ({bundle.department})",
+                    meta=None,
+                    badge="Collecté",
+                    origin="collected",
+                )
+            )
+        dyn_sections.append(
+            AppSection(
+                id="sec_offer",
+                goodbarber_type="articles",
+                title="Produits" if bundle.services_detail else "Actualités",
+                icon="sparkles",
+                origin="collected",
+                rationale="Présente les offres et contenus réels détectés sur vos sources en ligne.",
+                offline_capable=True,
+                season_priority="both",
+                items=primary_items,
+            )
+        )
+        if len(bundle.media_photos) >= 2:
+            dyn_sections.append(
+                AppSection(
+                    id="sec_gallery",
+                    goodbarber_type="photos",
+                    title="Galerie",
+                    icon="camera",
+                    origin="collected",
+                    rationale="Met en valeur les vraies photos de votre établissement et de vos réalisations.",
+                    offline_capable=True,
+                    season_priority="both",
+                    items=[
+                        AppSectionItem(
+                            id=f"item_ph_{i + 1}",
+                            title=(p.description or f"Photo {bundle.business_name} #{i + 1}")[:80],
+                            subtitle=p.kind or bundle.city,
+                            meta=None,
+                            badge="Photo",
+                            origin="collected",
+                        )
+                        for i, p in enumerate(bundle.media_photos[:6])
+                    ],
+                )
+            )
+        dyn_sections.append(
+            AppSection(
+                id="sec_contact",
+                goodbarber_type="map",
+                title="Contact",
+                icon="map-pin",
+                origin="collected",
+                rationale="Accès direct à votre adresse, vos horaires vérifiés et vos coordonnées.",
+                offline_capable=True,
+                season_priority="both",
+                items=[
+                    AppSectionItem(
+                        id="item_map_1",
+                        title=address,
+                        subtitle=hours,
+                        meta=phone,
+                        badge="Vérifié",
+                        origin="collected",
+                    )
+                ],
+            )
+        )
+        return dyn_sections
+
+    # Generic tailored sections fallback
     return [
         AppSection(
             id="sec_discover",
             goodbarber_type="articles",
-            title="Découvrir & Services",
+            title="Services",
             icon="sparkles",
             origin="collected",
             rationale="Présente l'offre principale avec cache hors-ligne pour les zones à faible couverture.",
@@ -309,7 +407,7 @@ def _build_sections_for_sector(bundle: OsintBundle, sector: SectorType) -> list[
         AppSection(
             id="sec_contact",
             goodbarber_type="map",
-            title="Accès & Contact Direct",
+            title="Contact",
             icon="map-pin",
             origin="collected",
             rationale="Accès rapide aux coordonnées vérifiées.",
@@ -440,19 +538,38 @@ def _build_deterministic_blueprint(
         ),
     )
 
+    summary = (
+        f"Application mobile conçue sur mesure pour {bundle.business_name} ({bundle.city}, {bundle.department}), "
+        "distinguant strictement les données collectées des contenus générés, avec mode hors-ligne et pilotage saisonnier."
+    )
+    if bundle.inspiration:
+        diff_hint = (
+            bundle.inspiration.differentiators[0]
+            if bundle.inspiration.differentiators
+            else (bundle.inspiration.recommendations[0] if bundle.inspiration.recommendations else None)
+        )
+        if diff_hint:
+            summary = f"{summary} Différenciation clé : {diff_hint}."
+
+    if bundle.seo_keywords:
+        launch_kit.aso_keywords = list(dict.fromkeys(bundle.seo_keywords + launch_kit.aso_keywords))[:10]
+
+    target_audiences = (
+        bundle.audience_targets[:4]
+        if bundle.audience_targets
+        else [
+            f"Clients locaux & habitués de {bundle.city}",
+            "Visiteurs & voyageurs (haute saison)",
+            "Utilisateurs en mobilité",
+        ]
+    )
+
     return AppBlueprint(
         app_name=bundle.business_name,
         tagline=tagline,
         sector=sector,
-        summary=(
-            f"Application mobile conçue sur mesure pour {bundle.business_name} ({bundle.city}, {bundle.department}), "
-            "distinguant strictement les données collectées des contenus générés, avec mode hors-ligne et pilotage saisonnier."
-        ),
-        target_audiences=[
-            f"Clients locaux & habitués de {bundle.city}",
-            "Visiteurs & voyageurs en Corse (haute saison)",
-            "Utilisateurs en mobilité / faible couverture réseau",
-        ],
+        summary=summary,
+        target_audiences=target_audiences,
         selected_palette_id=chosen_palette.id,
         palettes=palettes,
         sections=sections,
@@ -539,14 +656,34 @@ async def generate_app_blueprint(
     blueprint = _build_deterministic_blueprint(bundle, palettes, selected_palette_id)
 
     if settings.gemini_mode == "live":
+        insp_snippet = ""
+        if bundle.inspiration:
+            insp_payload = {
+                "ton_recommande": bundle.inspiration.tone_of_voice,
+                "differenciateurs": bundle.inspiration.differentiators[:4],
+                "opportunites": bundle.inspiration.gaps_opportunities[:4],
+                "recommandations": bundle.inspiration.recommendations[:4],
+                "rubriques_secteur": bundle.inspiration.typical_site_sections[:5],
+                "bonnes_pratiques": [
+                    s for ref in bundle.inspiration.best_in_sector[:3] for s in ref.standout[:2]
+                ][:5],
+            }
+            insp_snippet = f"\nAnalyse concurrence & inspiration : {json.dumps(insp_payload, ensure_ascii=False)}"
         prompt = (
             "Tu es l'architecte mobile senior d'Atelier GoodBarber. "
-            "À partir du dossier OSINT ci-dessous, propose un JSON avec les clés : "
-            "`tagline` (string courte), `summary` (string 2 phrases), `offline_strategy` (string 1 phrase). "
-            "Ne jamais inventer d'horaires ni de coordonnées.\n"
+            "À partir du dossier OSINT complet ci-dessous, retourne un JSON strict avec les clés : "
+            "`tagline` (string courte et percutante, max 90 car.), "
+            "`summary` (string 2 phrases valorisant les points forts et avantages face aux concurrents), "
+            "`offline_strategy` (string 1 phrase), "
+            "`main_section_title` (titre d'onglet très court en 1 mot <= 11 car., ex: Produits, Carte, Services, Fournées, Catalogue). "
+            "Ne jamais inventer d'horaires, de prix ni de coordonnées.\n"
             f"Entreprise : {bundle.business_name} ({bundle.city}, {bundle.department})\n"
             f"Secteur : {bundle.sector_hint}\n"
-            f"Faits : {json.dumps([f.model_dump() for f in bundle.facts[:8]], ensure_ascii=False)}"
+            f"Faits : {json.dumps([f.model_dump() for f in bundle.facts[:10]], ensure_ascii=False)}\n"
+            f"Services : {json.dumps([s.model_dump() for s in bundle.services_detail[:6]], ensure_ascii=False)}\n"
+            f"Articles du site : {json.dumps([a.title for a in bundle.scraped_articles[:5]], ensure_ascii=False)}\n"
+            f"Concurrents : {json.dumps([{'nom': c.name, 'avantage': c.gap_opportunity} for c in bundle.competitors[:3]], ensure_ascii=False)}"
+            f"{insp_snippet}"
         )
         parsed, used_model, in_tok, out_tok = await _call_gemini_json(settings, prompt)
         if parsed:
@@ -556,6 +693,9 @@ async def generate_app_blueprint(
                 blueprint.summary = parsed["summary"].strip()
             if isinstance(parsed.get("offline_strategy"), str) and parsed["offline_strategy"].strip():
                 blueprint.offline_strategy = parsed["offline_strategy"].strip()
+            main_title = parsed.get("main_section_title")
+            if isinstance(main_title, str) and 2 <= len(main_title.strip()) <= 14 and blueprint.sections:
+                blueprint.sections[0].title = main_title.strip()
             telemetry.record_call(
                 model=used_model,
                 input_tokens=in_tok,

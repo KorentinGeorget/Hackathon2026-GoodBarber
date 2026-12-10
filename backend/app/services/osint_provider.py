@@ -13,9 +13,16 @@ from app.schemas.osint import (
     CompetitorItem,
     FactItem,
     OpenDataItem,
+    OsintArticle,
     OsintBundle,
+    OsintExpectedFeature,
+    OsintInspiration,
     OsintPhoto,
+    OsintPortfolioItem,
+    OsintReferenceCompany,
+    OsintService,
     OsintSocial,
+    OsintVideo,
     SectorType,
     SourceSnippet,
 )
@@ -552,11 +559,282 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
 
     services_raw = kit.get("services") if isinstance(kit.get("services"), list) else []
     services_text_parts: list[str] = []
+    services_detail: list[OsintService] = []
     for svc in services_raw:
         if isinstance(svc, dict) and svc.get("title"):
             title = str(svc["title"]).strip()
-            desc = str(svc.get("description") or "").strip()
+            desc = str(svc.get("description") or "").strip() or None
+            price = str(svc.get("price") or "").strip() or None
+            services_detail.append(OsintService(title=title, description=desc, price=price))
             services_text_parts.append(f"{title} ({desc})" if desc else title)
+        elif isinstance(svc, str) and svc.strip():
+            services_detail.append(OsintService(title=svc.strip()))
+            services_text_parts.append(svc.strip())
+
+    # Offers (OSINT v3: public prices & packages merged into services_detail)
+    seen_service_titles = {s.title.lower() for s in services_detail}
+    for offer in (kit.get("offers") if isinstance(kit.get("offers"), list) else [])[:10]:
+        if isinstance(offer, dict) and offer.get("title"):
+            otitle = str(offer["title"]).strip()
+            if otitle and otitle.lower() not in seen_service_titles:
+                seen_service_titles.add(otitle.lower())
+                services_detail.append(
+                    OsintService(
+                        title=otitle,
+                        description=str(offer.get("details") or "").strip() or None,
+                        price=str(offer.get("price") or "").strip() or None,
+                    )
+                )
+                services_text_parts.append(otitle)
+
+    # Portfolio items (OSINT v3: flagship products/projects/dishes/events)
+    portfolio_items: list[OsintPortfolioItem] = []
+    for pit in (kit.get("portfolio") if isinstance(kit.get("portfolio"), list) else [])[:10]:
+        if isinstance(pit, dict) and pit.get("title"):
+            portfolio_items.append(
+                OsintPortfolioItem(
+                    title=str(pit["title"]).strip(),
+                    description=str(pit.get("description") or "").strip() or None,
+                    category=str(pit.get("category") or "").strip() or None,
+                    url=str(pit.get("url") or "").strip() or None,
+                    image_url=str(pit.get("image_url") or "").strip() or None,
+                )
+            )
+
+    # Scraped articles + OSINT v3 news (press articles, events, seasonality)
+    scraped_articles: list[OsintArticle] = []
+    seen_art_titles: set[str] = set()
+    news_raw = kit.get("news") if isinstance(kit.get("news"), dict) else {}
+    for art_key in ("articles", "posts", "blog", "news", "pages"):
+        raw_arts = kit.get(art_key)
+        if isinstance(raw_arts, list):
+            for a in raw_arts[:12]:
+                if isinstance(a, dict) and (a.get("title") or a.get("name")):
+                    atitle = str(a.get("title") or a.get("name")).strip()
+                    if atitle.lower() in seen_art_titles:
+                        continue
+                    seen_art_titles.add(atitle.lower())
+                    scraped_articles.append(
+                        OsintArticle(
+                            title=atitle,
+                            summary=str(a.get("summary") or a.get("description") or "").strip() or None,
+                            content=str(a.get("content") or a.get("body") or a.get("text") or "").strip() or None,
+                            url=str(a.get("url") or "").strip() or None,
+                            date=str(a.get("date") or a.get("published_at") or "").strip() or None,
+                            image_url=str(a.get("image_url") or a.get("image") or "").strip() or None,
+                        )
+                    )
+    for na in (news_raw.get("articles") if isinstance(news_raw.get("articles"), list) else [])[:6]:
+        if isinstance(na, dict) and na.get("title"):
+            atitle = str(na["title"]).strip()
+            if atitle.lower() in seen_art_titles:
+                continue
+            seen_art_titles.add(atitle.lower())
+            scraped_articles.append(
+                OsintArticle(
+                    title=atitle,
+                    summary=str(na.get("summary") or "").strip() or None,
+                    content=None,
+                    url=str(na.get("url") or "").strip() or None,
+                    date=str(na.get("date") or "").strip() or None,
+                    image_url=None,
+                )
+            )
+    osint_events = [str(e).strip() for e in (news_raw.get("events") or []) if str(e or "").strip()][:8]
+    seasonality = [str(s).strip() for s in (news_raw.get("seasonality") or []) if str(s or "").strip()][:6]
+
+    # Audience, visual style, review analysis, SEO (OSINT v3)
+    audience_raw = kit.get("audience") if isinstance(kit.get("audience"), dict) else {}
+    audience_targets = [str(x).strip() for x in (audience_raw.get("target") or []) if str(x or "").strip()][:6]
+    service_area = [str(x).strip() for x in (audience_raw.get("service_area") or []) if str(x or "").strip()][:6]
+
+    visual_raw = kit.get("visual_style") if isinstance(kit.get("visual_style"), dict) else {}
+    visual_mood = str(visual_raw.get("mood") or "").strip() or None
+    photo_style = str(visual_raw.get("photo_style") or "").strip() or None
+
+    rev_analysis_raw = kit.get("review_analysis") if isinstance(kit.get("review_analysis"), dict) else {}
+    review_merits = [str(x).strip() for x in (rev_analysis_raw.get("merits") or []) if str(x or "").strip()][:6]
+    best_quotes: list[str] = []
+    for bq in (rev_analysis_raw.get("best_quotes") if isinstance(rev_analysis_raw.get("best_quotes"), list) else [])[:4]:
+        if isinstance(bq, dict) and bq.get("text"):
+            best_quotes.append(str(bq["text"]).strip())
+        elif isinstance(bq, str) and bq.strip():
+            best_quotes.append(bq.strip())
+
+    seo_raw = kit.get("seo") if isinstance(kit.get("seo"), dict) else {}
+    seo_keywords = list(
+        dict.fromkeys(
+            [str(k).strip() for k in (seo_raw.get("primary_keywords") or []) if str(k or "").strip()]
+            + [str(k).strip() for k in (seo_raw.get("local_keywords") or []) if str(k or "").strip()]
+        )
+    )[:12]
+    faq_questions = [str(q).strip() for q in (seo_raw.get("questions") or []) if str(q or "").strip()][:6]
+
+    # Inspiration & Competitors (OSINT v2 BrandKit.inspiration + legacy fallback)
+    def _clean_str_list(raw: Any, limit: int = 8) -> list[str]:
+        if isinstance(raw, str):
+            return [raw.strip()] if raw.strip() else []
+        if not isinstance(raw, list):
+            return []
+        out: list[str] = []
+        seen: set[str] = set()
+        for item in raw:
+            s = str(item or "").strip()
+            if s and s.lower() not in seen:
+                seen.add(s.lower())
+                out.append(s)
+                if len(out) >= limit:
+                    break
+        return out
+
+    def _merge_str_lists(*lists: Any, limit: int = 8) -> list[str]:
+        merged: list[str] = []
+        seen: set[str] = set()
+        for raw in lists:
+            for s in _clean_str_list(raw, limit=limit * 2):
+                if s.lower() not in seen:
+                    seen.add(s.lower())
+                    merged.append(s)
+                    if len(merged) >= limit:
+                        return merged
+        return merged
+
+    insp_raw = kit.get("inspiration") if isinstance(kit.get("inspiration"), dict) else {}
+    comp_block = insp_raw.get("competition") if isinstance(insp_raw.get("competition"), dict) else {}
+    best_block = insp_raw.get("best_in_sector") if isinstance(insp_raw.get("best_in_sector"), dict) else {}
+    comp_insights = comp_block.get("insights") if isinstance(comp_block.get("insights"), dict) else {}
+    best_insights = best_block.get("insights") if isinstance(best_block.get("insights"), dict) else {}
+
+    global_gaps = _merge_str_lists(
+        comp_insights.get("gaps_opportunities"),
+        best_insights.get("gaps_opportunities"),
+        limit=6,
+    )
+
+    competitors: list[CompetitorItem] = []
+    raw_comps = comp_block.get("competitors") or kit.get("competitors") or kit.get("concurrents")
+    if isinstance(raw_comps, list):
+        for idx_c, c in enumerate(raw_comps[:8]):
+            if isinstance(c, dict) and c.get("name"):
+                strengths = _clean_str_list(c.get("strengths") or c.get("forces"), limit=5)
+                weaknesses = _clean_str_list(c.get("weaknesses") or c.get("faiblesses"), limit=5)
+                gap_val = str(c.get("gap_opportunity") or c.get("avantage") or "").strip()
+                if not gap_val and weaknesses:
+                    gap_val = " ; ".join(weaknesses[:2])
+                if not gap_val and global_gaps:
+                    gap_val = global_gaps[idx_c % len(global_gaps)]
+                if not gap_val:
+                    gap_val = "Aucune application mobile native identifiée."
+                competitors.append(
+                    CompetitorItem(
+                        name=str(c["name"]).strip(),
+                        distance_km=float(c["distance_km"]) if isinstance(c.get("distance_km"), (int, float)) else 1.0,
+                        rating=float(c["rating"]) if isinstance(c.get("rating"), (int, float)) else 4.2,
+                        has_app=bool(c.get("has_app", False)),
+                        strengths=strengths,
+                        gap_opportunity=gap_val,
+                        website=str(c.get("website") or "").strip() or None,
+                        match=str(c.get("match") or "").strip() or None,
+                        positioning=str(c.get("positioning") or "").strip() or None,
+                        weaknesses=weaknesses,
+                        price_level=str(c.get("price_level") or "").strip() or None,
+                        tone=str(c.get("tone") or "").strip() or None,
+                        site_features=_clean_str_list(c.get("site_features"), limit=6),
+                        standout=_clean_str_list(c.get("standout"), limit=5),
+                        rating_count=int(c["rating_count"]) if isinstance(c.get("rating_count"), int) else None,
+                    )
+                )
+
+    best_in_sector: list[OsintReferenceCompany] = []
+    raw_best = best_block.get("companies")
+    if isinstance(raw_best, list):
+        for b in raw_best[:5]:
+            if isinstance(b, dict) and b.get("name"):
+                best_in_sector.append(
+                    OsintReferenceCompany(
+                        name=str(b["name"]).strip(),
+                        website=str(b.get("website") or "").strip() or None,
+                        positioning=str(b.get("positioning") or "").strip() or None,
+                        tone=str(b.get("tone") or "").strip() or None,
+                        rating=float(b["rating"]) if isinstance(b.get("rating"), (int, float)) else None,
+                        standout=_clean_str_list(b.get("standout"), limit=6),
+                        site_features=_clean_str_list(b.get("site_features"), limit=6),
+                    )
+                )
+
+    adv_raw = insp_raw.get("advantages") if isinstance(insp_raw.get("advantages"), dict) else {}
+    unique_services = _clean_str_list(adv_raw.get("unique_services"), limit=6)
+    better_topics = [
+        str(a.get("topic") or "").strip()
+        for a in (adv_raw.get("better_than_competitors") if isinstance(adv_raw.get("better_than_competitors"), list) else [])
+        if isinstance(a, dict) and a.get("topic")
+    ]
+    advantages_to_highlight = _merge_str_lists(adv_raw.get("to_highlight"), better_topics, limit=8)
+    expected_features: list[OsintExpectedFeature] = []
+    for ef in (insp_raw.get("expected_features") if isinstance(insp_raw.get("expected_features"), list) else [])[:8]:
+        if isinstance(ef, dict) and ef.get("feature"):
+            expected_features.append(
+                OsintExpectedFeature(
+                    feature=str(ef["feature"]).strip(),
+                    why=str(ef.get("why") or "").strip() or None,
+                    priority=str(ef.get("priority") or "").strip() or None,
+                )
+            )
+
+    inspiration: OsintInspiration | None = None
+    if comp_block or best_block or insp_raw.get("notes") or advantages_to_highlight or expected_features:
+        summary_parts = [
+            str(comp_insights.get("summary") or "").strip(),
+            str(best_insights.get("summary") or "").strip(),
+        ]
+        summary_text = " ".join(p for p in summary_parts if p) or None
+        inspiration = OsintInspiration(
+            area=str(comp_block.get("area") or "").strip() or None,
+            summary=summary_text,
+            tone_of_voice=(
+                str(best_insights.get("tone_of_voice") or comp_insights.get("tone_of_voice") or "").strip()
+                or None
+            ),
+            price_positioning=(
+                str(comp_insights.get("price_positioning") or best_insights.get("price_positioning") or "").strip()
+                or None
+            ),
+            client_color_position=(
+                str(comp_insights.get("client_color_position") or best_insights.get("client_color_position") or "").strip()
+                or None
+            ),
+            common_services=_merge_str_lists(
+                comp_insights.get("common_services"), best_insights.get("common_services"), limit=8
+            ),
+            services_missing_for_client=_merge_str_lists(
+                comp_insights.get("services_missing_for_client"),
+                best_insights.get("services_missing_for_client"),
+                limit=6,
+            ),
+            typical_site_sections=_merge_str_lists(
+                comp_insights.get("typical_site_sections"),
+                best_insights.get("typical_site_sections"),
+                limit=8,
+            ),
+            design_trends=_merge_str_lists(
+                best_insights.get("design_trends"), comp_insights.get("design_trends"), limit=6
+            ),
+            differentiators=_merge_str_lists(
+                comp_insights.get("differentiators"), best_insights.get("differentiators"), limit=6
+            ),
+            gaps_opportunities=global_gaps,
+            recommendations=_merge_str_lists(
+                best_insights.get("recommendations"), comp_insights.get("recommendations"), limit=8
+            ),
+            font_trends=_merge_str_lists(
+                best_insights.get("font_trends"), comp_insights.get("font_trends"), limit=6
+            ),
+            best_in_sector=best_in_sector,
+            unique_services=unique_services,
+            advantages_to_highlight=advantages_to_highlight,
+            expected_features=expected_features,
+            notes=str(insp_raw.get("notes") or "").strip() or None,
+        )
 
     sector_hint = _infer_sector_from_text(
         " ".join(x for x in [business_name, tagline or "", description or "", " ".join(services_text_parts)] if x)
@@ -816,6 +1094,22 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
         notes_parts.append("Conflits détectés : " + " ; ".join(str(c) for c in conflicts if c))
     raw_notes = " | ".join(p for p in notes_parts if p) or description
 
+    # Media videos (OSINT v3 media.videos)
+    media_videos: list[OsintVideo] = []
+    raw_videos = media.get("videos") if isinstance(media.get("videos"), list) else []
+    for vid in raw_videos[:5]:
+        if isinstance(vid, dict) and vid.get("url"):
+            vurl = str(vid["url"]).strip()
+            if vurl.startswith(("http://", "https://")):
+                media_videos.append(
+                    OsintVideo(
+                        url=vurl,
+                        title=str(vid.get("title") or "").strip() or None,
+                        thumbnail=str(vid.get("thumbnail") or "").strip() or None,
+                        description=str(vid.get("description") or "").strip() or None,
+                    )
+                )
+
     return OsintBundle(
         bundle_id=f"osint_bk_{uuid4().hex[:8]}",
         business_name=business_name,
@@ -827,15 +1121,8 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
         has_online_presence=bool(website_url or social_links or media_photos),
         facts=facts,
         reviews=reviews,
-        open_data_corsica=[
-            OpenDataItem(
-                dataset="data.corsica — Mobilité & Tourisme Corse",
-                title=f"Contexte territorial — {city} ({department})",
-                insight="Enrichissement automatique Open Data Corsica appliqué au dossier BrandKit.",
-                source_url="https://data.corsica/explore/",
-            )
-        ],
-        competitors=[],
+        open_data_corsica=[],
+        competitors=competitors,
         raw_notes=raw_notes,
         prompt_injection_flags=[],
         logo_url=logo_url,
@@ -843,7 +1130,22 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
         brand_colors=brand_colors,
         brand_fonts=brand_fonts,
         media_photos=media_photos,
+        media_videos=media_videos,
         social_links=social_links,
+        services_detail=services_detail,
+        scraped_articles=scraped_articles,
+        portfolio_items=portfolio_items,
+        osint_events=osint_events,
+        seasonality=seasonality,
+        audience_targets=audience_targets,
+        service_area=service_area,
+        visual_mood=visual_mood,
+        photo_style=photo_style,
+        review_merits=review_merits,
+        best_quotes=best_quotes,
+        seo_keywords=seo_keywords,
+        faq_questions=faq_questions,
+        inspiration=inspiration,
     )
 
 
@@ -873,7 +1175,7 @@ async def fetch_osint_brandkit(
             body["image_mime"] = media_mime_type
 
     try:
-        async with httpx.AsyncClient(timeout=95.0) as client:
+        async with httpx.AsyncClient(timeout=300.0) as client:
             resp = await client.post(f"{base}/api/v1/brandkit", json=body, headers=headers)
             if resp.status_code != 200:
                 logger.warning("OSINT BrandKit API returned HTTP %s", resp.status_code)
@@ -1053,14 +1355,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
         has_online_presence=bool(website_url or root.get("has_online_presence", False)),
         facts=facts,
         reviews=reviews,
-        open_data_corsica=[
-            OpenDataItem(
-                dataset="data.corsica — Mobilité & Tourisme Corse",
-                title=f"Contexte territorial — {city} ({department})",
-                insight="Enrichissement automatique Open Data Corsica appliqué au dossier importé.",
-                source_url="https://data.corsica/explore/",
-            )
-        ],
+        open_data_corsica=[],
         competitors=[
             CompetitorItem(
                 name=f"Concurrent local ({city})",

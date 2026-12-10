@@ -7,17 +7,27 @@ import {
   Briefcase,
   Check,
   Copy,
+  FileCheck2,
   Printer,
   QrCode,
   Store,
   X,
 } from "lucide-react";
-import type { LaunchKit } from "@/types/studio";
+import type {
+  FactItem,
+  LaunchKit,
+  OsintBundle,
+  TelemetrySummary,
+} from "@/types/studio";
 
 interface LaunchKitModalProps {
   open: boolean;
   appName: string;
   launchKit: LaunchKit;
+  previewUrl?: string | null;
+  telemetry?: TelemetrySummary;
+  facts?: FactItem[];
+  osintBundle?: OsintBundle | null;
   onClose: () => void;
 }
 
@@ -25,12 +35,18 @@ export function LaunchKitModal({
   open,
   appName,
   launchKit,
+  previewUrl,
+  telemetry,
+  facts = [],
+  osintBundle,
   onClose,
 }: LaunchKitModalProps) {
-  const [tab, setTab] = useState<"qr" | "aso" | "push" | "pitch">("qr");
+  const [tab, setTab] = useState<"qr" | "aso" | "push" | "pitch" | "transparency">("qr");
   const [copied, setCopied] = useState(false);
 
   if (!open) return null;
+
+  const qrTarget = previewUrl || launchKit.vitrine_qr_url;
 
   const handleCopy = async (text: string) => {
     try {
@@ -72,6 +88,7 @@ export function LaunchKitModal({
             { id: "aso", label: "App Store ASO", icon: Store },
             { id: "push", label: `Pushs (${launchKit.push_campaigns.length})`, icon: Bell },
             { id: "pitch", label: "Pitch Agence", icon: Briefcase },
+            { id: "transparency", label: "Sources & Coût", icon: FileCheck2 },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -111,14 +128,16 @@ export function LaunchKitModal({
                 </p>
                 <div className="my-5 rounded-2xl border border-gb-border bg-white p-4">
                   <QRCodeSVG
-                    value={launchKit.vitrine_qr_url}
-                    size={180}
+                    value={qrTarget}
+                    size={216}
+                    level="L"
+                    includeMargin
                     fgColor="#1C2A39"
                     bgColor="#FFFFFF"
                   />
                 </div>
                 <p className="text-[11px] font-medium text-gb-ink-subtle">
-                  Propulsé par GoodBarber · {launchKit.vitrine_qr_url}
+                  Propulsé par GoodBarber · {qrTarget}
                 </p>
               </div>
 
@@ -222,6 +241,105 @@ export function LaunchKitModal({
                   <>
                     <Copy className="h-3.5 w-3.5" />
                     <span>Copier le pitch</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+          {tab === "transparency" && (
+            <div className="space-y-4">
+              {telemetry && (
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-gb-border bg-gb-canvas/50 p-3.5">
+                    <p className="text-[11px] font-semibold uppercase text-gb-ink-subtle">
+                      Temps de génération
+                    </p>
+                    <p className="mt-1 font-heading text-lg font-bold text-gb-ink">
+                      {(telemetry.generation_duration_ms / 1000).toFixed(1).replace(".", ",")} s
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-gb-border bg-gb-canvas/50 p-3.5">
+                    <p className="text-[11px] font-semibold uppercase text-gb-ink-subtle">
+                      Tokens (in / out)
+                    </p>
+                    <p className="mt-1 font-heading text-lg font-bold text-gb-ink">
+                      {telemetry.total_input_tokens.toLocaleString("fr-FR")} /{" "}
+                      {telemetry.total_output_tokens.toLocaleString("fr-FR")}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-gb-border bg-gb-canvas/50 p-3.5">
+                    <p className="text-[11px] font-semibold uppercase text-gb-ink-subtle">
+                      Coût estimé
+                    </p>
+                    <p className="mt-1 font-heading text-lg font-bold text-gb-ink">
+                      {telemetry.estimated_cost_eur < 0.01
+                        ? "< 0,01 €"
+                        : `${telemetry.estimated_cost_eur.toFixed(4).replace(".", ",")} €`}
+                    </p>
+                    <p className="text-[11px] text-gb-ink-subtle">
+                      Modèles : {telemetry.models_used.join(", ") || "—"}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-gb-border bg-white p-4">
+                <p className="text-[11px] font-semibold uppercase text-gb-ink-subtle">
+                  Traçabilité des données ({facts.length} éléments)
+                </p>
+                <div className="mt-2.5 divide-y divide-gb-border/60">
+                  {facts.map((f) => (
+                    <div key={f.id} className="flex items-start justify-between gap-3 py-2 text-xs">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-gb-ink">{f.label}</p>
+                        <p className="truncate text-gb-ink-muted">{f.value}</p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                          f.origin === "collected"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : f.origin === "validated"
+                              ? "bg-gb-ink/8 text-gb-ink"
+                              : "bg-gb-peach-card text-gb-coral-text"
+                        }`}
+                      >
+                        {f.origin === "collected"
+                          ? `Collecté · ${f.source}`
+                          : f.origin === "validated"
+                            ? "Validé client"
+                            : "Généré IA"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const lines = [
+                    `# Synthèse ${appName}`,
+                    telemetry
+                      ? `- Temps : ${(telemetry.generation_duration_ms / 1000).toFixed(1)} s | Tokens : ${telemetry.total_input_tokens + telemetry.total_output_tokens} | Coût : ~${telemetry.estimated_cost_eur.toFixed(4)} €`
+                      : "",
+                    osintBundle?.website_url ? `- Site source : ${osintBundle.website_url}` : "",
+                    "",
+                    "## Données & Origine",
+                    ...facts.map((f) => `- **${f.label}** (${f.origin} — ${f.source}) : ${f.value}`),
+                  ].filter(Boolean);
+                  handleCopy(lines.join("\n"));
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-gb-border bg-white px-4 py-2 text-xs font-semibold text-gb-ink hover:border-gb-primary"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-gb-success" />
+                    <span>Copié</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copier la synthèse (Markdown)</span>
                   </>
                 )}
               </button>

@@ -124,9 +124,18 @@ function Reveal({ i, children, className = "" }: { i: number; children: React.Re
 /* ============================================================================
  * STEP 1: Analysis
  * ========================================================================== */
-export function StepAnalysisPanel({ session }: { session: SessionState }) {
+export function StepAnalysisPanel({
+  session,
+  notifyEnabled = false,
+  onRequestNotify,
+}: {
+  session: SessionState;
+  notifyEnabled?: boolean;
+  onRequestNotify?: () => void;
+}) {
   const steps = session.timeline;
   const name = session.osint_bundle?.business_name;
+  const stillRunning = session.phase === "analyzing" || !session.blueprint;
 
   return (
     <PanelShell
@@ -182,7 +191,37 @@ export function StepAnalysisPanel({ session }: { session: SessionState }) {
           </div>
         )}
       </div>
+
+      {stillRunning && (
+        <AsyncNotifyBanner notifyEnabled={notifyEnabled} onRequestNotify={onRequestNotify} />
+      )}
     </PanelShell>
+  );
+}
+
+function AsyncNotifyBanner({
+  notifyEnabled,
+  onRequestNotify,
+}: {
+  notifyEnabled: boolean;
+  onRequestNotify?: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-gb-line bg-white px-5 py-3.5 text-sm text-gb-ink-muted">
+      <p className="min-w-0 flex-1">
+        Nous travaillons en arrière-plan : vous pouvez changer d&apos;onglet et faire autre chose (laissez simplement cet onglet ouvert) — nous vous préviendrons dès que c&apos;est prêt.
+      </p>
+      {onRequestNotify && (
+        <button
+          type="button"
+          onClick={onRequestNotify}
+          disabled={notifyEnabled}
+          className="shrink-0 text-xs font-semibold text-gb-coral-text hover:underline disabled:text-gb-ink-subtle disabled:no-underline"
+        >
+          {notifyEnabled ? "✓ Notification activée" : "Me prévenir"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -198,6 +237,19 @@ export function StepVerificationPanel({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [editingFactId, setEditingFactId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState("");
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLogoFile = (file: File | undefined) => {
+    if (!file || file.size > 5 * 1024 * 1024) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+      if (!match) return;
+      onResolve({ logo_mime_type: match[1], logo_base64: match[2] });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const { contradictions, interview_questions, blueprint } = session;
   const hasQuestions = contradictions.length > 0 || interview_questions.length > 0;
@@ -304,7 +356,43 @@ export function StepVerificationPanel({
           <Card className="divide-y divide-gb-line">
             <div className="flex items-center gap-3 px-5 py-4">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-gb-ink-subtle">Accroche</p>
+                <p className="text-[13px] text-gb-ink-subtle">Logo</p>
+                {session.osint_bundle?.logo_url ? (
+                  <div className="mt-1.5 flex items-center gap-3">
+                    <img
+                      src={session.osint_bundle.logo_url}
+                      alt={`Logo ${blueprint.app_name}`}
+                      className="h-10 max-w-[140px] rounded-lg border border-gb-line bg-white px-2 py-1 object-contain"
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-0.5 text-[15px] text-gb-ink-muted">Aucun logo importé</p>
+                )}
+              </div>
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                className="hidden"
+                onChange={(e) => {
+                  handleLogoFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => logoInputRef.current?.click()}
+                className="shrink-0 text-sm font-semibold text-gb-coral-text hover:underline disabled:opacity-50"
+              >
+                {session.osint_bundle?.logo_url ? "Changer" : "Importer un logo"}
+              </button>
+            </div>
+            <div className="flex items-center gap-3 px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] text-gb-ink-subtle">
+                  Accroche <span className="text-[#9AA3B2]">· Proposition</span>
+                </p>
                 <p className="mt-0.5 text-[16px] font-medium text-gb-ink">{blueprint.tagline}</p>
               </div>
               <button
@@ -321,7 +409,16 @@ export function StepVerificationPanel({
               return (
                 <div key={fact.id} className="flex items-center gap-3 px-5 py-4">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] text-gb-ink-subtle">{fact.label}</p>
+                    <p className="text-[13px] text-gb-ink-subtle">
+                      {fact.label}
+                      {fact.origin === "collected" && fact.source ? (
+                        <span className="text-[#9AA3B2]"> · {fact.source}</span>
+                      ) : fact.origin === "validated" ? (
+                        <span className="text-[#9AA3B2]"> · Modifié</span>
+                      ) : fact.origin === "generated" ? (
+                        <span className="text-[#9AA3B2]"> · Suggestion</span>
+                      ) : null}
+                    </p>
                     {isEditing ? (
                       <form
                         onSubmit={(e) => {
@@ -776,12 +873,16 @@ export function StepBuildPanel({
   onBuild,
   onResume,
   onOpenLaunchKit,
+  notifyEnabled = false,
+  onRequestNotify,
 }: {
   session: SessionState;
   isBusy: boolean;
   onBuild: () => void;
   onResume: () => void;
   onOpenLaunchKit: () => void;
+  notifyEnabled?: boolean;
+  onRequestNotify?: () => void;
 }) {
   const running = session.agent_status === "running" && session.agent_task === "build";
   const appName = session.goodbarber_config.app_title || "votre app GoodBarber";
@@ -855,9 +956,70 @@ export function StepBuildPanel({
         </Card>
       )}
 
+      {running && (
+        <AsyncNotifyBanner notifyEnabled={notifyEnabled} onRequestNotify={onRequestNotify} />
+      )}
+
       <BuildMilestones session={session} />
+      <TransparencySummary session={session} />
       <AgentSteps session={session} />
     </PanelShell>
+  );
+}
+
+function TransparencySummary({ session }: { session: SessionState }) {
+  const { telemetry, blueprint, osint_bundle } = session;
+  const facts = blueprint?.facts ?? osint_bundle?.facts ?? [];
+  const collectedCount = facts.filter((f) => f.origin === "collected").length;
+  const generatedCount = facts.filter((f) => f.origin === "generated").length;
+  const validatedCount = facts.filter((f) => f.origin === "validated").length;
+
+  const sources = Array.from(
+    new Set(
+      [
+        ...facts.map((f) => f.source).filter(Boolean),
+        osint_bundle?.website_url ? `Site officiel (${osint_bundle.website_url})` : null,
+        osint_bundle?.reviews?.length ? `${osint_bundle.reviews.length} avis publics` : null,
+        osint_bundle?.competitors?.length
+          ? `${osint_bundle.competitors.length} concurrents analysés`
+          : null,
+        osint_bundle?.inspiration?.best_in_sector?.length
+          ? `${osint_bundle.inspiration.best_in_sector.length} références secteur`
+          : null,
+      ].filter((s): s is string => Boolean(s))
+    )
+  );
+
+  const durationSec = (telemetry.generation_duration_ms / 1000).toFixed(1).replace(".", ",");
+  const totalTokens = telemetry.total_input_tokens + telemetry.total_output_tokens;
+  const costLabel =
+    telemetry.estimated_cost_eur < 0.01
+      ? "< 0,01 €"
+      : `${telemetry.estimated_cost_eur.toFixed(4).replace(".", ",")} €`;
+
+  return (
+    <details className="rounded-[20px] border border-gb-line bg-white px-5 py-3.5 text-xs text-gb-ink-muted">
+      <summary className="cursor-pointer list-none font-medium text-gb-ink-subtle hover:text-gb-ink [&::-webkit-details-marker]:hidden">
+        Sources et coût · {durationSec} s · {costLabel}
+      </summary>
+      <div className="mt-3 space-y-2 border-t border-gb-line pt-3">
+        <p>
+          <span className="font-medium text-gb-ink">Durée :</span> {durationSec} s ·{" "}
+          <span className="font-medium text-gb-ink">Coût estimé :</span> {costLabel} (
+          {totalTokens.toLocaleString("fr-FR")} tokens)
+        </p>
+        <p>
+          <span className="font-medium text-gb-ink">Origine des données :</span> {collectedCount} collecté
+          {collectedCount > 1 ? "s" : ""}, {validatedCount} validé{validatedCount > 1 ? "s" : ""},{" "}
+          {generatedCount} proposé{generatedCount > 1 ? "s" : ""}
+        </p>
+        {sources.length > 0 && (
+          <p>
+            <span className="font-medium text-gb-ink">Sources :</span> {sources.slice(0, 8).join(" · ")}
+          </p>
+        )}
+      </div>
+    </details>
   );
 }
 

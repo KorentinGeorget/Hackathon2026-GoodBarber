@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
 import re
@@ -9,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
@@ -105,6 +106,20 @@ class SessionRuntime:
 
 logger = logging.getLogger("atelier.agent")
 SESSIONS: dict[str, SessionRuntime] = {}
+MEDIA_FILES: dict[str, tuple[bytes, str]] = {}
+
+
+def _store_logo_base64(b64_raw: str, mime_type: str | None) -> tuple[str, str]:
+    """Decode base64/data-URI logo, store in MEDIA_FILES, return (media_id, data_uri)."""
+    mime = (mime_type or "image/png").strip()
+    raw_str = b64_raw.strip()
+    if raw_str.startswith("data:"):
+        head, _, raw_str = raw_str.partition(",")
+        mime = head[5:].split(";")[0] or mime
+    data = base64.b64decode(raw_str, validate=False)
+    media_id = f"logo_{uuid4().hex[:10]}"
+    MEDIA_FILES[media_id] = (data, mime)
+    return media_id, f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
 
 
 # --- Request Models ---
@@ -126,6 +141,9 @@ class CreateSessionRequest(BaseModel):
     media_filename: str | None = None
     audio_base64: str | None = None
     audio_mime_type: str | None = None
+    logo_url: str | None = None
+    logo_base64: str | None = None
+    logo_mime_type: str | None = None
     attachments: list[AttachmentItem] | None = None
 
 
@@ -159,6 +177,9 @@ class ResolveSessionRequest(BaseModel):
     section_order: list[str] | None = None
     section_titles: dict[str, str] | None = None
     approach: str | None = None
+    logo_url: str | None = None
+    logo_base64: str | None = None
+    logo_mime_type: str | None = None
 
 
 class RegenerateRequest(BaseModel):
@@ -258,6 +279,16 @@ async def _run_session_pipeline(
                 query=req.query,
                 url=extracted_url,
             )
+
+        # Apply explicit user-provided logo (takes priority over OSINT logo)
+        if req.logo_url and req.logo_url.strip().startswith(("https://", "http://", "data:image/")):
+            bundle.logo_url = req.logo_url.strip()
+        elif req.logo_base64 and req.logo_base64.strip():
+            try:
+                _, data_uri = _store_logo_base64(req.logo_base64, req.logo_mime_type)
+                bundle.logo_url = data_uri
+            except Exception:
+                pass
 
         # 2. Multimodal intake + Anti prompt-injection sanitation
         intake_attachments = [a.model_dump() for a in req.attachments] if req.attachments else []
@@ -421,6 +452,15 @@ async def health() -> dict[str, Any]:
         "gemini_mode": settings.gemini_mode,
         "default_dry_run": settings.default_dry_run,
     }
+
+
+@app.get("/api/v1/media/{media_id}")
+async def get_media_file(media_id: str) -> Response:
+    item = MEDIA_FILES.get(media_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Média introuvable")
+    data, mime = item
+    return Response(content=data, media_type=mime, headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/api/v1/demos")
@@ -590,6 +630,16 @@ async def resolve_session(
     if req.approach is not None and req.approach.strip():
         state.approach = req.approach.strip()
 
+    if state.osint_bundle:
+        if req.logo_url and req.logo_url.strip().startswith(("https://", "http://", "data:image/")):
+            state.osint_bundle.logo_url = req.logo_url.strip()
+        elif req.logo_base64 and req.logo_base64.strip():
+            try:
+                _, data_uri = _store_logo_base64(req.logo_base64, req.logo_mime_type)
+                state.osint_bundle.logo_url = data_uri
+            except Exception:
+                pass
+
     if req.section_order and state.blueprint:
         rank = {sid: i for i, sid in enumerate(req.section_order)}
         # Unknown ids keep their relative order after the ones the client sent.
@@ -740,8 +790,10 @@ async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], mes
         else:
             state.agent_milestones.append(item)
 
+    from time import perf_counter
     from google.genai import types
 
+    t0 = perf_counter()
     webzine_id = state.goodbarber_config.webzine_id or ""
     final_status: Literal["done", "failed"] = "done"
     built_ok = False
@@ -799,6 +851,11 @@ async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], mes
         if ms.status == "running":
             ms.status = "failed" if final_status == "failed" else "done"
 
+    elapsed_ms = int((perf_counter() - t0) * 1000)
+    state.telemetry.generation_duration_ms += elapsed_ms
+    if settings.gemini_architect_model and settings.gemini_architect_model not in state.telemetry.models_used:
+        state.telemetry.models_used.append(settings.gemini_architect_model)
+
     try:
         state.preview_url, state.preview_expires_at = await fetch_preview(webzine_id)
     except Exception:
@@ -848,6 +905,24 @@ async def build_app(session_id: str, resume: bool = False) -> SessionState:
     if not rt.state.blueprint:
         raise HTTPException(status_code=400, detail="L'analyse n'est pas terminée.")
     _start_agent(rt, "build", resume=resume)
+    return rt.state
+
+
+@app.post("/api/v1/sessions/{session_id}/preview/refresh", response_model=SessionState)
+async def refresh_session_preview(session_id: str) -> SessionState:
+    rt = SESSIONS.get(session_id)
+    if not rt:
+        raise HTTPException(status_code=404, detail="Session introuvable.")
+    webzine_id = rt.state.goodbarber_config.webzine_id or ""
+    if not webzine_id or not is_connected():
+        raise HTTPException(status_code=400, detail="GoodBarber MCP non connecté.")
+    try:
+        url, expires_at = await fetch_preview(webzine_id)
+        if url:
+            rt.state.preview_url = url
+            rt.state.preview_expires_at = expires_at
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"Impossible d'actualiser l'aperçu : {exc}") from exc
     return rt.state
 
 
