@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+openai
+httpx
+pydantic>=2
+python-dotenv
+pillow
+crawl4ai
+yt-dlp
+numpy
+vtracer>=1.0
