@@ -240,6 +240,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 | 2026-12-11 | Claude Code | Démo GH retouchée : analyse accélérée (~4 s à l'écran), Informations gardées longues, palettes/approche raccourcies ; le chat montre une autre retouche (« Devis gratuit sous 48 h » sur le bouton d'accueil, testé 15 s). Ajouter une page FAQ par le chat crée une page vide : ne pas la montrer. Démo 1 min 49. | deck `vite build` 0 err. |
 | 2026-12-11 | Claude Code | Trailer : son baissé (master -18 LUFS au lieu de -14) et fondu de fin (musique coupée en fondu 20,6-22,6 s avant sa relance à 22,5 s, fondu général quadratique dès 20,6 s) pour laisser l'orateur enchaîner. Seul l'audio est remixé (`render_trailer._mix_audio`), image inchangée. | niveaux mesurés : décroissance régulière de 20,5 s au silence vers 23,5 s. |
 | 2026-12-11 | Claude Code | Slide QR : composition centrée (`justify-center gap-24`), le QR n'est plus collé au bord droit. | capture 1920×1080 vérifiée. |
+| 2026-12-11 | Claude Code | Démo GH : saisie de la phrase « Mettre en avant l'intervention rapide en Balagne » coupée (l'app ne la reprend pas mot pour mot), retirée aussi du script d'enregistrement. L'app GoodBarber n'a pas été reconstruite. Démo 1 min 42. | coupe vérifiée image par image. |
 
 
 ---

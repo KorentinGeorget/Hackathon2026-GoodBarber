@@ -379,20 +379,15 @@ def _record_one(
             page.wait_for_timeout(1500)
         print("  [INTERACTION] Charte officielle (#8C2F3F) selected", flush=True)
         page.wait_for_timeout(1500)
-        # The build brief: readable, and the user may rewrite it (the agent follows this text).
+        # The build brief: readable, and the user may rewrite it (said orally).
         page.evaluate("document.querySelector('#approach')?.scrollIntoView({behavior: 'smooth', block: 'center'})")
         page.wait_for_timeout(2500)
         brief = page.locator("#approach")
         for top in (220, 440):
             brief.evaluate("(el, y) => el.scrollTo({top: y, behavior: 'smooth'})", top)
             page.wait_for_timeout(1500)
-        brief.click()
-        page.keyboard.press("Control+End")
-        page.keyboard.type("\nMettre en avant l'intervention rapide en Balagne.", delay=55)
-        page.wait_for_timeout(2500)
-        page.locator("#brief-title").click()  # blur saves the edited brief
-        page.wait_for_timeout(1500)
-        print("  [INTERACTION] Brief read and edited", flush=True)
+        # No typed line here: the agent does not show such a sentence word for word, so the demo would promise too much.
+        print("  [INTERACTION] Brief read", flush=True)
     else:
         _smooth_scroll(page, [360, 720])
     mark("step_approche")
