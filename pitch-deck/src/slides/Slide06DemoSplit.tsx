@@ -74,7 +74,7 @@ export function Slide06DemoSplit({ step }: Props) {
               key="cf-laptop"
               layoutId="hero-device"
               transition={MAGIC}
-              className="relative w-[86vw] max-w-[1020px]"
+              className="relative w-[min(94vw,calc((100vh-170px)*1.6))]"
             >
               <MacBookFrame accentRing="ring-[#252B6A]/50">
                 <video
@@ -86,7 +86,7 @@ export function Slide06DemoSplit({ step }: Props) {
                   muted
                   playsInline
                   loop
-                  className="w-full max-h-[540px] object-contain"
+                  className="block w-full h-auto"
                 />
               </MacBookFrame>
             </motion.div>
@@ -95,7 +95,7 @@ export function Slide06DemoSplit({ step }: Props) {
               key="compare-previews"
               layoutId="hero-device"
               transition={MAGIC}
-              className="w-[92vw] max-w-[1220px] flex flex-col gap-3"
+              className="w-[min(94vw,calc((100vh-200px)*1.778))] flex flex-col gap-3"
             >
               <div className="rounded-3xl overflow-hidden bg-[#141E2B] shadow-2xl">
                 <video
@@ -107,10 +107,10 @@ export function Slide06DemoSplit({ step }: Props) {
                   muted
                   playsInline
                   loop
-                  className="w-full max-h-[530px] object-contain"
+                  className="block w-full h-auto"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-6 text-center text-sm font-bold text-[#1C2A39]">
+              <div className="mx-auto grid w-[61%] grid-cols-2 gap-6 text-center text-sm font-bold text-[#1C2A39]">
                 <div>GH Maçonnerie · Artisan BTP · #8C2F3F</div>
                 <div>Corsica Ferries · Grande marque · #252B6A &amp; #FFED00</div>
               </div>

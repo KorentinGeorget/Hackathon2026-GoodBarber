@@ -270,6 +270,12 @@ def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
             # keep the dark anchor as primary and preserve the vivid bright color as accent.
             raw_primary = dark_brand[0]
             raw_dark = dark_brand[1] if len(dark_brand) >= 2 else _darken_hex(raw_primary, 0.70)
+            # Pure black/grey text and pure white pages read as a template: write in the brand's own dark
+            # colour (Corsica Ferries navy, like its site) on a whisper of it.
+            if _chroma(ink_1) <= 6 and compute_wcag_contrast_ratio(raw_primary, bg_1) >= 7.0:
+                ink_1 = raw_primary
+            if bg_1 == "#FFFFFF":
+                bg_1 = _rgb_to_hex(*(round(255 - (255 - v) * 0.05) for v in _hex_to_rgb(raw_primary)))
             before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
             uplifted_1, after_1 = ensure_wcag_aa(raw_primary, "#FFFFFF", target_ratio=4.8)
             dark_1, _ = ensure_wcag_aa(raw_dark, "#FFFFFF", target_ratio=6.0)

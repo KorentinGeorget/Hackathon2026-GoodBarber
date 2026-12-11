@@ -208,16 +208,19 @@ def _make_preview_comparison(left_mp4: pathlib.Path, right_mp4: pathlib.Path, ou
     d1 = _ffprobe_duration(left_mp4) - skip
     d2 = _ffprobe_duration(right_mp4) - skip
     target_d = min(max(d1, d2), 18.0)
+    # Crop each 1440x900 walkthrough to its phone (x 520-920 in the preview page) so both apps fill the frame.
+    # shortcut: the crop assumes GoodBarber's preview page layout at 1440x900; re-measure if it changes.
+    phone = "crop=420:900:510:0,scale=-2:1000:flags=lanczos,tpad=stop_mode=clone:stop_duration=25"
     fc = (
         f"color=c=#1C2A39:s=1920x1080:d={target_d:.2f}:r=30[bg];"
-        f"color=c=#8C2F3F:s=910x10:d={target_d:.2f}:r=30[lbar];"
-        f"color=c=#FFED00:s=910x10:d={target_d:.2f}:r=30[rbar];"
-        f"[0:v]scale=910:570:flags=lanczos,tpad=stop_mode=clone:stop_duration=25[lv];"
-        f"[1:v]scale=910:570:flags=lanczos,tpad=stop_mode=clone:stop_duration=25[rv];"
-        f"[bg][lbar]overlay=35:230:shortest=1[b1];"
-        f"[b1][rbar]overlay=975:230:shortest=1[b2];"
-        f"[b2][lv]overlay=35:240:shortest=1[b3];"
-        f"[b3][rv]overlay=975:240:shortest=1,trim=duration={target_d:.2f}[vout]"
+        f"color=c=#8C2F3F:s=466x10:d={target_d:.2f}:r=30[lbar];"
+        f"color=c=#FFED00:s=466x10:d={target_d:.2f}:r=30[rbar];"
+        f"[0:v]{phone}[lv];"
+        f"[1:v]{phone}[rv];"
+        f"[bg][lbar]overlay=434:26:shortest=1[b1];"
+        f"[b1][rbar]overlay=1020:26:shortest=1[b2];"
+        f"[b2][lv]overlay=434:46:shortest=1[b3];"
+        f"[b3][rv]overlay=1020:46:shortest=1,trim=duration={target_d:.2f}[vout]"
     )
     _run_ffmpeg([
         "-ss", f"{skip}", "-i", str(left_mp4),
@@ -429,6 +432,7 @@ def _record_one(
 def main() -> None:
     import sys
     gh_only = "--gh-only" in sys.argv
+    cf_only = "--cf-only" in sys.argv
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
     gh_prev_mp4 = VIDEO_DIR / "preview-gh-walkthrough.mp4"
@@ -443,7 +447,7 @@ def main() -> None:
             existing_urls = {}
 
     with sync_playwright() as pw:
-        gh_url = _record_one(
+        gh_url = existing_urls.get("gh_maconnerie_url") if cf_only else _record_one(
             pw,
             "GH Maçonnerie",
             VIDEO_DIR / "demo-gh-maconnerie.mp4",

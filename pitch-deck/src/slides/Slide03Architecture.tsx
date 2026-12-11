@@ -1,15 +1,24 @@
 import { motion } from "framer-motion";
-import { Upload, Search, UserCheck, Smartphone } from "lucide-react";
+import { Upload, Search, UserCheck, Smartphone, Type, Link2, Camera, FileText, Mic } from "lucide-react";
 
 interface Props {
   step: number; // 0 = title, 1 = clean 4-node flow diagram, 2 = hybrid split
 }
 
 const NODES = [
-  { icon: Upload, title: "Entrée libre", sub: "Nom, photo, PDF ou voix" },
+  { icon: Upload, title: "Entrée libre", sub: "Un seul indice suffit : le studio trouve le reste." },
   { icon: Search, title: "Collecte publique", sub: "Au-delà du site : avis, concurrents & Open Data" },
   { icon: UserCheck, title: "Validation humaine", sub: "L'IA propose, l'humain vérifie & corrige" },
   { icon: Smartphone, title: "Création GoodBarber", sub: "Design, contenus & retouches" },
+];
+
+// What the merchant can drop in: any one of these starts the whole build.
+const INPUTS = [
+  { icon: Type, label: "« Corsica Ferries »" },
+  { icon: Link2, label: "corsicaferries.com" },
+  { icon: Camera, label: "Carte de visite" },
+  { icon: FileText, label: "Menu PDF" },
+  { icon: Mic, label: "Dictée vocale" },
 ];
 
 export function Slide03Architecture({ step }: Props) {
@@ -75,7 +84,26 @@ export function Slide03Architecture({ step }: Props) {
                   <Icon className="h-10 w-10" strokeWidth={1.8} />
                 </div>
                 <h3 className="font-display text-2xl font-extrabold text-[#1C2A39] mt-6">{n.title}</h3>
-                <p className="text-base text-[#556476] mt-2 max-w-[220px]">{n.sub}</p>
+                <p className={`mt-2 max-w-[240px] ${idx === 0 ? "text-lg font-bold text-[#E8505A]" : "text-base text-[#556476]"}`}>{n.sub}</p>
+                {idx === 0 && (
+                  <div className="mt-4 flex max-w-[300px] flex-wrap justify-center gap-2">
+                    {INPUTS.map((input, i) => {
+                      const InputIcon = input.icon;
+                      return (
+                        <motion.span
+                          key={input.label}
+                          initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                          animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 10, scale: visible ? 1 : 0.9 }}
+                          transition={{ duration: 0.35, delay: visible ? 0.5 + i * 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E9E2D9] bg-white px-3 py-1.5 text-sm font-semibold text-[#1C2A39] shadow-sm"
+                        >
+                          <InputIcon className="h-3.5 w-3.5 text-[#E8505A]" strokeWidth={2.2} />
+                          {input.label}
+                        </motion.span>
+                      );
+                    })}
+                  </div>
+                )}
               </motion.div>
             );
           })}

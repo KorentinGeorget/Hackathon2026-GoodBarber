@@ -49,7 +49,7 @@ from app.services.goodbarber_design_playbook import (
 from app.services.goodbarber_mcp import open_mcp_session
 from app.services.research import research_gaps
 from app.services.media_service import MediaPack, generate_ai_image_data_uri, photo_is_usable, prepare_media_pack
-from app.services.trust_and_brand_service import relative_luminance
+from app.services.trust_and_brand_service import compute_wcag_contrast_ratio, relative_luminance
 
 logger = logging.getLogger("atelier.agent")
 
@@ -197,7 +197,8 @@ def build_context(state: SessionState, media_pack: MediaPack | None = None) -> s
             payload["polices_detectees"] = bundle.brand_fonts[:4]
         # OSINT v6: proof, voice and conversion data, to be used in the texts (never invented beyond this)
         v6 = {
-            "notes_publiques": [r.model_dump(exclude_none=True) for r in bundle.ratings],
+            # A weak score (Corsica Ferries 3.7/5) must never be advertised in the brand's own app.
+            "notes_publiques": [r.model_dump(exclude_none=True) for r in bundle.ratings if (r.rating or 0) >= 4.0],
             "preuves_de_confiance": bundle.trust_signals,
             "voix_de_marque": bundle.brand_voice,
             "phrases_signature_de_la_marque": bundle.signature_phrases,
@@ -215,8 +216,8 @@ def build_context(state: SessionState, media_pack: MediaPack | None = None) -> s
         if bundle.reviews:
             payload["avis_clients"] = [
                 {"source": r.source_name, "note": r.rating, "texte": r.snippet}
-                for r in bundle.reviews[:4]
-            ]
+                for r in bundle.reviews if r.rating is None or r.rating >= 4.0
+            ][:4]
         if bundle.social_links:
             payload["reseaux_sociaux"] = [s.model_dump(exclude_none=True) for s in bundle.social_links[:5]]
         if bundle.portfolio_items:
@@ -701,6 +702,13 @@ def build_goodbarber_palette_changes(
     )
     header_bg = "#FFFFFF" if has_light_logo else palette.primary
     header_fg = palette.text_primary if relative_luminance(header_bg) > 0.42 else "#FFFFFF"
+    # A vivid second brand colour (Corsica Ferries yellow) carries the main call to action, in the primary colour.
+    vivid_cta = (
+        relative_luminance(palette.accent) > 0.35
+        and palette.accent.upper() != palette.primary.upper()
+        and compute_wcag_contrast_ratio(palette.primary, palette.accent) >= 4.5
+    )
+    cta_bg, cta_fg = (palette.accent, palette.primary) if vivid_cta else (palette.primary, btn_fg)
     muted_ink = _harmonized_muted_ink(palette.text_primary, palette.background)
     return [
         {"intent": "colors", "item": "header.title", "detail": "color", "value": header_fg},
@@ -716,8 +724,8 @@ def build_goodbarber_palette_changes(
         {"intent": "colors", "item": "menu.enabled", "detail": "color", "value": on_white_accent},
         {"intent": "colors", "item": "menu.disabled", "detail": "color", "value": muted_ink},
         {"intent": "colors", "item": "list.separator", "detail": "color", "value": "#E6E2DC"},
-        {"intent": "colors", "item": "buttons.level1_text", "detail": "color", "value": btn_fg},
-        {"intent": "colors", "item": "buttons.level1_background", "detail": "color", "value": palette.primary},
+        {"intent": "colors", "item": "buttons.level1_text", "detail": "color", "value": cta_fg},
+        {"intent": "colors", "item": "buttons.level1_background", "detail": "color", "value": cta_bg},
         {"intent": "colors", "item": "buttons.level2_text", "detail": "color", "value": btn_fg},
         {"intent": "colors", "item": "buttons.level2_background", "detail": "color", "value": palette.primary},
         {"intent": "colors", "item": "buttons.level3_text", "detail": "color", "value": on_white_accent},

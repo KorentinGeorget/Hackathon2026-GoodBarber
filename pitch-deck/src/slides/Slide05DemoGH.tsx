@@ -60,7 +60,7 @@ export function Slide05DemoGH() {
         <motion.div
           layoutId="hero-device"
           transition={MAGIC}
-          className="relative w-[86vw] max-w-[1020px]"
+          className="relative w-[min(94vw,calc((100vh-170px)*1.6))]"
         >
           <MacBookFrame accentRing="ring-[#8C2F3F]/45">
             <video
@@ -72,7 +72,7 @@ export function Slide05DemoGH() {
               muted
               playsInline
               loop
-              className="w-full max-h-[540px] object-contain"
+              className="block w-full h-auto"
             />
           </MacBookFrame>
         </motion.div>

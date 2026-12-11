@@ -950,7 +950,7 @@ export function StepBuildPanel({
   onRequestNotify?: () => Promise<string | null> | void;
 }) {
   const running = session.agent_status === "running" && session.agent_task === "build";
-  const appName = session.goodbarber_config.app_title || "votre app GoodBarber";
+  const appName = session.blueprint?.app_name || session.goodbarber_config.app_title || "votre app GoodBarber";
   const lastReply = [...session.chat_history].reverse().find((m) => m.role === "assistant");
   const finished = !running && session.app_built;
   const interrupted =

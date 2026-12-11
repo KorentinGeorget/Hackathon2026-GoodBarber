@@ -123,7 +123,7 @@ def _assemble(bundle: OsintBundle, state: SessionState, pages: list[tuple[str, s
     elif bundle.osint_events:
         out += ["", "Événements sans date dans les sources (pas d'agenda, à citer dans les textes) :", *bullets(bundle.osint_events[:4])]
     proofs = [
-        f"{r.platform} : {r.rating:g}/5" + (f" ({r.count} avis)" if r.count else "") for r in bundle.ratings if r.rating
+        f"{r.platform} : {r.rating:g}/5" + (f" ({r.count} avis)" if r.count else "") for r in bundle.ratings if (r.rating or 0) >= 4.0
     ] + bundle.trust_signals
     if proofs:
         out += ["", "Preuves à afficher (sources publiques) :", *bullets(proofs[:6])]

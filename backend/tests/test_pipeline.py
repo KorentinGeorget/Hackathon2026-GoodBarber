@@ -1464,3 +1464,54 @@ async def test_article_photo_is_sent_as_checked_bytes_never_a_lazy_url(monkeypat
     monkeypatch.setattr(agent, "_fetch_as_data_uri", fake_fetch)
     assert await agent._usable_photo(["https://x/broken.jpg", "https://x/tiny.png", "https://x/good.png"]) == remote["https://x/good.png"]
     assert await agent._usable_photo(["", "https://x/broken.jpg"]) is None
+
+
+def test_corsica_ferries_keeps_navy_text_and_yellow_cta_while_gh_is_unchanged() -> None:
+    """A navy + yellow brand must not end up as black text on white with only navy buttons."""
+    import json
+    import pathlib
+
+    from app.services.goodbarber_agent import build_goodbarber_palette_changes
+    from app.services.osint_provider import normalize_brandkit_json
+    from app.services.trust_and_brand_service import compute_wcag_contrast_ratio, generate_brand_palettes
+
+    def official(name: str):
+        raw = json.loads((pathlib.Path(__file__).parents[1] / "dossiers" / f"{name}.json").read_text(encoding="utf-8"))
+        palette = generate_brand_palettes(normalize_brandkit_json(raw.get("data", raw)))[0]
+        return palette, {c["item"]: c["value"] for c in build_goodbarber_palette_changes(palette, has_light_logo=True)}
+
+    cf, cf_gb = official("corsica-ferries-bastia")
+    assert cf.text_primary == "#252B6A" and cf.background != "#FFFFFF"
+    assert (cf_gb["buttons.level1_background"], cf_gb["buttons.level1_text"]) == ("#FFED00", "#252B6A")
+    assert compute_wcag_contrast_ratio(cf.text_primary, cf.background) >= 7
+
+    gh, gh_gb = official("gh-maconnerie-generale-belgodere")
+    assert (gh.text_primary, gh.background) == ("#32151A", "#FAF7F2")
+    assert gh_gb["buttons.level1_background"] == gh.primary
+
+
+def test_weak_public_ratings_never_reach_the_app_texts() -> None:
+    """Corsica Ferries is 3.7/5 on Google: Gemini must not be handed that score to advertise."""
+    import json
+    import pathlib
+
+    from app.schemas.app_blueprint import SessionState
+    from app.services.approach import draft_approach
+    from app.services.architect_service import _build_deterministic_blueprint
+    from app.services.goodbarber_agent import build_context
+    from app.services.osint_provider import normalize_brandkit_json
+    from app.services.telemetry import TelemetryTracker
+    from app.services.trust_and_brand_service import generate_brand_palettes
+
+    raw = json.loads((pathlib.Path(__file__).parents[1] / "dossiers" / "corsica-ferries-bastia.json").read_text(encoding="utf-8"))
+    bundle = normalize_brandkit_json(raw["data"])
+    assert any(r.rating == 3.7 for r in bundle.ratings)
+    state = SessionState(
+        session_id="test_cf",
+        created_at="2026-12-11T12:00:00Z",
+        osint_bundle=bundle,
+        blueprint=_build_deterministic_blueprint(bundle, generate_brand_palettes(bundle)),
+        telemetry=TelemetryTracker("test_cf").to_summary(),
+    )
+    for text in (build_context(state), draft_approach(state)):
+        assert "3.7" not in text and "2.7" not in text
