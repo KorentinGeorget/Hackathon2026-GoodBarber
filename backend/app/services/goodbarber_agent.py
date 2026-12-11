@@ -951,7 +951,7 @@ async def _apply_design_system(
     )
     if media_pack.logo_https_url:
         # Logo change must go alone in its own myapp_change call per MCP spec
-        await _mcp_call(
+        logo_res = await _mcp_call(
             session,
             "myapp_change",
             {
@@ -961,6 +961,18 @@ async def _apply_design_system(
             on_step,
             "Application du logo officiel",
         )
+        if not logo_res.get("ok"):
+            # Fallback to Dynamic title if MCP rejected the logo format (e.g. data:image/)
+            await _mcp_call(
+                session,
+                "myapp_change",
+                {
+                    "target": {"scope": "app", "part": "header"},
+                    "changes": [{"intent": "visibility", "item": "title.strategy", "value": "Dynamic title"}],
+                },
+                on_step,
+                "Titre d'en-tête (repli)",
+            )
 
     # 5. Tailored Menu type + harmonized colors
     menu_type = str(design_direction.get("menu_type") or "clean_tab_bar")

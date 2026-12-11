@@ -1340,3 +1340,65 @@ def test_corsica_ferries_brand_palette_socials_videos_competitors_and_booking() 
     assert "Réserver en ligne" in book_html
     assert "Monday" not in book_html
     assert " ." not in book_html
+
+
+def test_regenerate_palettes_preserves_official_brand_palette():
+    import asyncio
+    from app.config import Settings
+    from app.schemas.app_blueprint import AppBlueprint, ColorPalette6
+    from app.schemas.osint import OsintBundle
+    from app.services.architect_service import regenerate_blueprint_target
+    from app.services.telemetry import TelemetryTracker
+
+    official = ColorPalette6(
+        id="palette_brand",
+        name="Charte officielle",
+        mood_tagline="Fidèle aux vraies couleurs mesurées de votre marque",
+        primary="#8C2F3F",
+        primary_dark="#5C1D28",
+        accent="#C86D44",
+        background="#FAF7F2",
+        surface="#FFFFFF",
+        text_primary="#1C2A39",
+        wcag_before_ratio=8.1,
+        wcag_after_ratio=8.1,
+        wcag_level="AAA",
+        uplift_notes="Couleur source #8C2F3F",
+    )
+    bp = AppBlueprint.model_construct(
+        app_name="GH Maçonnerie Générale",
+        tagline="Maçonnerie générale",
+        summary="Entreprise locale",
+        city="Belgodère",
+        business_type="artisan",
+        palettes=[official],
+        selected_palette_id=official.id,
+        facts=[],
+        sections=[],
+    )
+    bundle = OsintBundle(
+        bundle_id="test_gh",
+        query="GH Maçonnerie",
+        business_name="GH Maçonnerie Générale",
+        city="Belgodère",
+        department="2B",
+        business_type="artisan",
+    )
+    settings = Settings(gemini_api_key="")
+    telemetry = TelemetryTracker("test_gh")
+
+    updated = asyncio.run(
+        regenerate_blueprint_target(
+            blueprint=bp,
+            bundle=bundle,
+            target="palettes",
+            instruction="plus moderne et contrasté",
+            variant_index=1,
+            settings=settings,
+            telemetry=telemetry,
+        )
+    )
+    assert len(updated.palettes) == 3
+    assert updated.palettes[0].name == "Charte officielle"
+    assert updated.palettes[0].primary == "#8C2F3F"
+    assert updated.selected_palette_id == updated.palettes[1].id

@@ -142,7 +142,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 - [x] **Synthèse écrite (livrable obligatoire du sujet) :** rédigée dans `docs/SYNTHESE.md` (sources utilisées, résultats, limites, approfondissements faits/envisagés, estimation temps & coût OSINT + Gemini + GoodBarber).
 - [x] **Documentation de reprise (livrable obligatoire) :** `README.md` mis à jour et complet (installation Docker/local, `.env` complet dont Serper/Brave/grounding, architecture 4 services, dossiers rejouables, choix techniques, tests).
 - [x] **Charte graphique marques à couleur claire / foncée + audit Corsica Ferries :** `generate_brand_palettes` filtre par chroma (préserve `#252B6A` marine + `#FFED00` jaune vif sans dérive olive/kaki, et texte foncé dynamique sur boutons clairs) ; logo & copyright du menu latéral réinitialisés ; icônes `menu_body` corrigées ; en-tête forcé `Small` ; bloc social natif avec `intent="link"` (plus de doublon ni liens vides) + réparation YouTube tronqué ; `Vidéos` filtre les chaînes YouTube + `author` marque ; filtre anti-concurrents sur les photos stock/Wikimedia ; `À propos` avec `<h3>Avis clients</h3>` explicite ; `review_highlight` masque les notes `< 4.0` ; `Réserver` enrichi ; `Settings` sans `mailto:` vide.
-- [ ] **Support de présentation & démos filmées**, ensuite. Barème : H (prototype qui marche) et J (personnalisation, fidélité aux sources, autonomie) en tête, puis C (UX). Montrer les interventions humaines (choix de l'entreprise, vérification, approche, retouche) et ce qui est collecté vs généré. Plan B : dossiers enregistrés rejouables depuis l'accueil.
+- [x] **Support de présentation & démos filmées :** Keynote Web pilotable hors-ligne (`pitch-deck/`, 8 slides, trailer d'ouverture motion design 25 s, 4 zooms caméra sur la photo d'équipe, HUD présentateur `P` + chrono 5:00, QR code live) + 2 vraies démos filmées et montées (`scripts/record_demos.py` → `demo-gh-maconnerie.mp4`, `demo-corsica-ferries.mp4`, `demo-split-comparison.mp4` côte à côte) + dossier carte de visite sauvegardé (`gh-maconnerie-generale-belgodere.json`).
 
 #### Plus tard / à abandonner si pas le temps
 - [ ] **Voir le plein écran d'accueil dans un aperçu réel :** le réglage (`Immersive Story` + `fullscreen.enabled`) a été accepté en live, mais l'aperçu n'a pas pu être regardé (une autre construction tournait sur l'app Test). Le backend Docker (`:8000`) doit être reconstruit (`docker compose up -d --build backend`) pour prendre ce code.
@@ -213,3 +213,31 @@ cd frontend && npm run lint && npx tsc --noEmit
 | 2026-12-11 | Claude Code | Tout commité et poussé sur `feat/studio-open-data-collectivites` (PR #8, non fusionnée). Reste avant la présentation : synthèse, doc de reprise, charte des marques à couleur claire (Corsica Ferries), répétition, support. | `pytest` 38/38, `tsc` + `lint` 0 err. |
 | 2026-12-11 | Gemini | Audit visuel complet de la preview Corsica Ferries + correctifs systémiques du générateur (charte chroma `#252B6A`/`#FFED00` sans dérive kaki, reset logo/copyright `menu_header`/`menu_footer`, icônes `menu_body`, header `Small`, bloc social `intent="link"` sans doublon, rejet chaînes YouTube + `author` marque, filtre médias anti-concurrents, `<h3>Avis clients</h3>` dans `À propos`, seuil avis `>= 4.0`, page `Réserver` enrichie, `Settings` sans `mailto:` vide) + livrables `docs/SYNTHESE.md` et `README.md`. | `pytest` 39/39, `lint`/`tsc` 0 err, build live vérifié sur `corsica-ferries-bastia.json`. |
 | 2026-12-11 | Gemini | Second audit Corsica Ferries + polish : `SourceSnippet.author` (vrai auteur Google sans double `— Google`), titre rubrique par archétype (`build_spec` `default_titles`, fini `"Produits"` générique), bouton `Avis clients` Home → lien interne `À propos`, photo hero sur `Réserver` + traduction horaires FR (`_fr_hours`), `Crédits` multi-lignes, priorité stock Unsplash/Pexels + garde `Corsica Linea`, reset forcé logo `menu_header`, MAJ `docs/SYNTHESE.md` & `PROJECT_SYNC.md`. | `pytest` 39/39, `lint`/`tsc` 0 err. |
+| 2026-12-11 | Gemini | Test réel carte de visite `GH Maçonnerie Générale` (zéro texte → Belgodère, logo GH vectorisé, `#8C2F3F` AAA, dossier sauvegardé) + tournage & montage automatisé Playwright/`ffmpeg` des 2 démos (`demo-gh-maconnerie.mp4`, `demo-corsica-ferries.mp4`, `demo-compare-previews.mp4`) + Keynote Web pilotable 5 min (`pitch-deck/`). | `vite build` 0 err, QA visuelle slides & zooms OK. |
+| 2026-12-11 | Gemini | V3 Magic Move du `pitch-deck/` + `docs/GUIDE_ORATEUR.md` complet (ajout `research.py`, `LivingPhoneStage`, réordonnancement rubriques, 3 idées chat, `LaunchKitModal`). | `tsc -b && vite build` 0 err. |
+| 2026-12-11 | Gemini | **V4 Cinéma & Magic Move** : inspection navigateur des 7 vidéos X de référence (`@ZAKEditing`, `@whizz_xD`, `@amnxnet`, `@OpenDesignHQ`, `@gvofeyii`) + `@Hazene_Edit` ; rendu déterministe 1920×1080@30fps du vrai trailer MP4 (`pitch-deck/public/videos/trailer-keynote.mp4`, 25 s) avec piste Coverr licenciée calée au drop `14.4s` + 6 SFX `earshot` accordés en Do mineur (`-14,4 LUFS`, `-1,2 dBTP`, 0 clip) ; démos V3 multi-pages (`Devis` sur GH + `Services` sur Corsica Ferries + comparatif côte à côte) ; refonte Magic Move spatiale (`App.tsx` fond vivant persistant, `gb-mark` + `hero-device` continus, iPhone 3D synchronisé sur Slide 4, 1 seul QR code app sur Slide 8 sans GitHub) ; intégration des 2 axes clés orateur (simplicité + garde-fou humain anti-hallucination, au-delà de la partie émergée de l'iceberg) dans `Slide03`/`Slide04`/`GUIDE_ORATEUR.md` ; fix backend `architect_service.py` préservant `Charte officielle` épinglée en 1re position lors d'une régénération de palettes. | `pytest` 40/40, `earshot measure` OK, `vite build` 0 err, QA visuelle OK. |
+
+
+---
+
+## 7. Passation Pitch & Motion Design (pour demain matin — Orateur, Eva CEO & revue Claude Code)
+
+### Fichiers clés à relire / projeter
+- **Diaporama pilotable 5 min (`pitch-deck/`)** : `cd pitch-deck && npm run dev` → `http://localhost:4173` (`→`/`←`, `P` notes + chrono, `G` grille, `F` plein écran).
+- **Trailer cinéma MP4 (25 s, 1080p, musique Coverr + 6 SFX `earshot`, `-14,4 LUFS`)** : `pitch-deck/public/videos/trailer-keynote.mp4` (généré par `scripts/trailer/scene.html` + `scripts/trailer/render_trailer.py`).
+- **Démos filmées & comparatif** : `scripts/record_demos.py` (`--gh-only` disponible) → `demo-gh-maconnerie.mp4`, `demo-corsica-ferries.mp4`, `demo-compare-previews.mp4`.
+- **Guide Orateur complet** : `docs/GUIDE_ORATEUR.md` (les 2 messages clés jury en tête + toutes les fonctionnalités réelles et leur « pourquoi »).
+- **Synthèse projet** : `docs/SYNTHESE.md`.
+
+### Références Motion Design & Canva (à visionner en vrai via `yt-dlp` !)
+> **Consigne pour Claude Code / prochaine passe :** les 9 posts X ci-dessous n'ont été vus jusqu'ici que par captures successives dans le navigateur. Installer/utiliser **`yt-dlp`** (`sudo dnf install yt-dlp` ou `uv tool install yt-dlp`) pour télécharger les vidéos localement et les **visionner réellement en mouvement + son** (ou via `gemini-api` / lecture vidéo native) afin de proposer si besoin une V2 encore plus cinématique du trailer ou du Magic Move :
+1. `https://x.com/ZAKEditing/status/2127917754120380680?s=20`
+2. `https://x.com/whizz_xD/status/2127864911992885458?s=20`
+3. `https://x.com/amnxnet/status/2124423914441113991?s=20`
+4. `https://x.com/ZAKEditing/status/2130725961796894971?s=20`
+5. `https://x.com/whizz_xD/status/2124389301320393116?s=20`
+6. `https://x.com/OpenDesignHQ/status/2115761896309895617?s=20`
+7. `https://x.com/gvofeyii/status/2130443249391165659?s=20`
+8. `https://x.com/dyfwsammy/status/2131013388956303473?s=20` (8 repos code→vidéo)
+9. `https://x.com/Hazene_Edit/status/2131041266544574469?s=19` (structure 4 temps : Problem 20% → Use case 43% → Benefits 15% → Outro 22%)
+- **Référence Canva Magic Move** : `https://canva.link/71pvy1rgpb2b29b`

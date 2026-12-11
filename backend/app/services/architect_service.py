@@ -637,8 +637,15 @@ async def regenerate_blueprint_target(
     # 1. Palettes
     if target in ("palettes", "all"):
         new_palettes = _build_palette_variant(variant_index, instr)
-        bp.palettes = new_palettes
-        bp.selected_palette_id = new_palettes[0].id
+        official = next((p for p in bp.palettes if p.name == "Charte officielle"), None)
+        if official is not None:
+            # Always keep the extracted official brand palette pinned in slot #1
+            # so the user can revert to their real brand colors in 1 click.
+            bp.palettes = [official, *new_palettes[:2]]
+            bp.selected_palette_id = new_palettes[0].id
+        else:
+            bp.palettes = new_palettes
+            bp.selected_palette_id = new_palettes[0].id
 
     # 2. Identity
     if target in ("identity", "all"):

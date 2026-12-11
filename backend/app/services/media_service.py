@@ -465,8 +465,11 @@ async def prepare_media_pack(
 
     # 1. Validate OSINT logo & photos in parallel
     async with httpx.AsyncClient(headers=HTTP_HEADERS, timeout=4.0) as client:
-        if bundle.logo_url and bundle.logo_url.startswith("https://"):
-            if await _is_valid_image_url(client, bundle.logo_url):
+        if bundle.logo_url:
+            if bundle.logo_url.startswith("https://"):
+                if await _is_valid_image_url(client, bundle.logo_url):
+                    pack.logo_https_url = bundle.logo_url
+            elif bundle.logo_url.startswith("data:image/"):
                 pack.logo_https_url = bundle.logo_url
 
         osint_candidates = [p for p in bundle.media_photos if p.url.startswith("https://")][:6]

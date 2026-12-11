@@ -1,0 +1,39 @@
+{
+ "record": 1,
+ "kind": "music",
+ "file": "powerful_trailer_coverr.mp3",
+ "sha256": "0f34b1df99c95a56c856cfeaf28995b6b52835eb4f99b32b6b9cdb51c0bbeca7",
+ "bytes": 2089004,
+ "title": "Powerful Trailer",
+ "artist": "Coverr",
+ "source": "Coverr",
+ "page": "https://coverr.co/free-stock-music",
+ "file_url": "https://cdn.coverr.co/audios/16-powerful-trailer-CKUcLB/preview.mp3?download=true",
+ "licence": "Coverr License",
+ "licence_id": "coverr",
+ "licence_url": "https://coverr.co/license",
+ "credit_required": false,
+ "credit": "Music: \"Powerful Trailer\" by Coverr (Coverr)",
+ "content_id": "unknown",
+ "ai_generated": false,
+ "vocals": false,
+ "checked": "2026-12-11",
+ "certificate": null,
+ "licence_seen": {
+  "quote": "All videos and music tracks published on Coverr.co are available for free for both commercial and non-commercial purposes. You are not required to seek permission from or provide credit to the content creator or Coverr.co.",
+  "url": "https://coverr.co/license",
+  "date": "2026-12-11"
+ },
+ "limits": "free for commercial and non-commercial films, no credit; never compile Coverr items into a similar or competing service, never use them to train AI, and trademarks that appear in an item need their owner's permission",
+ "modifications": "edited at bar lines for the film; levels adjusted",
+ "found": {
+  "by": "music.mjs",
+  "query": "upbeat modern tech product launch",
+  "listed_notice": "Coverr License",
+  "ai_marked": false,
+  "vocal_tags": false,
+  "notes": [
+   "Coverr's free download: the full-length MP3 (128 kbps); the WAV master needs an account"
+  ]
+ }
+}

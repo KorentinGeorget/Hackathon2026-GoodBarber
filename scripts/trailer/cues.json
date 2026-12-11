@@ -1,0 +1,92 @@
+[
+  {
+    "time": 2.08,
+    "sfx": "whoosh_whip.wav",
+    "gain_db": -9.0,
+    "label": "act0:text_swap"
+  },
+  {
+    "time": 4.05,
+    "sfx": "whoosh_whip.wav",
+    "gain_db": -7.0,
+    "label": "act1:whip_in"
+  },
+  {
+    "time": 5.45,
+    "sfx": "pop_soft.wav",
+    "gain_db": -8.0,
+    "label": "act1:card_drop"
+  },
+  {
+    "time": 6.35,
+    "sfx": "pop_soft.wav",
+    "gain_db": -10.0,
+    "label": "act1:chip_0"
+  },
+  {
+    "time": 6.67,
+    "sfx": "pop_soft.wav",
+    "gain_db": -10.0,
+    "label": "act1:chip_2"
+  },
+  {
+    "time": 8.18,
+    "sfx": "click_mouse.wav",
+    "gain_db": -4.0,
+    "label": "act1:cta_click"
+  },
+  {
+    "time": 9.05,
+    "sfx": "whoosh_whip.wav",
+    "gain_db": -6.5,
+    "label": "act2:polarity_flip"
+  },
+  {
+    "time": 9.55,
+    "sfx": "pop_soft.wav",
+    "gain_db": -9.0,
+    "label": "act2:node_0"
+  },
+  {
+    "time": 10.0,
+    "sfx": "pop_soft.wav",
+    "gain_db": -9.0,
+    "label": "act2:node_2"
+  },
+  {
+    "time": 11.35,
+    "sfx": "pop_soft.wav",
+    "gain_db": -7.0,
+    "label": "act2:hub_lock"
+  },
+  {
+    "time": 13.88,
+    "sfx": "swell_drop.wav",
+    "gain_db": -5.0,
+    "label": "act3:pre_drop_swell"
+  },
+  {
+    "time": 14.4,
+    "sfx": "hit_drop.wav",
+    "gain_db": -2.5,
+    "label": "act3:hero_drop"
+  },
+  {
+    "time": 16.05,
+    "sfx": "click_mouse.wav",
+    "gain_db": -5.0,
+    "label": "act3:chat_apply"
+  },
+  {
+    "time": 17.48,
+    "sfx": "whoosh_whip.wav",
+    "gain_db": -6.0,
+    "label": "act3:phones_reveal"
+  },
+  {
+    "time": 20.62,
+    "sfx": "chime_lockup.wav",
+    "gain_db": -6.0,
+    "label": "act4:logo_lockup"
+  }
+]

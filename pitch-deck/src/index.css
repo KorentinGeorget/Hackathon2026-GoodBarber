@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --gb-ink: #1C2A39;
+  --gb-muted: #556476;
+  --gb-cream: #FAF6F1;
+  --gb-peach: #FFF3EE;
+  --gb-peach-ring: #F9D4C9;
+  --gb-coral: #FE6C75;
+  --gb-coral-text: #E8505A;
+  --gb-line: #E9E2D9;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--gb-ink);
+  background: var(--gb-cream);
+}
+
+h1, h2, h3, .font-display {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+@media print {
+  body {
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+}
