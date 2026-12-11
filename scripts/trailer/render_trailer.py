@@ -3,7 +3,7 @@
 Renders 750 frames (25.0s) of scripts/trailer/scene.html via Playwright piped
 directly into ffmpeg H.264, mixes the licensed Coverr track (drop synced to
 14.43s) + earshot launch SFX cues at exact millisecond offsets, masters to
--14 LUFS / -1.5 dBTP, and outputs pitch-deck/public/videos/trailer-keynote.mp4.
+-18 LUFS / -1.5 dBTP with a fade-out from 20.6s, and outputs pitch-deck/public/videos/trailer-keynote.mp4.
 
 The WAVs are git-ignored; regenerate audio/sfx/v2/ with earshot `sfx_render` (seed 0 defaults):
 tick_word=fit/land.light/finger_wood, pop_<note>=pro_pop/bloop pitch C5/Eb5/G5/C6,
@@ -143,12 +143,12 @@ def _mix_audio(out_wav: pathlib.Path) -> None:
     (TRAILER_DIR / "cues.json").write_text(json.dumps(CUES, indent=2), encoding="utf-8")
 
     # Music starts at 9.609s so its drop lands on t=14.43s (measured with earshot).
-    # Subtle stop-down (-7 dB) at 14.03-14.41s before the drop, and smooth fade-out 22.8-25.0s.
+    # Subtle stop-down (-7 dB) at 14.03-14.41s before the drop, and fade-out 20.6-22.6s (the track hits again at 22.5s).
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "9.609", "-t", f"{DURATION_S:.2f}", "-i", str(MUSIC_MP3)]
     filter_parts = [
         "[0:a]aresample=48000,aformat=channel_layouts=stereo,bass=g=-6:f=55,"
         "volume='if(between(t,14.03,14.41),0.45,1.0)':eval=frame,"
-        "afade=t=in:st=0:d=0.35,afade=t=out:st=22.6:d=2.4[mus]"
+        "afade=t=in:st=0:d=0.35,afade=t=out:st=20.6:d=2.0[mus]"  # gone before the track hits again at 22.5 s
     ]
     mix_inputs = ["[mus]"]
 
@@ -166,12 +166,13 @@ def _mix_audio(out_wav: pathlib.Path) -> None:
     n_in = len(mix_inputs)
     filter_parts.append(
         f"{''.join(mix_inputs)}amix=inputs={n_in}:duration=first:normalize=0,"
-        "loudnorm=I=-14:TP=-1.5:LRA=7[aout]"
+        # -18 LUFS: the room PA plays it, -14 was too loud; quadratic master fade (from 20.6 s, silent at 24.6 s) after the lockup chime so the speaker takes over.
+        "loudnorm=I=-18:TP=-1.5:LRA=7,volume='if(gt(t,20.6),pow(max(0,1-(t-20.6)/4.0),2),1)':eval=frame[aout]"
     )
 
     cmd.extend(["-filter_complex", ";".join(filter_parts), "-map", "[aout]", "-ar", "48000", "-ac", "2", str(out_wav)])
     subprocess.run(cmd, check=True)
-    print(f"  [AUDIO MIXED] {out_wav.name} mastered to -14 LUFS / -1.5 dBTP", flush=True)
+    print(f"  [AUDIO MIXED] {out_wav.name} mastered to -18 LUFS, fading out from 20.6s", flush=True)
 
 
 def main() -> None:

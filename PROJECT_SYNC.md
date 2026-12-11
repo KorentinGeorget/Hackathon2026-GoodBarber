@@ -238,6 +238,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 | 2026-12-11 | Claude Code | Kit de secours : `npm run build:secours` produit `pitch-deck/secours/` (s'ouvre en double-clic, file://, script classique), plus un PDF des slides ; chemins d'images relatifs dans le deck. | ouverture file:// vérifiée (vidéos lues, 0 erreur console). |
 | 2026-12-11 | Claude Code | Démo GH ré-enregistrée plus posée (Informations ~25 s : choix des horaires, champ modifié au clavier, défilement des infos ; Approche ~50 s : palettes survolées, régénération, approche lue et complétée au clavier). « En bref » : ≈ 3 min = construction (cohérent avec le trailer ; ~4 min de recherche en amont). Titre d'accueil GH plus coupé. Kit de secours régénéré. | deck `tsc` + `vite build` 0 err. |
 | 2026-12-11 | Claude Code | Démo GH retouchée : analyse accélérée (~4 s à l'écran), Informations gardées longues, palettes/approche raccourcies ; le chat montre une autre retouche (« Devis gratuit sous 48 h » sur le bouton d'accueil, testé 15 s). Ajouter une page FAQ par le chat crée une page vide : ne pas la montrer. Démo 1 min 49. | deck `vite build` 0 err. |
+| 2026-12-11 | Claude Code | Trailer : son baissé (master -18 LUFS au lieu de -14) et fondu de fin (musique coupée en fondu 20,6-22,6 s avant sa relance à 22,5 s, fondu général quadratique dès 20,6 s) pour laisser l'orateur enchaîner. Seul l'audio est remixé (`render_trailer._mix_audio`), image inchangée. | niveaux mesurés : décroissance régulière de 20,5 s au silence vers 23,5 s. |
 
 
 ---
