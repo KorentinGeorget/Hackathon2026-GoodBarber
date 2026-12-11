@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Play, Pause, RotateCcw } from "lucide-react";
+import { MAGIC } from "../motion";
 import { MacBookFrame } from "../components/MacBookFrame";
 
 interface Props {
@@ -67,18 +68,20 @@ export function Slide06DemoSplit({ step }: Props) {
       </div>
 
       <div className="relative flex-1 flex items-center justify-center py-2">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout">
           {step === 0 ? (
             <motion.div
               key="cf-laptop"
               layoutId="hero-device"
-              transition={{ type: "spring", stiffness: 68, damping: 18 }}
+              transition={MAGIC}
               className="relative w-[86vw] max-w-[1020px]"
             >
               <MacBookFrame accentRing="ring-[#252B6A]/50">
                 <video
                   ref={videoRef}
                   src="/videos/demo-corsica-ferries.mp4"
+                  poster="/media/posters/demo-corsica-ferries.jpg"
+                  preload="auto"
                   autoPlay
                   muted
                   playsInline
@@ -91,13 +94,15 @@ export function Slide06DemoSplit({ step }: Props) {
             <motion.div
               key="compare-previews"
               layoutId="hero-device"
-              transition={{ type: "spring", stiffness: 68, damping: 18 }}
+              transition={MAGIC}
               className="w-[92vw] max-w-[1220px] flex flex-col gap-3"
             >
               <div className="rounded-3xl overflow-hidden bg-[#141E2B] shadow-2xl">
                 <video
                   ref={videoRef}
                   src="/videos/demo-compare-previews.mp4"
+                  poster="/media/posters/demo-compare-previews.jpg"
+                  preload="auto"
                   autoPlay
                   muted
                   playsInline

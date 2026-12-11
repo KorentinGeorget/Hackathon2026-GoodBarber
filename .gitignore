@@ -54,7 +54,7 @@ osint/backend/uploads/*
 pitch-deck/dist/
 pitch-deck/.vite/
 scripts/trailer/audio/music/*.mp3
-scripts/trailer/audio/sfx/*.wav
+scripts/trailer/audio/sfx/**/*.wav
 scripts/trailer/trailer_silent.mp4
 scripts/trailer/soundtrack.wav
 scripts/trailer/out/

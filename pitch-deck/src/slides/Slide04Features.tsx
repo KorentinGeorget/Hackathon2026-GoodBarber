@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Camera, ShieldCheck, Palette, MessageSquareText, Check, Send } from "lucide-react";
+import { MAGIC } from "../motion";
 import { MacBookFrame } from "../components/MacBookFrame";
 
 interface Props {
@@ -57,7 +58,7 @@ export function Slide04Features({ step }: Props) {
               rotateY: step === 1 ? 6 : step === 2 ? 4 : step === 3 ? 6 : step === 4 ? 4 : 0,
               rotateX: active ? 2 : 4,
             }}
-            transition={{ type: "spring", stiffness: 70, damping: 18 }}
+            transition={MAGIC}
             className="relative z-10 w-[800px]"
           >
             <MacBookFrame>
@@ -72,7 +73,7 @@ export function Slide04Features({ step }: Props) {
                   <div className="w-10" />
                 </div>
 
-                <AnimatePresence mode="wait">
+                <AnimatePresence mode="popLayout">
                   {step === 0 && (
                     <motion.div
                       key="f0"
@@ -227,7 +228,7 @@ export function Slide04Features({ step }: Props) {
               scale: active ? 1 : 0.86,
               rotateY: active ? -10 : -18,
             }}
-            transition={{ type: "spring", stiffness: 75, damping: 18 }}
+            transition={MAGIC}
             className="relative z-20 w-[205px] rounded-[34px] bg-[#141E2B] p-2 shadow-[0_32px_70px_rgba(20,30,43,0.35)] border border-white/15 shrink-0 pointer-events-none"
           >
             <div className="overflow-hidden rounded-[26px] bg-white aspect-[9/19] relative">

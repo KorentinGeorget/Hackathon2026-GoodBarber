@@ -1402,3 +1402,40 @@ def test_regenerate_palettes_preserves_official_brand_palette():
     assert updated.palettes[0].name == "Charte officielle"
     assert updated.palettes[0].primary == "#8C2F3F"
     assert updated.selected_palette_id == updated.palettes[1].id
+
+
+def test_header_title_keeps_whole_words_within_the_small_header() -> None:
+    from app.services.goodbarber_agent import header_title
+
+    assert header_title("GH Maçonnerie Générale") == "GH Maçonnerie"
+    assert header_title("Corsica Ferries") == "Corsica Ferries"
+    assert header_title("Commune de Porto-Vecchio") == "Porto-Vecchio"
+    assert header_title("Boulangerie de la Gare Centrale") == "Boulangerie"
+
+
+@pytest.mark.asyncio
+async def test_data_logo_is_hosted_through_a_hidden_gallery_photo() -> None:
+    import json as _json
+    from types import SimpleNamespace
+
+    from app.services.goodbarber_agent import _host_logo
+
+    calls: list[tuple[str, dict]] = []
+    cdn = "https://cmsphoto.ww-cdn.com/superstatic/1/gal/original/gal-9.jpg"
+
+    class FakeSession:
+        async def call_tool(self, name: str, args: dict) -> SimpleNamespace:
+            calls.append((name, args))
+            payload = {
+                "myapp_add": "Added the page “Logo (temporaire)” (photo galleries), out of the menu.",
+                "myapp_get_app": _json.dumps({"pages": [{"id": 42, "name": "Logo (temporaire)", "type": "photo"}]}),
+                "content_add": _json.dumps({"items": [{"id": 9, "images": {"original": {"url": cdn}}}]}),
+            }[name]
+            # The real content_add answer adds a 2nd text block after its JSON.
+            note = [SimpleNamespace(type="text", text="Verify with content_get.")] if name == "content_add" else []
+            return SimpleNamespace(content=[SimpleNamespace(type="text", text=payload), *note], is_error=False)
+
+    url, page_id = await _host_logo(FakeSession(), "data:image/png;base64,AAAA", lambda *a: "s")
+    assert (url, page_id) == (cdn, "42")
+    add = next(a for n, a in calls if n == "content_add")
+    assert add["section_id"] == 42 and add["status"] == "stock"

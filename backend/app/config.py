@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     goodbarber_dry_run: bool = True
 
     # App / CORS
-    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:4173", "http://127.0.0.1:4173", "http://localhost:4174"]
 
     @property
     def gemini_mode(self) -> Literal["live", "mock_fallback"]:

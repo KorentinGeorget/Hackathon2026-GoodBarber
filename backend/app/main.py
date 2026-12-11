@@ -478,6 +478,19 @@ async def health() -> dict[str, Any]:
     }
 
 
+@app.get("/api/v1/preview")
+async def app_preview() -> dict[str, str | None]:
+    """Fresh preview link of the configured app (a link lives one hour): the keynote QR code reads it live."""
+    webzine_id = settings.goodbarber_webzine_id
+    if not webzine_id or not is_connected():
+        raise HTTPException(status_code=400, detail="GoodBarber MCP non connecté.")
+    try:
+        url, expires_at = await fetch_preview(webzine_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"Impossible d'obtenir l'aperçu : {exc}") from exc
+    return {"preview_url": url, "preview_expires_at": expires_at}
+
+
 @app.get("/api/v1/media/{media_id}")
 async def get_media_file(media_id: str) -> Response:
     item = MEDIA_FILES.get(media_id)

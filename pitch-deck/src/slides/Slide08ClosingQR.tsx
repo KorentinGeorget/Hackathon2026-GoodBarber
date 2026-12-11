@@ -3,34 +3,26 @@ import { motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { Smartphone } from "lucide-react";
 
-interface QrItem {
-  label: string;
-  sub: string;
-  url: string;
-}
-
 export function Slide08ClosingQR() {
-  const [qrs, setQrs] = useState<QrItem[]>([
-    { label: "Aperçu GoodBarber Live", sub: "Application générée", url: "https://www.goodbarber.com/" },
-  ]);
+  // One app, one QR code. A preview link lives one hour: ask the backend for a fresh one, else the last recorded one.
+  const [url, setUrl] = useState("https://www.goodbarber.com/");
 
   useEffect(() => {
-    fetch("/media/live-preview.json")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data) return;
-        const cf = data.corsica_ferries_url as string | undefined;
-        const gh = data.gh_maconnerie_url as string | undefined;
-        if (gh && cf && gh !== cf) {
-          setQrs([
-            { label: "GH Maçonnerie", sub: "Aperçu GoodBarber Live", url: gh },
-            { label: "Corsica Ferries", sub: "Aperçu GoodBarber Live", url: cf },
-          ]);
-        } else if (cf || gh) {
-          setQrs([{ label: "Aperçu GoodBarber Live", sub: "Application générée", url: cf || gh! }]);
-        }
+    fetch("http://localhost:8000/api/v1/preview")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { preview_url?: string | null }) => {
+        if (!d.preview_url) throw new Error("no preview");
+        setUrl(d.preview_url);
       })
-      .catch(() => {});
+      .catch(() =>
+        fetch("/media/live-preview.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            const last = d?.gh_maconnerie_url || d?.corsica_ferries_url;
+            if (last) setUrl(last);
+          })
+          .catch(() => {}),
+      );
   }, []);
 
   return (
@@ -51,7 +43,7 @@ export function Slide08ClosingQR() {
         </div>
       </div>
 
-      {/* Right column: 2 real 3D mobile previews + 1 app QR (or 2 app QRs if 2 distinct apps exist) */}
+      {/* Right column: 2 real 3D mobile previews + the single app QR */}
       <div className="flex items-center gap-8">
         <div className="flex items-end justify-center gap-4">
           <motion.div
@@ -76,29 +68,18 @@ export function Slide08ClosingQR() {
           </motion.div>
         </div>
 
-        <div className="flex items-center gap-5">
-          {qrs.map((qr) => (
-            <motion.div
-              key={qr.label}
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, duration: 0.45 }}
-              className="rounded-3xl bg-white p-6 shadow-2xl flex flex-col items-center gap-3 text-[#1C2A39]"
-            >
-              <QRCodeSVG
-                value={qr.url}
-                size={qrs.length === 1 ? 220 : 172}
-                level="M"
-                fgColor="#1C2A39"
-                bgColor="#FFFFFF"
-              />
-              <div className="text-center">
-                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-[#E8505A]">{qr.label}</p>
-                <p className="text-[11px] font-medium text-[#556476]">{qr.sub}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2, duration: 0.45 }}
+          className="rounded-3xl bg-white p-6 shadow-2xl flex flex-col items-center gap-3 text-[#1C2A39]"
+        >
+          <QRCodeSVG value={url} size={220} level="M" fgColor="#1C2A39" bgColor="#FFFFFF" />
+          <div className="text-center">
+            <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-[#E8505A]">Aperçu GoodBarber Live</p>
+            <p className="text-[11px] font-medium text-[#556476]">Application générée</p>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

@@ -204,8 +204,9 @@ def _record_preview_walkthrough(
 
 def _make_preview_comparison(left_mp4: pathlib.Path, right_mp4: pathlib.Path, out_mp4: pathlib.Path) -> None:
     """Side-by-side comparison of the TWO real GoodBarber apps in motion (1920x1080)."""
-    d1 = _ffprobe_duration(left_mp4)
-    d2 = _ffprobe_duration(right_mp4)
+    skip = 2.5  # the GoodBarber preview shows its loading skeleton for the first seconds
+    d1 = _ffprobe_duration(left_mp4) - skip
+    d2 = _ffprobe_duration(right_mp4) - skip
     target_d = min(max(d1, d2), 18.0)
     fc = (
         f"color=c=#1C2A39:s=1920x1080:d={target_d:.2f}:r=30[bg];"
@@ -219,8 +220,8 @@ def _make_preview_comparison(left_mp4: pathlib.Path, right_mp4: pathlib.Path, ou
         f"[b3][rv]overlay=975:240:shortest=1,trim=duration={target_d:.2f}[vout]"
     )
     _run_ffmpeg([
-        "-i", str(left_mp4),
-        "-i", str(right_mp4),
+        "-ss", f"{skip}", "-i", str(left_mp4),
+        "-ss", f"{skip}", "-i", str(right_mp4),
         "-filter_complex", fc,
         "-map", "[vout]",
         "-c:v", "libx264", "-preset", "fast", "-crf", "20",
@@ -323,26 +324,28 @@ def _record_one(
         print("  [UI SHOT] studio-approach.png", flush=True)
         # Demonstrate live palette switching + AI palette regeneration!
         try:
-            regen_btn = page.locator("button", has_text="Régénérer").first
-            regen_input = page.locator("input[placeholder*='Ex']").first
-            if regen_btn.is_visible(timeout=2000) and regen_input.is_visible(timeout=2000):
+            regen_input = page.locator("#color-idea")
+            if regen_input.is_visible(timeout=2000):
                 regen_input.fill("plus moderne et contrasté")
                 page.wait_for_timeout(800)
-                regen_btn.click()
+                page.locator("button:enabled", has_text="Régénérer").first.click()
                 print("  [INTERACTION] Triggered AI palette regeneration", flush=True)
-                page.wait_for_timeout(1500)
-                regen_btn.wait_for(state="visible", timeout=35000)
-                page.locator("button:enabled", has_text="Régénérer").first.wait_for(state="visible", timeout=35000)
+                # The form empties the field, so the button stays disabled: the end of isBusy is the input re-enabling.
+                page.wait_for_timeout(600)
+                page.locator("#color-idea:enabled").wait_for(state="visible", timeout=90000)
                 page.wait_for_timeout(1800)
                 print("  [INTERACTION] AI palettes regenerated!", flush=True)
-                # Re-select the pinned Charte officielle (#8C2F3F) so the built GH app stays faithful!
-                official_card = page.get_by_text("Charte officielle", exact=False).first
-                if official_card.is_visible(timeout=2000):
-                    official_card.click()
-                    page.wait_for_timeout(1500)
-                    print("  [INTERACTION] Re-selected Charte officielle (#8C2F3F)", flush=True)
         except Exception as exc:
             print(f"  [REGEN SKIP] {exc}", flush=True)
+        # Regeneration selects a new palette: always come back to the pinned Charte officielle (#8C2F3F).
+        official_card = page.locator("[role='radio']", has_text="Charte officielle").first
+        official_card.wait_for(state="visible", timeout=90000)
+        if official_card.get_attribute("aria-checked") != "true":
+            page.locator("#color-idea:enabled").wait_for(state="visible", timeout=90000)
+            official_card.click()
+            page.locator("[role='radio'][aria-checked='true']", has_text="Charte officielle").wait_for(timeout=30000)
+            page.wait_for_timeout(1500)
+        print("  [INTERACTION] Charte officielle (#8C2F3F) selected", flush=True)
     _smooth_scroll(page, [360, 720])
     mark("step_approche")
 
@@ -368,9 +371,17 @@ def _record_one(
         mark("step_chat")
         page.locator("textarea").first.fill(do_chat_edit)
         page.wait_for_timeout(1000)
+        # The "Appliqué dans GoodBarber" badge only sits on the LAST reply, so it is already shown after the
+        # build: wait for one more agent reply, then for the badge (it appears once the agent is idle).
+        agent_count = "() => document.body.innerText.split('Agent GoodBarber').length - 1"
+        applied_js = (
+            "n => document.body.innerText.split('Agent GoodBarber').length - 1 > n"
+            " && document.body.innerText.includes('Appliqué dans GoodBarber')"
+        )
+        applied_before = page.evaluate(agent_count)
         page.locator("button:enabled", has_text="Envoyer").first.click()
         mark("chat_start")
-        page.locator("text=Appliqué dans GoodBarber").first.wait_for(state="visible", timeout=120000)
+        page.wait_for_function(applied_js, arg=applied_before, timeout=240000)
         mark("chat_done")
         page.wait_for_timeout(2000)
         page.screenshot(path=str(MEDIA_DIR / "studio-chat.png"))

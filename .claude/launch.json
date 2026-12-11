@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pitch-deck",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "pitch-deck",
+        "run",
+        "dev"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "pitch-deck-dist",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "pitch-deck",
+        "vite",
+        "preview",
+        "pitch-deck",
+        "--port",
+        "4174",
+        "--strictPort"
+      ],
+      "port": 4174
+    }
+  ]
+}

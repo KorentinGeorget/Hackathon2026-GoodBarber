@@ -1,92 +1,356 @@
 [
   {
-    "time": 2.08,
-    "sfx": "whoosh_whip.wav",
-    "gain_db": -9.0,
-    "label": "act0:text_swap"
+    "time": 0.19,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -11.0,
+    "label": "l1:word_0"
   },
   {
-    "time": 4.05,
-    "sfx": "whoosh_whip.wav",
-    "gain_db": -7.0,
-    "label": "act1:whip_in"
+    "time": 0.44,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -11.0,
+    "label": "l1:word_1"
   },
   {
-    "time": 5.45,
-    "sfx": "pop_soft.wav",
-    "gain_db": -8.0,
-    "label": "act1:card_drop"
+    "time": 0.69,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -11.0,
+    "label": "l1:word_2"
   },
   {
-    "time": 6.35,
-    "sfx": "pop_soft.wav",
+    "time": 0.94,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -11.0,
+    "label": "l1:word_3"
+  },
+  {
+    "time": 0.921,
+    "sfx": "v2/land_card.wav",
     "gain_db": -10.0,
-    "label": "act1:chip_0"
+    "label": "card:appear"
   },
   {
-    "time": 6.67,
-    "sfx": "pop_soft.wav",
+    "time": 1.18,
+    "sfx": "v2/pop_c5.wav",
+    "gain_db": -13.0,
+    "label": "fragment_0"
+  },
+  {
+    "time": 1.43,
+    "sfx": "v2/pop_eb5.wav",
+    "gain_db": -13.0,
+    "label": "fragment_1"
+  },
+  {
+    "time": 1.68,
+    "sfx": "v2/pop_g5.wav",
+    "gain_db": -13.0,
+    "label": "fragment_2"
+  },
+  {
+    "time": 1.93,
+    "sfx": "v2/pop_c6.wav",
+    "gain_db": -13.0,
+    "label": "fragment_3"
+  },
+  {
+    "time": 2.18,
+    "sfx": "v2/pop_c6.wav",
+    "gain_db": -13.0,
+    "label": "fragment_4"
+  },
+  {
+    "time": 2.631,
+    "sfx": "v2/swish_up.wav",
+    "gain_db": -9.0,
+    "label": "l1:whip_out"
+  },
+  {
+    "time": 2.81,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "l2:word_0"
+  },
+  {
+    "time": 3.03,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "l2:word_2"
+  },
+  {
+    "time": 3.25,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "l2:word_4"
+  },
+  {
+    "time": 3.47,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "l2:word_6"
+  },
+  {
+    "time": 4.131,
+    "sfx": "v2/swish_up.wav",
+    "gain_db": -9.0,
+    "label": "l2:whip_out"
+  },
+  {
+    "time": 4.117,
+    "sfx": "v2/suck.wav",
     "gain_db": -10.0,
-    "label": "act1:chip_2"
+    "label": "fragments:sucked"
   },
   {
-    "time": 8.18,
-    "sfx": "click_mouse.wav",
-    "gain_db": -4.0,
-    "label": "act1:cta_click"
+    "time": 4.321,
+    "sfx": "v2/whip.wav",
+    "gain_db": -11.0,
+    "label": "card:fly"
   },
   {
-    "time": 9.05,
-    "sfx": "whoosh_whip.wav",
-    "gain_db": -6.5,
-    "label": "act2:polarity_flip"
-  },
-  {
-    "time": 9.55,
-    "sfx": "pop_soft.wav",
-    "gain_db": -9.0,
-    "label": "act2:node_0"
-  },
-  {
-    "time": 10.0,
-    "sfx": "pop_soft.wav",
-    "gain_db": -9.0,
-    "label": "act2:node_2"
-  },
-  {
-    "time": 11.35,
-    "sfx": "pop_soft.wav",
-    "gain_db": -7.0,
-    "label": "act2:hub_lock"
-  },
-  {
-    "time": 13.88,
-    "sfx": "swell_drop.wav",
-    "gain_db": -5.0,
-    "label": "act3:pre_drop_swell"
-  },
-  {
-    "time": 14.4,
-    "sfx": "hit_drop.wav",
-    "gain_db": -2.5,
-    "label": "act3:hero_drop"
-  },
-  {
-    "time": 16.05,
-    "sfx": "click_mouse.wav",
-    "gain_db": -5.0,
-    "label": "act3:chat_apply"
-  },
-  {
-    "time": 17.48,
-    "sfx": "whoosh_whip.wav",
+    "time": 4.921,
+    "sfx": "v2/land_card.wav",
     "gain_db": -6.0,
-    "label": "act3:phones_reveal"
+    "label": "card:lands_in_composer"
   },
   {
-    "time": 20.62,
+    "time": 5.19,
+    "sfx": "v2/typing.wav",
+    "gain_db": -13.0,
+    "label": "composer:typing"
+  },
+  {
+    "time": 6.148,
+    "sfx": "v2/chip.wav",
+    "gain_db": -12.0,
+    "label": "chip_0"
+  },
+  {
+    "time": 6.398,
+    "sfx": "v2/chip.wav",
+    "gain_db": -12.0,
+    "label": "chip_1"
+  },
+  {
+    "time": 6.648,
+    "sfx": "v2/chip.wav",
+    "gain_db": -12.0,
+    "label": "chip_2"
+  },
+  {
+    "time": 6.898,
+    "sfx": "v2/chip.wav",
+    "gain_db": -12.0,
+    "label": "chip_3"
+  },
+  {
+    "time": 7.416,
+    "sfx": "v2/click.wav",
+    "gain_db": -4.0,
+    "label": "cta:click"
+  },
+  {
+    "time": 7.449,
+    "sfx": "v2/iris.wav",
+    "gain_db": -7.0,
+    "label": "iris:dark"
+  },
+  {
+    "time": 8.19,
+    "sfx": "v2/pop_c5.wav",
+    "gain_db": -12.0,
+    "label": "node_0"
+  },
+  {
+    "time": 8.44,
+    "sfx": "v2/pop_eb5.wav",
+    "gain_db": -12.0,
+    "label": "node_1"
+  },
+  {
+    "time": 8.69,
+    "sfx": "v2/pop_g5.wav",
+    "gain_db": -12.0,
+    "label": "node_2"
+  },
+  {
+    "time": 8.94,
+    "sfx": "v2/pop_c6.wav",
+    "gain_db": -12.0,
+    "label": "node_3"
+  },
+  {
+    "time": 8.43,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "ta:word_0"
+  },
+  {
+    "time": 8.67,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "ta:word_2"
+  },
+  {
+    "time": 8.91,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "ta:word_4"
+  },
+  {
+    "time": 9.683,
+    "sfx": "v2/ding_c6.wav",
+    "gain_db": -12.0,
+    "label": "tag_0"
+  },
+  {
+    "time": 9.933,
+    "sfx": "v2/ding_eb6.wav",
+    "gain_db": -12.0,
+    "label": "tag_1"
+  },
+  {
+    "time": 10.183,
+    "sfx": "v2/ding_g6.wav",
+    "gain_db": -12.0,
+    "label": "tag_2"
+  },
+  {
+    "time": 9.891,
+    "sfx": "v2/swish_up.wav",
+    "gain_db": -11.0,
+    "label": "ta:whip_out"
+  },
+  {
+    "time": 10.43,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "tb:word_2"
+  },
+  {
+    "time": 10.67,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -15.0,
+    "label": "tb:word_4"
+  },
+  {
+    "time": 10.991,
+    "sfx": "v2/swish_up.wav",
+    "gain_db": -10.0,
+    "label": "tb:whip_out"
+  },
+  {
+    "time": 11.15,
+    "sfx": "v2/unfold.wav",
+    "gain_db": -8.0,
+    "label": "hub:unfolds_to_approach"
+  },
+  {
+    "time": 12.148,
+    "sfx": "v2/chip.wav",
+    "gain_db": -8.0,
+    "label": "badge:charte_officielle"
+  },
+  {
+    "time": 12.43,
+    "sfx": "v2/riser.wav",
+    "gain_db": -9.0,
+    "label": "crash_zoom:riser"
+  },
+  {
+    "time": 14.409,
+    "sfx": "v2/sub_hit.wav",
+    "gain_db": -3.0,
+    "label": "drop:sub"
+  },
+  {
+    "time": 14.43,
+    "sfx": "hit_drop.wav",
+    "gain_db": -3.0,
+    "label": "drop:hit"
+  },
+  {
+    "time": 14.871,
+    "sfx": "v2/blade.wav",
+    "gain_db": -9.0,
+    "label": "benefit_0"
+  },
+  {
+    "time": 15.871,
+    "sfx": "v2/blade.wav",
+    "gain_db": -9.0,
+    "label": "benefit_1"
+  },
+  {
+    "time": 16.871,
+    "sfx": "v2/blade.wav",
+    "gain_db": -9.0,
+    "label": "benefit_2"
+  },
+  {
+    "time": 17.251,
+    "sfx": "v2/whip.wav",
+    "gain_db": -8.0,
+    "label": "cf_phone:whip_in"
+  },
+  {
+    "time": 19.44,
+    "sfx": "v2/to_logo.wav",
+    "gain_db": -8.0,
+    "label": "phones:merge_to_logo"
+  },
+  {
+    "time": 20.42,
     "sfx": "chime_lockup.wav",
     "gain_db": -6.0,
-    "label": "act4:logo_lockup"
+    "label": "logo:lockup"
+  },
+  {
+    "time": 20.92,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_0"
+  },
+  {
+    "time": 21.17,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_1"
+  },
+  {
+    "time": 21.42,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_2"
+  },
+  {
+    "time": 21.67,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_3"
+  },
+  {
+    "time": 21.92,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_4"
+  },
+  {
+    "time": 22.17,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_5"
+  },
+  {
+    "time": 22.42,
+    "sfx": "v2/tick_word.wav",
+    "gain_db": -17.0,
+    "label": "lo:word_6"
+  },
+  {
+    "time": 22.888,
+    "sfx": "v2/chip.wav",
+    "gain_db": -15.0,
+    "label": "sub:hackathon"
   }
 ]

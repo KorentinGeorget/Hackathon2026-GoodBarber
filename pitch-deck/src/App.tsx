@@ -9,6 +9,7 @@ import { Slide05DemoGH } from "./slides/Slide05DemoGH";
 import { Slide06DemoSplit } from "./slides/Slide06DemoSplit";
 import { Slide07ImpactLimits } from "./slides/Slide07ImpactLimits";
 import { Slide08ClosingQR } from "./slides/Slide08ClosingQR";
+import { MAGIC } from "./motion";
 
 interface SlideMeta {
   id: string;
@@ -179,11 +180,19 @@ export default function App() {
   return (
     <LayoutGroup>
       {/* Persistent living studio stage: smooth background & ambient light morphing */}
-      <motion.div
-        animate={{ backgroundColor: meta.bg }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        className="relative h-screen w-screen overflow-hidden"
-      >
+      <div className="relative h-screen w-screen overflow-hidden">
+        {/* Background change = iris from the centre over the old colour: a dark/light colour tween goes through grey. */}
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={meta.bg}
+            initial={{ clipPath: "circle(0% at 50% 50%)" }}
+            animate={{ clipPath: "circle(75% at 50% 50%)" }}
+            exit={{ opacity: 1, transition: { duration: 0.8 } }}
+            transition={MAGIC}
+            style={{ backgroundColor: meta.bg }}
+            className="pointer-events-none absolute inset-0"
+          />
+        </AnimatePresence>
         <motion.div
           animate={{ backgroundColor: meta.orbColor }}
           transition={{ duration: 0.8 }}
@@ -321,7 +330,7 @@ export default function App() {
             style={{ width: `${Math.min(100, Math.max(0, overallProgress))}%` }}
           />
         </div>
-      </motion.div>
+      </div>
     </LayoutGroup>
   );
 }

@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { MAGIC } from "../motion";
 
 interface Props {
   step: number; // 0 = wide, 1 = Eva, 2 = Théo, 3 = Korentin, 4 = Matéo
@@ -31,7 +32,7 @@ export function Slide02Team({ step }: Props) {
           scale: active ? active.scale : 1,
           transformOrigin: active ? `${active.originX}% ${active.originY}%` : "50% 50%",
         }}
-        transition={{ type: "spring", stiffness: 68, damping: 18, mass: 1.05 }}
+        transition={MAGIC}
       >
         <img src="/media/team.jpg" alt="Équipe Hackathon GoodBarber 2026" className="h-full w-full object-cover" />
       </motion.div>

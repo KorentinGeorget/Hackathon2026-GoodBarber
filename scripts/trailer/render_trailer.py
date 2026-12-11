@@ -2,8 +2,16 @@
 
 Renders 750 frames (25.0s) of scripts/trailer/scene.html via Playwright piped
 directly into ffmpeg H.264, mixes the licensed Coverr track (drop synced to
-14.40s) + earshot launch SFX cues at exact millisecond offsets, masters to
+14.43s) + earshot launch SFX cues at exact millisecond offsets, masters to
 -14 LUFS / -1.5 dBTP, and outputs pitch-deck/public/videos/trailer-keynote.mp4.
+
+The WAVs are git-ignored; regenerate audio/sfx/v2/ with earshot `sfx_render` (seed 0 defaults):
+tick_word=fit/land.light/finger_wood, pop_<note>=pro_pop/bloop pitch C5/Eb5/G5/C6,
+swish_up=swish/flick dur .32 apex .12, suck=reverse_swell/short, land_card=pro_pop_in/deep,
+typing=pro_typing_run/soft dur 1.15, chip=ui_pop/soft, click=pro_click/mouse,
+iris=whoosh_big/swell dur .8 apex .45, ding_<note>=pro_notify/ding_2045 pitch C6/Eb6/G6,
+unfold=whoosh_fast/crisp dur .6 apex .3, riser=riser/rush dur 2, sub_hit=cut_hit/sub,
+blade=swish/blade, whip=whoosh_fast/whip dur .6 apex .25, to_logo=whoosh_big/reverse dur 1.05 apex .98.
 """
 
 from __future__ import annotations
@@ -26,23 +34,48 @@ FPS = 30
 DURATION_S = 25.0
 TOTAL_FRAMES = int(FPS * DURATION_S)
 
-# Exact audio cues matching scene.html timeline (seconds)
+# Audio cues matching scene.html (seconds). `at` places a take so its measured peak (earshot sfx_render
+# meta peak_s / apex) lands on the visual event; the beat grid is 0.19 + 0.5k (120 BPM, drop at 14.43).
+def at(event: float, sfx: str, gain_db: float, label: str, peak: float = 0.0) -> dict:
+    return {"time": round(event - peak, 3), "sfx": sfx, "gain_db": gain_db, "label": label}
+
+
+TICK, POPS = "v2/tick_word.wav", ["v2/pop_c5.wav", "v2/pop_eb5.wav", "v2/pop_g5.wav", "v2/pop_c6.wav", "v2/pop_c6.wav"]
 CUES = [
-    {"time": 2.08, "sfx": "whoosh_whip.wav", "gain_db": -9.0, "label": "act0:text_swap"},
-    {"time": 4.05, "sfx": "whoosh_whip.wav", "gain_db": -7.0, "label": "act1:whip_in"},
-    {"time": 5.45, "sfx": "pop_soft.wav", "gain_db": -8.0, "label": "act1:card_drop"},
-    {"time": 6.35, "sfx": "pop_soft.wav", "gain_db": -10.0, "label": "act1:chip_0"},
-    {"time": 6.67, "sfx": "pop_soft.wav", "gain_db": -10.0, "label": "act1:chip_2"},
-    {"time": 8.18, "sfx": "click_mouse.wav", "gain_db": -4.0, "label": "act1:cta_click"},
-    {"time": 9.05, "sfx": "whoosh_whip.wav", "gain_db": -6.5, "label": "act2:polarity_flip"},
-    {"time": 9.55, "sfx": "pop_soft.wav", "gain_db": -9.0, "label": "act2:node_0"},
-    {"time": 10.00, "sfx": "pop_soft.wav", "gain_db": -9.0, "label": "act2:node_2"},
-    {"time": 11.35, "sfx": "pop_soft.wav", "gain_db": -7.0, "label": "act2:hub_lock"},
-    {"time": 13.88, "sfx": "swell_drop.wav", "gain_db": -5.0, "label": "act3:pre_drop_swell"},
-    {"time": 14.40, "sfx": "hit_drop.wav", "gain_db": -2.5, "label": "act3:hero_drop"},
-    {"time": 16.05, "sfx": "click_mouse.wav", "gain_db": -5.0, "label": "act3:chat_apply"},
-    {"time": 17.48, "sfx": "whoosh_whip.wav", "gain_db": -6.0, "label": "act3:phones_reveal"},
-    {"time": 20.62, "sfx": "chime_lockup.wav", "gain_db": -6.0, "label": "act4:logo_lockup"},
+    # PROBLÈME: words drop one by one, presence fragments pop around, everything is sucked into the card
+    *[at(0.19 + 0.25 * i, TICK, -11.0, f"l1:word_{i}") for i in range(4)],
+    at(0.94, "v2/land_card.wav", -10.0, "card:appear", 0.019),
+    *[at(1.18 + 0.25 * i, POPS[i], -13.0, f"fragment_{i}") for i in range(5)],
+    at(2.69, "v2/swish_up.wav", -9.0, "l1:whip_out", 0.119 - 0.06),
+    *[at(2.81 + 0.11 * i, TICK, -15.0, f"l2:word_{i}") for i in (0, 2, 4, 6)],
+    at(4.19, "v2/swish_up.wav", -9.0, "l2:whip_out", 0.119 - 0.06),
+    at(4.45, "v2/suck.wav", -10.0, "fragments:sucked", 0.333),
+    at(4.57, "v2/whip.wav", -11.0, "card:fly", 0.249),
+    at(4.94, "v2/land_card.wav", -6.0, "card:lands_in_composer", 0.019),
+    # CAS D'USAGE: typing, chips on the beat, click, iris to the dark dossier
+    at(5.19, "v2/typing.wav", -13.0, "composer:typing"),
+    *[at(6.19 + 0.25 * i, "v2/chip.wav", -12.0, f"chip_{i}", 0.042) for i in range(4)],
+    at(7.42, "v2/click.wav", -4.0, "cta:click", 0.004),
+    at(7.9, "v2/iris.wav", -7.0, "iris:dark", 0.451),
+    *[at(8.19 + 0.25 * i, POPS[i], -12.0, f"node_{i}") for i in range(4)],
+    *[at(8.43 + 0.12 * i, TICK, -15.0, f"ta:word_{i}") for i in (0, 2, 4)],
+    *[at(9.69 + 0.25 * i, f"v2/ding_{n}.wav", -12.0, f"tag_{i}", 0.007) for i, n in enumerate(("c6", "eb6", "g6"))],
+    at(9.95, "v2/swish_up.wav", -11.0, "ta:whip_out", 0.119 - 0.06),
+    *[at(10.19 + 0.12 * i, TICK, -15.0, f"tb:word_{i}") for i in (2, 4)],
+    at(11.05, "v2/swish_up.wav", -10.0, "tb:whip_out", 0.119 - 0.06),
+    at(11.45, "v2/unfold.wav", -8.0, "hub:unfolds_to_approach", 0.300),
+    at(12.19, "v2/chip.wav", -8.0, "badge:charte_officielle", 0.042),
+    at(12.43, "v2/riser.wav", -9.0, "crash_zoom:riser"),
+    # BÉNÉFICES: the drop slams the GH phone in, one blade per benefit, CF whips in
+    at(14.43, "v2/sub_hit.wav", -3.0, "drop:sub", 0.021),
+    at(14.43, "hit_drop.wav", -3.0, "drop:hit"),
+    *[at(14.93 + i, "v2/blade.wav", -9.0, f"benefit_{i}", 0.059) for i in range(3)],
+    at(17.5, "v2/whip.wav", -8.0, "cf_phone:whip_in", 0.249),
+    # OUTRO: phones spin into the logo, chime on the lockup, soft ticks on the signature
+    at(20.42, "v2/to_logo.wav", -8.0, "phones:merge_to_logo", 0.98),
+    at(20.42, "chime_lockup.wav", -6.0, "logo:lockup"),
+    *[at(20.92 + 0.25 * i, TICK, -17.0, f"lo:word_{i}") for i in range(7)],
+    at(22.93, "v2/chip.wav", -15.0, "sub:hackathon", 0.042),
 ]
 
 
@@ -106,15 +139,15 @@ def _render_video_silent(silent_mp4: pathlib.Path) -> None:
 
 
 def _mix_audio(out_wav: pathlib.Path) -> None:
-    """Mix Coverr music (drop at 24.009s aligned to 14.40s) + earshot SFX, mastered to -14 LUFS."""
+    """Mix Coverr music (drop aligned to 14.43s) + earshot SFX, mastered to -14 LUFS."""
     (TRAILER_DIR / "cues.json").write_text(json.dumps(CUES, indent=2), encoding="utf-8")
 
-    # Music starts at 9.609s so 24.009s lands right on t=14.40s!
-    # Subtle stop-down (-7 dB) at 14.00-14.38s before the drop, and smooth fade-out 22.8-25.0s.
+    # Music starts at 9.609s so its drop lands on t=14.43s (measured with earshot).
+    # Subtle stop-down (-7 dB) at 14.03-14.41s before the drop, and smooth fade-out 22.8-25.0s.
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", "9.609", "-t", f"{DURATION_S:.2f}", "-i", str(MUSIC_MP3)]
     filter_parts = [
-        "[0:a]aresample=48000,aformat=channel_layouts=stereo,"
-        "volume='if(between(t,14.00,14.38),0.45,1.0)':eval=frame,"
+        "[0:a]aresample=48000,aformat=channel_layouts=stereo,bass=g=-6:f=55,"
+        "volume='if(between(t,14.03,14.41),0.45,1.0)':eval=frame,"
         "afade=t=in:st=0:d=0.35,afade=t=out:st=22.6:d=2.4[mus]"
     ]
     mix_inputs = ["[mus]"]
@@ -126,7 +159,7 @@ def _mix_audio(out_wav: pathlib.Path) -> None:
         gain_db = cue["gain_db"]
         filter_parts.append(
             f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,"
-            f"volume={gain_db}dB,adelay={delay_ms}|{delay_ms}[s{idx}]"
+            f"highpass=f=35,volume={gain_db}dB,adelay={delay_ms}|{delay_ms}[s{idx}]"
         )
         mix_inputs.append(f"[s{idx}]")
 

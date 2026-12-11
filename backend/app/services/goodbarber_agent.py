@@ -403,13 +403,14 @@ def _result_text(result: Any) -> tuple[str, bool]:
 
 def _result_json(result: Any) -> dict[str, Any]:
     """Parse JSON from MCP tool text content (GoodBarber MCP puts the structured payload in text)."""
-    txt, _ = _result_text(result)
-    try:
-        parsed = json.loads(txt)
-        if isinstance(parsed, dict):
-            return parsed
-    except ValueError:
-        pass
+    # Some answers carry 2 text blocks (JSON + a note): joined, they are no longer JSON, so parse each one.
+    for txt in [_result_text(result)[0], *(getattr(c, "text", "") for c in result.content)]:
+        try:
+            parsed = json.loads(txt)
+            if isinstance(parsed, dict):
+                return parsed
+        except ValueError:
+            pass
     sc = getattr(result, "structured_content", None) or getattr(result, "structuredContent", None)
     return sc if isinstance(sc, dict) else {}
 
@@ -830,6 +831,53 @@ async def _deterministic_reset(
     return root
 
 
+def header_title(name: str, limit: int = 16) -> str:
+    """Whole words only: the Small header ellipsizes past ~16 characters ("GH Maçonnerie Gé...")."""
+    if len(name) <= limit:
+        return name
+    name = re.sub(r"^(commune|mairie|ville)\s+d(e\s+|')", "", name, flags=re.IGNORECASE)
+    words: list[str] = []
+    for word in name.split():
+        if len(" ".join([*words, word])) > limit:
+            break
+        words.append(word)
+    while len(words) > 1 and words[-1].lower() in {"de", "du", "des", "d'", "la", "le", "les", "et", "&", "-", "·"}:
+        words.pop()
+    return " ".join(words) or name[:limit]
+
+
+async def _host_logo(session: Any, data_uri: str, on_step: Callable[[str, str, str], str]) -> tuple[str | None, str]:
+    """myapp_change only takes a public https image: upload the data: logo as a hidden (stock) photo of a
+    temporary gallery and return its GoodBarber CDN URL with the gallery id, which the caller removes once
+    the logos are applied (GoodBarber copies the image into the app)."""
+    tmp_name = "Logo (temporaire)"
+    _, failed = await _mcp_call(
+        session,
+        "myapp_add",
+        {"add": {"kind": "page", "type": SPEC_PAGE_TYPES["gallery"], "name": tmp_name, "where": {"in_menu": False}}},
+        on_step,
+        "Hébergement du logo (galerie temporaire)",
+    )
+    # myapp_add answers in plain text: find the new page by its name, like the section re-sync does.
+    app_read, _ = await _mcp_call(session, "myapp_get_app", {}, on_step, None) if not failed else ({}, True)
+    page_id = next(
+        (str(pg["id"]) for pg in reversed(app_read.get("pages") or []) if isinstance(pg, dict) and pg.get("name") == tmp_name and pg.get("id")),
+        "",
+    )
+    if not page_id.isdigit():
+        return None, ""
+    added, failed = await _mcp_call(
+        session,
+        "content_add",
+        {"type": "photo", "section_id": int(page_id), "status": "stock", "photos": [{"image": data_uri, "title": "Logo"}]},
+        on_step,
+        "Envoi du logo vectorisé",
+    )
+    item = next((i for i in added.get("items") or [] if isinstance(i, dict)), {}) if not failed else {}
+    url = ((item.get("images") or {}).get("original") or {}).get("url")
+    return (url if isinstance(url, str) and url.startswith("https://") else None), page_id
+
+
 async def _apply_design_system(
     session: Any,
     state: SessionState,
@@ -844,6 +892,9 @@ async def _apply_design_system(
     assert bp is not None and bundle is not None
     palette = next((p for p in bp.palettes if p.id == bp.selected_palette_id), bp.palettes[0])
     muted_ink = _harmonized_muted_ink(palette.text_primary, palette.background)
+    tmp_logo_page = ""
+    if media_pack.logo_https_url and media_pack.logo_https_url.startswith("data:image/"):
+        media_pack.logo_https_url, tmp_logo_page = await _host_logo(session, media_pack.logo_https_url, on_step)
 
     # 1. App name
     await _mcp_call(
@@ -934,7 +985,7 @@ async def _apply_design_system(
             "target": {"scope": "app", "part": "header"},
             "changes": [
                 {"intent": "layout", "item": "header", "value": header_layout},
-                {"intent": "texts", "item": "title", "value": bp.app_name[:40]},
+                {"intent": "texts", "item": "title", "value": header_title(bp.app_name)},
                 {"intent": "texts", "item": "description", "value": bp.tagline[:90]},
                 {"intent": "colors", "role": "backgrounds", "item": "header.background", "detail": "color", "value": header_bg},
                 {"intent": "colors", "role": "titles", "item": "title", "detail": "color", "value": header_fg},
@@ -951,7 +1002,7 @@ async def _apply_design_system(
     )
     if media_pack.logo_https_url:
         # Logo change must go alone in its own myapp_change call per MCP spec
-        logo_res = await _mcp_call(
+        _, logo_failed = await _mcp_call(
             session,
             "myapp_change",
             {
@@ -961,8 +1012,8 @@ async def _apply_design_system(
             on_step,
             "Application du logo officiel",
         )
-        if not logo_res.get("ok"):
-            # Fallback to Dynamic title if MCP rejected the logo format (e.g. data:image/)
+        if logo_failed:
+            # Fallback to Dynamic title (short whole-word title set above) if MCP rejected the logo
             await _mcp_call(
                 session,
                 "myapp_change",
@@ -1068,6 +1119,9 @@ async def _apply_design_system(
                 on_step,
                 "Mention de copyright du menu",
             )
+
+    if tmp_logo_page:
+        await _mcp_call(session, "myapp_remove", {"target": {"scope": "page", "page": tmp_logo_page}}, on_step, None)
 
     # 5C. Settings page: no empty mailto: support link, and clean credits content
     settings_page = next(

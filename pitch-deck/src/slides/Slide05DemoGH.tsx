@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Play, Pause, RotateCcw } from "lucide-react";
+import { MAGIC } from "../motion";
 import { MacBookFrame } from "../components/MacBookFrame";
 
 export function Slide05DemoGH() {
@@ -58,13 +59,15 @@ export function Slide05DemoGH() {
       <div className="relative flex-1 flex items-center justify-center py-2">
         <motion.div
           layoutId="hero-device"
-          transition={{ type: "spring", stiffness: 68, damping: 18 }}
+          transition={MAGIC}
           className="relative w-[86vw] max-w-[1020px]"
         >
           <MacBookFrame accentRing="ring-[#8C2F3F]/45">
             <video
               ref={videoRef}
               src="/videos/demo-gh-maconnerie.mp4"
+              poster="/media/posters/demo-gh-maconnerie.jpg"
+              preload="auto"
               autoPlay
               muted
               playsInline
