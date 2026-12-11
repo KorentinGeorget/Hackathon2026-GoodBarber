@@ -3,696 +3,494 @@
  "data": {
   "identity": {
    "name": "GH Maçonnerie Générale",
-   "type": "business",
+   "type": "company",
    "first_name": "Hosni",
    "last_name": "Ghaffar",
-   "job_title": "Maçon",
+   "job_title": "Artisan Maçon",
    "company": "GH Maçonnerie Générale",
    "founder": "Hosni Ghaffar",
-   "tagline": "Maçonnerie Générale",
-   "description": "Entreprise de maçonnerie générale et gros œuvre de bâtiment dirigée par Hosni Ghaffar à Belgodère / L'Île-Rousse en Haute-Corse.",
+   "tagline": "Maçonnerie générale et gros œuvre",
+   "description": "Entreprise de maçonnerie générale et gros œuvre de bâtiment dirigée par Hosni Ghaffar en Haute-Corse.",
    "aliases": []
   },
   "branding": {
-   "logo_url": "https://astatic.ccmbg.com/societe.lefigaro.fr/dist/app/public/img/header-footer/logo-white.svg",
+   "logo_url": null,
    "favicon_url": null,
-   "logo_source": "web",
-   "logo_svg_url": null,
-   "logo_svg": null,
-   "logo_png_url": null,
-   "logo_background_hex": null
+   "logo_source": "photo_vectorized",
+   "logo_svg_url": "http://osint:8001/uploads/logo_4a8f4866.svg",
+   "logo_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 864 556\" width=\"864\" height=\"556\"><path fill=\"#32151A\" fill-rule=\"evenodd\" d=\"M466.8 522.5C466.5 522.2 464.6 521.7 462.7 521.5C456.7 520.7 450 519 447.1 517.6C442.1 515.1 417.3 514.7 410.5 517C402.8 519.6 394.1 518.9 385 514.9C377.9 511.8 368.8 510 359.5 510C356.2 510 351.3 509.3 348.6 508.5C345.9 507.7 341.3 507 338.4 507C335.5 507 328.6 506.1 323 505C317.4 503.9 309.4 503 305.2 503C301 503 293.7 502.3 289 501.4L159 488C140.7 486 134.7 484.9 130.6 482.6C126.5 480.2 125.6 480.1 100.5 478.1C95.5 477.7 90.6 476.9 89.5 476.3C88.4 475.7 84.4 474.9 80.5 474.5C76.7 474.1 72.1 473.1 70.3 472.4C68.3 471.5 63 471 56.3 470.9C43.2 470.9 37.6 469.1 34.7 464.3C32.7 460.8 33.8 394.6 36 386L41.6 284.5C42.5 282.3 43 277.4 43 270.8C43.1 251.1 45.4 231.2 48.4 224.3C50 220.4 51 216.2 51 213.1C51 204.7 57.5 199 66.9 199C70.7 199 74.2 198 80.6 195L121.5 180.5C124.8 179.6 129.5 177.5 132 176C134.5 174.5 138.5 172.9 141 172.5C147 171.6 163.4 162.9 169 157.6C180.5 146.9 190 142.2 202.3 141.1C210.2 140.4 211.5 139.2 212.6 132.2C213.4 126.7 212.3 124.6 208.2 124.2C203.6 123.7 202.9 122.1 203.2 113.3C203.6 103.7 206.4 102 212.3 108.3C216.9 113.1 222.2 116 226.4 116C228.4 116 231.5 116.7 233.2 117.6C238.4 120.3 251 118.8 259 114.4L268 110.1C268.8 109.7 270.5 107.4 271.7 104.9C272.9 102.4 276.1 98.3 278.9 95.7L283.9 91L291.2 91.6C300.1 92.4 303.1 90.6 305.5 83.2L309.5 71C310.9 66.9 312.6 60.1 313.1 56C314.8 44 322.4 35 330.9 35C332 35 333.2 34.5 333.6 33.9C335.8 30.2 348.8 34.1 360.5 42C369.8 48.2 372.2 49.4 380.4 51.4C388.1 53.3 392.4 55.4 399 60.5C410.2 69.2 417.4 71.1 429 68.1C438.6 65.7 443.1 65.5 449.6 67.2C453.8 68.4 454.5 68.3 459.3 65.7C466.6 61.8 474.7 60 484.3 60C492.8 60.1 496 60.9 513.3 67.9C517.6 69.6 521.9 71 522.7 71C523.6 71 527.3 72.3 530.9 73.9L574.6 89.4C581.2 91.8 590.4 94.6 595 95.4C600.4 96.5 605.5 98.2 609.4 100.4C613.3 102.6 621.1 105.3 631 107.9L672.9 117.6C684.1 119.2 685.8 119.7 690.9 123.1C695.1 126 698.2 127.2 703.5 128C711.2 129.2 719.4 131.5 722.5 133.5C730.7 138.5 754.9 147 761.2 147C764.4 147 780.9 153 790.9 157.9C795.6 160.2 800.7 162 802.4 162C804 162 807.4 163.3 809.9 164.9C812.4 166.5 816.2 168.3 818.3 169C828.4 172.2 832.1 179.9 830.2 193.6L829 211.1C829 216.3 828.5 222.1 827.9 224L823.6 398.3C823.1 419.2 823.2 424 824.6 428.6C828.2 441.1 822.2 450.1 807.8 453.4C804.3 454.2 797.8 456.4 793.4 458.3C785.1 462 779.3 462.9 753 465C746.1 465.5 738 466.7 735 467.6C725.6 470.4 708.9 474 702.1 474.6C698.4 474.9 692.4 476.3 688.6 477.6C684.9 479 678.7 480.5 674.9 481C671.2 481.5 666.2 482.7 663.8 483.6C657.3 485.9 652.9 486.9 648.9 487C646.9 487 643.3 487.7 640.9 488.6C638.5 489.4 631.3 490.5 625 491C618.7 491.4 611.7 492.5 609.5 493.3C607.3 494.1 602.1 495 598 495.4L572.8 500.5C562.9 502.9 551.2 505.2 546.3 505.6C540.9 506 534.2 507.3 529 509.1C519.3 512.3 510.7 514 504.1 514C498.9 514 486.9 516.8 479.5 519.7C473.9 522 467.6 523.3 466.8 522.5ZM588.1 369.5C598.5 367.1 605.4 366 610.9 366C620.2 366 630.6 363.1 633.7 359.8C637.6 355.4 638 353.5 638 337.6L639.1 312C640.3 300.7 639.7 298.6 633.9 295.1C626.5 290.6 599.2 289.8 591.1 293.8C580.5 299 579.9 313.5 589.9 320.7C605.5 331.6 588.6 347.8 570.6 339.1C560.5 334.1 548 309.5 550.5 299.1C558 267.3 579.8 253.4 597.7 269.1C613.3 282.7 637 280.2 637 264.9C637 239.8 598.1 223.7 564.8 235C554.2 238.5 536.6 249.1 531.9 254.7C515.4 274.3 511.4 312.8 522.7 342.9C527.6 356 527.6 356 545.4 364.9C564.8 374.6 565.8 374.8 588.1 369.5ZM676.8 363.4C685.1 359.3 686.1 356.7 689 331.1C691 314 692.6 312.5 709.6 311.7C729.2 310.9 730.7 312.8 729.5 337.4C728.2 361.9 736.5 369.5 754.5 360.5C764 355.7 764.4 354.8 765.2 334.2L767 296C769.7 248.8 768.5 236.6 760.9 232.8C748.1 226.2 733.6 237.4 731.5 255.5C729.6 272.8 724.1 278 707.7 278C693.4 278 691.7 275.8 691.2 256C690.7 234.9 689.4 233 675.6 233C663.6 233 661.1 236.4 656.5 258.9C655.1 265.9 655 268.5 655.9 274.7C657.5 285.2 657.2 289.9 654.9 295C653 299.3 652.9 300.1 654.1 311.8C655.1 321.7 655.1 326.7 654.1 337.3C651.6 362.9 659.5 372 676.8 363.4Z\"/><path fill=\"#8C2F3F\" fill-rule=\"evenodd\" d=\"M458.9 521C457.6 520.7 455.4 518.4 453.6 515.5L450.5 510.5L453 415.5C453.5 413.3 454 407 454 401.5L460.4 255.7C460.1 254.9 460.4 249.6 461 243.9L469.6 64.7C470.5 60.9 473.3 60 483.8 60C492.9 60.1 495.8 60.8 513.3 67.9C517.6 69.6 521.9 71 522.7 71C523.6 71 527.3 72.3 530.9 73.9L574.6 89.4C581.2 91.8 590.4 94.6 595 95.4C600.4 96.5 605.5 98.2 609.4 100.4C613.3 102.6 621.1 105.3 631 107.9L672.9 117.6C684.1 119.2 685.8 119.7 690.9 123.1C695.1 126 698.2 127.2 703.5 128C711.2 129.2 719.4 131.5 722.5 133.5C730.7 138.5 754.9 147 761.2 147C764.4 147 780.9 153 790.9 157.9C795.6 160.2 800.7 162 802.4 162C804 162 807.4 163.3 809.9 164.9C812.4 166.5 816.2 168.3 818.3 169C828.4 172.2 832.1 179.9 830.2 193.6L829 211.1C829 216.3 828.5 222.1 827.9 224L823.6 398.3C823.1 419.2 823.2 424 824.6 428.6C828.2 441.1 822.2 450.1 807.8 453.4C804.3 454.2 797.8 456.4 793.4 458.3C785.1 462 779.3 462.9 753 465C746.1 465.5 738 466.7 735 467.6C725.5 470.4 708.9 474 702.1 474.6C698.4 474.9 693.8 475.8 691.7 476.6C689.7 477.4 685.4 478 682.3 478C678.4 478 675.7 478.6 673.3 480.1C670.7 481.8 668 482.3 662.6 482.4C658.7 482.5 654.4 483.2 653 484C651.6 484.7 645.8 485.7 640 486.1C628.2 486.9 615.3 489.5 613 491.4C610.8 493.4 605.4 494.8 597.4 495.5L572.7 500.5C562.9 502.9 551.2 505.2 546.3 505.6C540.9 506 534.2 507.3 529 509.1C519.4 512.3 510.7 514 504.2 514C498.4 514 486.8 516.6 480.6 519.3C475.7 521.5 464.7 522.3 458.9 521ZM588.1 369.5C598.5 367.1 605.4 366 610.9 366C620.2 366 630.6 363.1 633.7 359.8C637.6 355.4 638 353.5 638 337.6L639.1 312C640.3 300.7 639.7 298.6 633.9 295.1C626.5 290.6 599.2 289.8 591.1 293.8C580.5 299 579.9 313.5 589.9 320.7C605.5 331.6 588.6 347.8 570.6 339.1C560.5 334.1 548 309.5 550.5 299.1C558 267.3 579.8 253.4 597.7 269.1C613.3 282.7 637 280.2 637 264.9C637 239.8 598.1 223.7 564.8 235C554.2 238.5 536.6 249.1 531.9 254.7C515.4 274.3 511.4 312.8 522.7 342.9C527.6 356 527.6 356 545.4 364.9C564.8 374.6 565.8 374.8 588.1 369.5ZM676.8 363.4C685.1 359.3 686.1 356.7 689 331.1C691 314 692.6 312.5 709.6 311.7C729.2 310.9 730.7 312.8 729.5 337.4C728.2 361.9 736.5 369.5 754.5 360.5C764 355.7 764.4 354.8 765.2 334.2L767 296C769.7 248.8 768.5 236.6 760.9 232.8C748.1 226.2 733.6 237.4 731.5 255.5C729.6 272.8 724.1 278 707.7 278C693.4 278 691.7 275.8 691.2 256C690.7 234.9 689.4 233 675.6 233C663.6 233 661.1 236.4 656.5 258.9C655.1 265.9 655 268.5 655.9 274.7C657.5 285.2 657.2 289.9 654.9 295C653 299.3 652.9 300.1 654.1 311.8C655.1 321.7 655.1 326.7 654.1 337.3C651.6 362.9 659.5 372 676.8 363.4ZM334 90.2C327.9 88.3 323.9 75.6 325.8 64.2L327.6 52C328.3 46.3 331.4 36.6 333.4 34.1C336.4 30.3 348.3 33.8 360.5 42C369.8 48.2 372.2 49.4 380.4 51.4C388 53.3 392.4 55.2 395.7 58.2L397.9 60.3L395.5 65C391.9 72.1 388.4 74.4 374.3 79L353.3 86.6C344.6 90.2 338.2 91.4 334 90.2Z\"/></svg>",
+   "logo_png_url": "http://osint:8001/uploads/logo_4a8f4866_clean.png",
+   "logo_background_hex": "#C9C9C3"
   },
   "contact": {
    "address": "Lieu-dit Arbajola, 20226 Belgodère",
-   "phone": "0495455069",
+   "phone": "06 24 56 76 43",
    "email": "hosni.ghaffar@orange.fr",
-   "website": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590",
+   "website": null,
    "maps_url": null
   },
   "hours": [],
   "services": [
    {
-    "title": "Maçonnerie Générale",
-    "description": "Travaux de maçonnerie générale et gros œuvre de bâtiment."
+    "title": "Maçonnerie générale et gros œuvre",
+    "description": "Travaux de maçonnerie générale, gros œuvre et construction."
    }
   ],
   "reviews": [],
   "media": {
-   "photos": [],
-   "videos": []
-  },
-  "social": [
-   {
-    "network": "Facebook",
-    "url": "https://www.facebook.com/fabienne.marcangeli",
-    "handle": "fabienne.marcangeli",
-    "found_via": "recherche"
-   },
-   {
-    "network": "TikTok",
-    "url": "https://www.tiktok.com/@footklore",
-    "handle": "footklore",
-    "found_via": "recherche"
-   },
-   {
-    "network": "X",
-    "url": "https://x.com/NewsTankFoot",
-    "handle": "NewsTankFoot",
-    "found_via": "recherche"
-   }
-  ],
-  "source_image": {
-   "raw_text": "GHAFFAR HOSNI\nhosni.ghaffar@orange.fr\nLieu-dit Arbajola\n20226 Belgodère\nFix : 04 95 45 50 69\nTEL : 0624567643\n0673333045\nGH\nMaçonnerie Générale\nSiret : 84306559000013",
-   "logo_local_path": "http://osint:8001/uploads/logo_b9447951.png",
-   "logo_description": "Logo rouge et gris avec les initiales GH, associé à un cube rouge"
-  },
-  "brand_guidelines": {
-   "source": "website",
-   "source_url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590",
-   "method": "rendered_page",
-   "colors": [
+   "photos": [
     {
-     "hex": "#424242",
-     "share": 0.622,
-     "role": "neutral"
-    },
-    {
-     "hex": "#303030",
-     "share": 0.2,
-     "role": "neutral"
-    },
-    {
-     "hex": "#636363",
-     "share": 0.112,
-     "role": "neutral"
-    },
-    {
-     "hex": "#FFFFFF",
-     "share": 0.041,
-     "role": "neutral"
-    },
-    {
-     "hex": "#008388",
-     "share": 0.024,
-     "role": "primary"
+     "url": "http://osint:8001/uploads/logo_4a8f4866.png",
+     "description": "Logo de GH Maçonnerie Générale (carte de visite)",
+     "kind": "logo",
+     "source_url": "http://osint:8001/uploads/logo_4a8f4866.png"
     }
    ],
-   "fonts": [
-    "Nunito Sans",
-    "Source Sans Pro"
-   ]
+   "videos": []
   },
-  "audience": null,
-  "offers": [],
+  "social": [],
+  "source_image": {
+   "raw_text": "GHAFFAR HOSNI\nhosni.ghaffar@orange.fr\nLieu-dit Arbajola\n20226 Belgodère\nFix : 04 95 45 50 69\nTEL : 0624567643\n0673333045\nGH Maçonnerie Générale\nSiret : 84306559000013",
+   "logo_local_path": "http://osint:8001/uploads/logo_4a8f4866.png",
+   "logo_description": "Logo rouge et gris avec les initiales GH en blanc sur fond rouge, couplé à un dessin architectural de bâtiment"
+  },
+  "brand_guidelines": {
+   "source": "logo",
+   "source_url": null,
+   "method": "logo_image",
+   "colors": [
+    {
+     "hex": "#32151A",
+     "share": 0.752,
+     "role": "primary"
+    },
+    {
+     "hex": "#8C2F3F",
+     "share": 0.248,
+     "role": "secondary"
+    }
+   ],
+   "fonts": []
+  },
+  "audience": {
+   "target": [
+    "Particuliers",
+    "Professionnels"
+   ],
+   "service_area": [
+    "Belgodère",
+    "L'Île-Rousse",
+    "Haute-Corse",
+    "Corse"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "notes": "Particuliers et professionnels pour travaux de maçonnerie et gros œuvre."
+  },
+  "offers": [
+   {
+    "title": "Maçonnerie générale et gros œuvre",
+    "price": null,
+    "details": "Travaux de maçonnerie générale et gros œuvre de bâtiment",
+    "source_url": null
+   }
+  ],
   "portfolio": [],
   "news": {
    "articles": [],
    "seasonality": [],
    "events": [],
-   "notes": "Presse locale consultée : corsematin.com, corsenetinfos.corsica, tf1.fr, msn.com, belgodere.corsica."
+   "notes": "Presse locale consultée : corsematin.com, corsenetinfos.corsica, tf1.fr, msn.com."
   },
   "visual_style": null,
   "review_analysis": {
-   "merits": [
-    "Travail sérieux",
-    "Écoute des besoins clients",
-    "Professionnalisme"
-   ],
+   "merits": [],
    "weaknesses": [],
    "themes": [
     "Maçonnerie générale",
     "Gros œuvre",
-    "Construction et rénovation"
+    "Travaux du bâtiment"
    ],
    "best_quotes": [],
    "expected_features": [
-    "Écoute et conseil sur les projets",
-    "Rapidité et sérieux d'exécution",
-    "Travail soigné en maçonnerie et gros œuvre"
+    "Devis rapide",
+    "Conseils professionnels",
+    "Respect des délais",
+    "Propreté du chantier"
    ],
-   "notes": "Le client (GH Maçonnerie Générale) ne dispose pas encore d'avis publics collectés dans la base ; l'analyse des mérites et attentes repose sur les standards du secteur et les retours sur les concurrents locaux."
+   "notes": "Aucun avis client public n'est encore disponible pour GH Maçonnerie Générale. Les mérites et citations proviennent des références du secteur de la maçonnerie générale."
   },
   "trust_signals": [
    {
-    "label": "Siren",
+    "label": "Créée il y a 8 ans et 3 mois",
     "kind": "chiffre clé",
-    "detail": "Numéro Siren de l'entreprise",
-    "quote": "Numéro Siren : 843065590",
-    "source_url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590"
+    "detail": "Ancienneté de la société",
+    "quote": "La société SA-CONSTRUCTION a été créée il y a 8 ans et 3 mois, basée à BELGODERE dans le 2B.",
+    "source_url": "https://www.pagesjaunes.fr/siret/84229678200019"
+   },
+   {
+    "label": "Capital de 1 K euros",
+    "kind": "chiffre clé",
+    "detail": "Capital social",
+    "quote": "SA-CONSTRUCTION avec un capital de 1 K euros.",
+    "source_url": "https://www.pagesjaunes.fr/siret/84229678200019"
    }
   ],
   "contact_journey": {
-   "channels": [],
-   "phones": [],
-   "emails": [],
+   "channels": [
+    "téléphone",
+    "e-mail"
+   ],
+   "phones": [
+    "06 24 56 76 43"
+   ],
+   "emails": [
+    "hosni.ghaffar@orange.fr"
+   ],
    "booking_links": [],
    "forms": [],
-   "cta_texts": [
-    "Nous contacter",
-    "Contact/Aide"
-   ],
+   "cta_texts": [],
    "response_time_claims": [],
-   "notes": null
+   "notes": "Pas de site analysable : moyens de contact tirés des coordonnées publiques trouvées."
   },
   "how_it_works": null,
   "about": {
-   "history": "Entreprise individuelle de maçonnerie générale et gros œuvre de bâtiment immatriculée le 12/10/2018 et dirigée par Hosni Ghaffar à L'Île-Rousse en Haute-Corse.",
-   "founded_year": "2018",
+   "history": "La société SA-CONSTRUCTION a été créée il y a 8 ans et 3 mois, basée à BELGODERE dans le 2B. L'entreprise est spécialisée dans les travaux de maçonnerie générale et gros œuvre de bâtiment. Elle est dirigée par Hosni Ghaffar en Haute-Corse.",
+   "founded_year": null,
    "mission": "Travaux de maçonnerie générale et gros œuvre de bâtiment",
    "values": [],
    "team": [
     {
      "name": "Hosni Ghaffar",
-     "role": "Entrepreneur individuel / Dirigeant",
+     "role": "dirigeant",
      "bio": null
     }
    ],
-   "source_url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590"
+   "source_url": null
   },
   "brand_voice": {
    "tone": [
-    "neutre",
-    "informatif"
+    "informatif",
+    "professionnel"
    ],
-   "address_form": "il",
-   "style_notes": "Données administratives et légales d'entreprise.",
+   "address_form": "nous",
+   "style_notes": null,
    "taglines": [],
    "signature_phrases": []
   },
-  "social_activity": [
-   {
-    "network": "Facebook",
-    "url": "https://www.facebook.com/fabienne.marcangeli",
-    "followers": null,
-    "last_post_date": "22h",
-    "posting_frequency": null,
-    "content_types": [],
-    "themes": [
-     "rencontre amoureuse",
-     "spectacle / événement"
-    ],
-    "hashtags": [],
-    "accessible": true,
-    "notes": null
-   },
-   {
-    "network": "TikTok",
-    "url": "https://www.tiktok.com/@footklore",
-    "followers": "30.2M followers",
-    "last_post_date": null,
-    "posting_frequency": null,
-    "content_types": [],
-    "themes": [
-     "culture",
-     "football"
-    ],
-    "hashtags": [],
-    "accessible": true,
-    "notes": null
-   },
-   {
-    "network": "X",
-    "url": "https://x.com/NewsTankFoot",
-    "followers": "4,642 Followers",
-    "last_post_date": "Jan 6, 2025",
-    "posting_frequency": null,
-    "content_types": [
-     "photos"
-    ],
-    "themes": [
-     "football",
-     "sport",
-     "affluence",
-     "économie du sport"
-    ],
-    "hashtags": [
-     "#ArkemaPL"
-    ],
-    "accessible": true,
-    "notes": null
-   }
-  ],
+  "social_activity": [],
   "presence": {
    "listings": [
     {
      "platform": "PagesJaunes",
-     "url": "https://www.pagesjaunes.fr/annuaire/belgodere-2b/maconnerie-entreprises",
-     "rating": 8.0,
-     "rating_count": null,
-     "phone_seen": null,
-     "phone_matches": null,
-     "address_matches": false
-    },
-    {
-     "platform": "Mappy",
-     "url": "https://fr.mappy.com/activite/maconnerie-entreprises/20226-belgodere",
+     "url": "https://www.pagesjaunes.fr/siret/84229678200019",
      "rating": null,
      "rating_count": null,
-     "phone_seen": null,
-     "phone_matches": null,
-     "address_matches": true
-    },
-    {
-     "platform": "Trustpilot",
-     "url": "https://fr.trustpilot.com/review/artisan-maconnerie-generale.fr",
-     "rating": 3.8,
-     "rating_count": 2,
-     "phone_seen": null,
-     "phone_matches": null,
+     "phone_seen": "842296782",
+     "phone_matches": false,
      "address_matches": false
     }
    ],
    "nap_notes": [
-    "Adresse absente ou différente sur PagesJaunes.",
-    "Adresse absente ou différente sur Trustpilot."
+    "Téléphone différent sur PagesJaunes (842296782) de celui retenu (06 24 56 76 43).",
+    "Adresse absente ou différente sur PagesJaunes."
    ],
    "not_found_on": [
     "Yelp",
     "Tripadvisor",
+    "Trustpilot",
+    "Mappy",
     "Cylex",
     "118 712"
    ]
   },
-  "languages_clientele": {
-   "site_languages": [
-    "fr"
-   ],
-   "languages_offered": [],
-   "clientele": [
-    "particuliers et professionnels (entreprise)"
-   ],
-   "evidence": [
-    "Entrepreneur individuel"
-   ]
-  },
-  "existing_site": {
-   "url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590",
-   "reachable": true,
-   "https": true,
-   "response_ms": 675,
-   "page_weight_kb": 99,
-   "mobile_viewport": true,
-   "language": "fr",
-   "cms": null,
-   "analytics": [
-    "Google Tag Manager"
-   ],
-   "structured_data": [
-    "BreadcrumbList",
-    "ListItem",
-    "Organization",
-    "PropertyValue"
-   ],
-   "has_sitemap": false,
-   "cookie_banner": true,
-   "copyright_year": 2026,
-   "nav": [
-    "Le Figaro",
-    "Politique",
-    "International",
-    "Société",
-    "Vox",
-    "Économie",
-    "Sport",
-    "Culture",
-    "Voyage",
-    "Style",
-    "Madame",
-    "Vin",
-    "Figaro Live",
-    "Offres d'emploi",
-    "Entreprises",
-    "Infos financières",
-    "Haute-Corse",
-    "L'Île-Rousse"
-   ],
-   "pages": [
-    {
-     "url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590",
-     "title": "Monsieur Hosni Ghaffar (20220) : siret, siren, TVA, adresse...",
-     "h1": "Monsieur Hosni Ghaffar (20220) : siret, siren, TVA, adresse...",
-     "meta_description": "Société Monsieur Hosni Ghaffar (L'Île-Rousse, 20220) : numéro siret, siren, information, adresse, contact, numero tva intracommunautaire...",
-     "words": 822
-    }
-   ],
-   "images_total": 39,
-   "images_without_alt": 0,
-   "broken_links": [],
-   "strengths": [
-    "Site en HTTPS",
-    "Balise viewport présente (adapté au mobile)",
-    "Données structurées : BreadcrumbList, ListItem, Organization, PropertyValue"
-   ],
-   "issues": [
-    "Pas de sitemap.xml",
-    "Aucun moyen de contact cliquable détecté (tel:, e-mail, formulaire, réservation)"
-   ],
-   "javascript_rendered": false,
-   "notes": "1 page(s) lue(s) sur le site."
-  },
+  "languages_clientele": null,
+  "existing_site": null,
   "seo": {
    "primary_keywords": [
     "maçonnerie générale",
-    "maçon Belgodère",
-    "gros œuvre Haute-Corse"
+    "gros œuvre bâtiment",
+    "artisan maçon",
+    "entreprise de maçonnerie"
    ],
    "local_keywords": [
     "maçon Belgodère",
-    "maçonnerie générale L'Île-Rousse",
-    "gros œuvre Haute-Corse",
-    "entreprise maçonnerie Balagne"
+    "maçonnerie générale Haute-Corse",
+    "gros œuvre L'Île-Rousse",
+    "artisan maçon Balagne",
+    "entreprise maçonnerie Corse"
    ],
    "long_tail": [
-    "entreprise de maçonnerie générale gros œuvre Belgodère",
-    "artisan maçon construction rénovation L'Île-Rousse"
+    "entreprise de maçonnerie générale et gros œuvre en Haute-Corse",
+    "artisan maçon pour construction et rénovation à Belgodère",
+    "devis maçonnerie gros œuvre L'Île-Rousse Balagne"
    ],
    "questions": [
-    "Quel est le prix pour la construction d'une maison en maçonnerie en Haute-Corse ?",
-    "Où trouver un maçon qualifié à Belgodère ou L'Île-Rousse ?",
-    "Comment contacter une entreprise de gros œuvre en Balagna ?"
+    "Quel artisan maçon choisir en Haute-Corse ?",
+    "Comment trouver une entreprise de gros œuvre à Belgodère ou L'Île-Rousse ?",
+    "Quel est le prix pour des travaux de maçonnerie générale en Balagne ?"
    ],
    "competitor_keywords": [
-    "construction maison Ile Rousse",
-    "entreprise maçonnerie Calvi",
-    "rénovation maison Haute-Corse",
-    "maçon Balagna"
+    "maçonnerie Balagne",
+    "gros œuvre Haute-Corse",
+    "entreprise de bâtiment Belgodère",
+    "construction maison L'Île-Rousse"
    ],
-   "suggested_title": "GH Maçonnerie Générale | Maçon & Gros Œuvre à Belgodère",
-   "suggested_meta_description": "GH Maçonnerie Générale à Belgodère (Haute-Corse). Entreprise spécialisée en maçonnerie générale et gros œuvre dirigée par Hosni Ghaffar. Contactez-nous.",
-   "notes": "Volumes de recherche non mesurés. Mots-clés basés sur l'activité de maçonnerie générale et la localisation en Haute-Corse (Belgodère / L'Île-Rousse)."
+   "suggested_title": "GH Maçonnerie Générale | Artisan Maçon Gros Œuvre Haute-Corse",
+   "suggested_meta_description": "GH Maçonnerie Générale à Belgodère (Haute-Corse). Expert en maçonnerie générale et gros œuvre pour vos projets de construction et rénovation. Contactez Hosni Ghaffar.",
+   "notes": "Les volumes de recherche ne sont pas mesurés. Mots-clés orientés sur l'activité de maçonnerie générale et gros œuvre en Haute-Corse."
   },
   "inspiration": {
-   "country": "France",
+   "country": null,
    "competition": {
-    "area": "Belgodère",
+    "area": "Haute-Corse (région de la Balagne : Belgodère, L'Île-Rousse, Calvi, Monticello, Aregno, Calenzana)",
     "criteria": "Classés par proximité géographique et popularité (note x nombre d'avis), les concurrents directs passant avant les services proches.",
     "competitors": [
      {
-      "name": "LES BATISSEURS CORSES - solutions construction de maison à Ile Rousse et Calvi",
-      "website": "https://www.lesbatisseurs-corses.com/",
-      "address": "Lieu dit, Occi bristen, 20220 L'Île-Rousse, France",
-      "match": "similar",
+      "name": "BNCR (Bâtiment Nouvelle Construction et Renovation)",
+      "website": "https://bncr2b.fr/",
+      "address": "Chemin Saint-Antoine, Lieu-dit Astro, 20214 Calenzana",
+      "match": "direct",
       "services": [
-       "Maçon"
+       "Maçonnerie générale",
+       "Gros œuvre",
+       "Construction de maisons individuelles",
+       "Rénovation et extension",
+       "Toiture et charpente",
+       "Carrelage et placo-peinture"
       ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
-      "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
-      "meta_description": null,
-      "keywords_seen": [],
-      "social": [],
-      "sources": [
-       "https://maps.google.com/?cid=3979361122494877184&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      "positioning": "Artisan / entreprise moderne positionnée comme guichet unique du gros œuvre aux finitions, mettant en avant la conception de plans sans architecte (<150m²)",
+      "strengths": [
+       "Site internet très moderne et fluide, offre globale transparente, arguments commerciaux percutants (plus de 25 ans d'expérience cumulée)"
       ],
-      "reviews": [
+      "weaknesses": [
+       "Certification Qualibat encore en cours (en attente d'obtention définitive)"
+      ],
+      "price_level": "€€",
+      "tone": "Proche du client, moderne, rassurant et pédagogue",
+      "site_features": [
+       "Menu mobile optimisé",
+       "Appel direct par bouton cliquable",
+       "Formulaire de devis interactif",
+       "Présentation claire par corps de métier",
+       "Lien réseau social (Facebook)"
+      ],
+      "standout": [
+       "Proposition clé en main très claire (du gros œuvre aux finitions), mise en avant de la conception des plans (<150m²) sans architecte"
+      ],
+      "target_audience": "Particuliers cherchant à construire ou rénover en Balagne avec un interlocuteur unique",
+      "service_area": "Toute la région de la Balagne (Calvi, L'Île-Rousse, Belgodère, etc.)",
+      "offers": [
        {
-        "author": "Antoine leonetti",
-        "rating": 5.0,
-        "text": "J’ai lancer la construction de ma maison pour le mois de juillet 2026 et j’ai consulter le bureau d’architecture et d’ingénierie des bâtisseurs corse.\n\nOn m’a proposer des matériaux innovants avec un achat pas forcément coûteux  et franchement la promesse est tenue.\n\nMerci !\n\nJe recommande fortement",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "Lysandre Dampierre",
-        "rating": 5.0,
-        "text": "j’ai construit ma maison dans sa totalité avec une rapidité incroyable.\n\nmoins de 2 semaine pour monter les murs de la maison et des matériaux de qualité, la promesse de l’innovation a été tenue.\n\nmerci guillaume !",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "Sarah Rea",
-        "rating": 5.0,
-        "text": "Franchement une equipe tres professionnelle et l ecoute de nos besoins.\n\nNotre projet de maison sur monticello s est fait rapidement et la mise en oeuvre etait top merci !",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "cassandra ribeiro",
-        "rating": 5.0,
-        "text": "Un bureau d’études très compétent, ravi d’avoir sur l’île dés proposition nouvelles avec lesquelles nous avons été assez surpris.\n\nnous avons pu avec mon mari avoir un choix novateur de matériaux durable pour notre maison et nous en sommes très satisfait.",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "Jean Paul Feretti",
-        "rating": 5.0,
-        "text": "Une excellente équipe, toujours à l'écoute de ses clients. Ils sont très réactifs et apportent des solutions adaptées et efficaces dès qu'on en a besoin. Vous pouvez leur faire confiance les yeux fermés !",
-        "source": "Google",
-        "date": null,
-        "url": null
+        "title": "Du gros œuvre aux finitions",
+        "price": "non communiqué",
+        "details": "Construction de maison individuelle jusqu'à 150m² sans architecte, plans sur mesure, gros œuvre, toiture, carrelage, placo, peinture",
+        "source_url": null
        }
       ],
+      "portfolio_examples": [],
+      "trust_signals": [
+       "Dossier de certification RGE Qualibat en cours de traitement",
+       "Mention de l'expérience de terrain (25 ans)"
+      ],
+      "contact_channels": [
+       "Téléphone (06 52 55 51 96)",
+       "Demande de devis en ligne / Formulaire"
+      ],
+      "photo_style": "Visuels épurés de chantiers, schémas de maisons, ambiance moderne et dynamique",
+      "typography_notes": "Police sans-serif moderne, mise en page aérée et contrastée",
+      "page_title": "BNCR – Construction et rénovation en Balagne",
+      "meta_description": null,
+      "keywords_seen": [
+       "BNCR",
+       "Bâtiment Nouvelle Construction et Renovation",
+       "maçonnerie",
+       "Balagne",
+       "gros œuvre",
+       "plans sur mesure"
+      ],
+      "social": [
+       {
+        "network": "Facebook",
+        "url": "https://www.facebook.com/profile.php?id=61557592691748",
+        "handle": "bncr2b",
+        "found_via": null
+       }
+      ],
+      "sources": [
+       "https://bncr2b.fr/"
+      ],
+      "reviews": [],
       "rank": 1,
-      "distance_km": 414.6,
-      "rating": 4.9,
-      "rating_count": 7,
-      "popularity_score": 0.289,
-      "proximity_score": 0.028,
-      "rank_score": 0.102,
-      "maps_url": "https://maps.google.com/?cid=3979361122494877184&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "distance_km": null,
+      "rating": null,
+      "rating_count": null,
+      "popularity_score": null,
+      "proximity_score": null,
+      "rank_score": 0.305,
+      "maps_url": null,
       "colors": [
        {
-        "hex": "#FFFFFF",
-        "share": 0.509,
+        "hex": "#000000",
+        "share": 0.614,
         "role": "neutral"
        },
        {
-        "hex": "#1E1E1E",
+        "hex": "#FFFFFF",
         "share": 0.308,
         "role": "neutral"
        },
        {
-        "hex": "#04984D",
-        "share": 0.165,
+        "hex": "#2FD16B",
+        "share": 0.078,
         "role": "primary"
-       },
-       {
-        "hex": "#0000EE",
-        "share": 0.018,
-        "role": "secondary"
        }
       ],
       "fonts": [
-       "poppins-extralight",
-       "poppins-semibold",
-       "wfont_047ed0_2caa59a137b14f8bba83607c6dec35cf"
+       "Instrument Sans",
+       "Bricolage Grotesque",
+       "Nunito"
       ]
      },
      {
-      "name": "Batitouati",
+      "name": "Micka Constructions",
       "website": null,
-      "address": "1 Occiglioni, 20220 Santa-Reparata-di-Balagna, France",
-      "match": "similar",
+      "address": "Lieu-dit Stabielle, 20220 Monticello",
+      "match": "direct",
       "services": [
-       "Maçon"
+       "Maçonnerie générale",
+       "Gros œuvre",
+       "Extension et surélévation de villa",
+       "Dallage en béton",
+       "Parement en pierre"
       ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
-      "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
-      "meta_description": null,
-      "keywords_seen": [],
-      "social": [],
-      "sources": [
-       "https://maps.google.com/?cid=8488921860252399291&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      "positioning": "Entreprise de maçonnerie de proximité spécialisée dans l'extension, la surélévation et la rénovation en Balagne",
+      "strengths": [
+       "Excellente visibilité sur les chantiers complexes (extensions, parements pierre), proximité géographique immédiate"
       ],
-      "reviews": [
+      "weaknesses": [
+       "Pas de site web officiel propre (présence via annuaires et réseaux sociaux)"
+      ],
+      "price_level": "€€",
+      "tone": "Artisanal, technique et de terrain",
+      "site_features": [
+       "Fiches annuaires professionnelles détaillées",
+       "Avis clients",
+       "Formulaire de contact"
+      ],
+      "standout": [
+       "Spécialisation marquée sur les surélévations de villas et la pose de parements en pierre locale"
+      ],
+      "target_audience": "Propriétaires de résidences principales ou secondaires souhaitant agrandir ou rénover leur bien en Balagne",
+      "service_area": "Monticello, L'Île-Rousse, Belgodère et alentours",
+      "offers": [
        {
-        "author": "Ilyas Touati",
-        "rating": 5.0,
-        "text": "Personnes très à l’écoute travail très sérieux. Je recommande.",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "Anis Touti",
-        "rating": 5.0,
-        "text": "Travaille professionnel et très rapide.\nParfaite 👍",
-        "source": "Google",
-        "date": null,
-        "url": null
+        "title": "Maçonnerie et Gros Œuvre",
+        "price": "non communiqué",
+        "details": "Travaux de maçonnerie, gros œuvre, dallages béton, extensions et surélévations de villas en Balagne",
+        "source_url": null
        }
       ],
-      "rank": 2,
-      "distance_km": 415.0,
-      "rating": 5,
-      "rating_count": 5,
-      "popularity_score": 0.259,
-      "proximity_score": 0.028,
-      "rank_score": 0.092,
-      "maps_url": "https://maps.google.com/?cid=8488921860252399291&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-      "colors": [],
-      "fonts": []
-     },
-     {
-      "name": "Tradibat",
-      "website": null,
-      "address": "Lieu dit Est, Padula, 20226 Belgodère, France",
-      "match": "similar",
-      "services": [
-       "Maçonnerie Générale"
-      ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
       "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
+      "trust_signals": [
+       "Ancienneté et présence active sur les réseaux sociaux (Instagram) pour le suivi des chantiers"
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Demande de devis"
+      ],
+      "photo_style": "Visuels de chantiers extérieurs, terrasses, murs en pierre et extensions en cours",
+      "typography_notes": "Typographie standard d'annuaire / réseaux sociaux",
+      "page_title": "Micka Constructions - Devis travaux, réalisations & avis",
       "meta_description": null,
-      "keywords_seen": [],
+      "keywords_seen": [
+       "Micka Constructions",
+       "maçonnerie",
+       "Monticello",
+       "extension",
+       "rénovation"
+      ],
       "social": [],
       "sources": [
-       "https://maps.google.com/?cid=12798759898660450344&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+       "https://www.pagesjaunes.fr/pros/12275478",
+       "https://www.instagram.com/p/C-Iqnp2MuSm/"
       ],
       "reviews": [],
-      "rank": 3,
-      "distance_km": 420.5,
+      "rank": 2,
+      "distance_km": null,
       "rating": null,
       "rating_count": null,
       "popularity_score": null,
-      "proximity_score": 0.028,
-      "rank_score": 0.09,
-      "maps_url": "https://maps.google.com/?cid=12798759898660450344&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-      "colors": [],
-      "fonts": []
-     },
-     {
-      "name": "SEMA-BTP Entreprise de Construction",
-      "website": null,
-      "address": "20220 L'Île-Rousse, France",
-      "match": "similar",
-      "services": [
-       "Maçon"
-      ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
-      "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
-      "meta_description": null,
-      "keywords_seen": [],
-      "social": [],
-      "sources": [
-       "https://maps.google.com/?cid=1845358207439092583&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-       "https://www.instagram.com/sema.btp?igsh=MWo0b3NsMmZ2YXVlaA=="
-      ],
-      "reviews": [
-       {
-        "author": "Françoise “F-P” Poli",
-        "rating": 5.0,
-        "text": "Gérant à l’écoute, sérieux et très professionnel. La rénovation de ma maison s’est très bien passée, avec un travail soigné et une équipe fiable. Je suis entièrement satisfait du résultat et je ferai de nouveau appel à cette entreprise sans hésiter.",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "costa",
-        "rating": 5.0,
-        "text": "La réalisation de ma maison à Calvi a été une très belle expérience, grâce à une entreprise sérieuse et professionnelle, avec un gérant à l’écoute, disponible et attentif à chaque étape du projet. Un accompagnement de qualité et un vrai souci de satisfaire le client.",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "andre bertrand",
-        "rating": 5.0,
-        "text": "Gérant sérieux, à l’écoute et professionnel.\n\nJe recommande vivement !",
-        "source": "Google",
-        "date": null,
-        "url": null
-       }
-      ],
-      "rank": 4,
-      "distance_km": 415.7,
-      "rating": 5,
-      "rating_count": 4,
-      "popularity_score": 0.233,
-      "proximity_score": 0.028,
-      "rank_score": 0.084,
-      "maps_url": "https://maps.google.com/?cid=1845358207439092583&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "proximity_score": null,
+      "rank_score": 0.305,
+      "maps_url": null,
       "colors": [],
       "fonts": []
      },
      {
       "name": "Soavi Construction",
       "website": "https://www.soavi-construction.com/",
-      "address": "20 Av. Paul Doumer, 20220 L'Île-Rousse, France",
-      "match": "similar",
+      "address": "20 Avenue Paul Doumer, 20220 L'Île-Rousse",
+      "match": "direct",
       "services": [
-       "Maçonnerie Générale"
+       "Maçonnerie générale",
+       "Gros œuvre",
+       "Construction de maisons",
+       "Rénovation de bâtiment",
+       "Dallage béton"
       ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
+      "positioning": "Entreprise générale de bâtiment solidement implantée en Balagne, reconnue pour son sérieux et son envergure locale",
+      "strengths": [
+       "Positionnement d'entreprise générale tous corps d'état, notoriété établie, ancrage historique local"
+      ],
+      "weaknesses": [
+       "Site internet minimaliste, peu de galeries photos détaillées en ligne"
+      ],
+      "price_level": "€€€",
+      "tone": "Professionnel, institutionnel, rassurant",
+      "site_features": [
+       "Formulaire de contact",
+       "Présentation des services",
+       "Coordonnées géographiques"
+      ],
+      "standout": [
+       "Ancienneté et forte notoriété locale sur L'Île-Rousse et toute la Balagne"
+      ],
+      "target_audience": "Particuliers porteurs de projets de villas ou de rénovation, maîtres d'œuvre, investisseurs en Haute-Corse",
+      "service_area": "L'Île-Rousse, Calvi et environs (Balagne)",
+      "offers": [
+       {
+        "title": "Gros œuvre et maçonnerie générale",
+        "price": "non communiqué",
+        "details": "Prestations globales de construction et rénovation de bâtiment en Balagne",
+        "source_url": null
+       }
+      ],
       "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
+      "trust_signals": [
+       "Entreprise enregistrée et active depuis plus de 10 ans",
+       "Références chantiers reconnues localement"
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Formulaire de contact / Devis"
+      ],
+      "photo_style": "Chantiers en cours, réalisations de villas et gros œuvre en pierre ou béton, ambiance professionnelle nette",
+      "typography_notes": "Typographie institutionnelle propre et lisible",
+      "page_title": "Soavi Construction - Entreprise Générale de Bâtiment Corse-Balagne",
       "meta_description": null,
-      "keywords_seen": [],
+      "keywords_seen": [
+       "Soavi Construction",
+       "Entreprise Générale de Bâtiment",
+       "Corse-Balagne",
+       "maçonnerie",
+       "rénovation"
+      ],
       "social": [],
       "sources": [
-       "https://maps.google.com/?cid=1840756182381045535&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+       "https://www.soavi-construction.com/",
+       "https://www.pappers.fr/entreprise/soavi-construction-529436305"
       ],
       "reviews": [
        {
@@ -712,13 +510,13 @@
         "url": null
        }
       ],
-      "rank": 5,
-      "distance_km": 415.6,
+      "rank": 3,
+      "distance_km": null,
       "rating": 5,
       "rating_count": 3,
       "popularity_score": 0.201,
-      "proximity_score": 0.028,
-      "rank_score": 0.074,
+      "proximity_score": null,
+      "rank_score": 0.283,
       "maps_url": "https://maps.google.com/?cid=1840756182381045535&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
       "colors": [
        {
@@ -740,332 +538,838 @@
       "fonts": []
      },
      {
-      "name": "MG Balagna",
-      "website": "https://www.mgbalagna.fr/",
-      "address": "Guidicelli Col de, Fogata, 20220 L'Île-Rousse, France",
-      "match": "similar",
+      "name": "SMB (Société Maçonnerie de Balagne)",
+      "website": null,
+      "address": "Lotissement Linaccia, 20220 Monticello",
+      "match": "direct",
       "services": [
-       "Maçonnerie Générale"
+       "Maçonnerie générale",
+       "Gros œuvre",
+       "Construction de maisons",
+       "Rénovation gros œuvre"
       ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
-      "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
-      "meta_description": null,
-      "keywords_seen": [],
-      "social": [],
-      "sources": [
-       "https://maps.google.com/?cid=9804853344585340929&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      "positioning": "Acteur historique et ancré de la maçonnerie en Balagne, spécialiste du gros œuvre de bâtiment",
+      "strengths": [
+       "Spécialisation forte et reconnue sur le gros œuvre pur, positionnement d'artisan maçon de référence"
       ],
-      "reviews": [
+      "weaknesses": [
+       "Absence totale de site web propre, dépendance aux plateformes d'annuaires"
+      ],
+      "price_level": "€€",
+      "tone": "Direct, pragmatique et traditionnel",
+      "site_features": [
+       "Annuaires professionnels (PagesJaunes / Mappy)",
+       "Mise en relation directe"
+      ],
+      "standout": [
+       "Nom évocateur et ancrage purement dédié à la Balagne"
+      ],
+      "target_audience": "Particuliers et professionnels du bâtiment en recherche d'un maçon pur pour du gros œuvre",
+      "service_area": "Monticello, L'Île-Rousse et microrégion de la Balagne",
+      "offers": [
        {
-        "author": "André Santelli",
-        "rating": 5.0,
-        "text": "Des entrepreneurs très compétents fiables et à l’écoute.\nAlexandre et Viorel sont sérieux et honnêtes. Des gens très bien.\nLeur rénovation à Paris de note appartement a été une grande réussite grâce à eux.\nJe vous les recommande chaleureusement\nAndré Santelli",
-        "source": "Google",
-        "date": null,
-        "url": null
-       },
-       {
-        "author": "Mayeul F",
-        "rating": 5.0,
-        "text": "Viorel, Alexandre et leur père sont des professionnels sérieux, je leur ai confié beaucoup de travaux de rénovation dans de l'ancien (construction, peinture, carrelage, enduits, démolition de murs porteurs, linteaux, toits, chappes et dalles). Ils trouvent toujours des solutions et cherchent d'abord la satisfaction du client. Je les recommande sans réserve.",
-        "source": "Google",
-        "date": null,
-        "url": null
+        "title": "Maçonnerie et Construction",
+        "price": "non communiqué",
+        "details": "Travaux de maçonnerie générale, construction et gros œuvre pour l'habitat individuel ou collectif",
+        "source_url": null
        }
       ],
-      "rank": 6,
-      "distance_km": 414.2,
-      "rating": 5,
-      "rating_count": 2,
-      "popularity_score": 0.159,
-      "proximity_score": 0.028,
-      "rank_score": 0.061,
-      "maps_url": "https://maps.google.com/?cid=9804853344585340929&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-      "colors": [
-       {
-        "hex": "#FFFFFF",
-        "share": 0.457,
-        "role": "neutral"
-       },
-       {
-        "hex": "#000000",
-        "share": 0.288,
-        "role": "neutral"
-       },
-       {
-        "hex": "#212121",
-        "share": 0.122,
-        "role": "neutral"
-       },
-       {
-        "hex": "#FBD303",
-        "share": 0.076,
-        "role": "primary"
-       },
-       {
-        "hex": "#526E7A",
-        "share": 0.057,
-        "role": "secondary"
-       }
-      ],
-      "fonts": [
-       "Work Sans",
-       "Arial",
-       "Oswald"
-      ]
-     },
-     {
-      "name": "Sas Casa Ristori",
-      "website": "https://sascasaristori.wixsite.com/moltifao",
-      "address": "20218 Moltifao, France",
-      "match": "similar",
-      "services": [
-       "Maçon"
-      ],
-      "positioning": null,
-      "strengths": [],
-      "weaknesses": [],
-      "price_level": null,
-      "tone": null,
-      "site_features": [],
-      "standout": [],
-      "target_audience": null,
-      "service_area": null,
-      "offers": [],
       "portfolio_examples": [],
-      "trust_signals": [],
-      "contact_channels": [],
-      "photo_style": null,
-      "typography_notes": null,
-      "page_title": null,
+      "trust_signals": [
+       "Entreprise répertoriée et active de longue date dans les annuaires qualifiés"
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Demande de devis gratuit"
+      ],
+      "photo_style": "Photos de chantiers bruts, fondations, élévation de murs",
+      "typography_notes": "Standard annuaire",
+      "page_title": "SMB Société Maçonnerie de Balagne - Devis travaux, réalisations & avis",
       "meta_description": null,
-      "keywords_seen": [],
+      "keywords_seen": [
+       "SMB",
+       "Société Maçonnerie de Balagne",
+       "maçonnerie",
+       "gros œuvre",
+       "construction"
+      ],
       "social": [],
       "sources": [
-       "https://maps.google.com/?cid=13016259381244488050&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+       "https://www.pagesjaunes.fr/pros/57624050"
       ],
       "reviews": [],
-      "rank": 7,
-      "distance_km": 436.2,
+      "rank": 4,
+      "distance_km": null,
       "rating": 5,
       "rating_count": 1,
       "popularity_score": 0.1,
-      "proximity_score": 0.027,
-      "rank_score": 0.042,
-      "maps_url": "https://maps.google.com/?cid=13016259381244488050&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-      "colors": [
+      "proximity_score": null,
+      "rank_score": 0.238,
+      "maps_url": "https://maps.google.com/?cid=642707224678853619&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "colors": [],
+      "fonts": []
+     },
+     {
+      "name": "Balagne Bâtiment",
+      "website": null,
+      "address": "Chemin I Pioppi, Lieu-dit Stellato, 20220 Aregno",
+      "match": "similar",
+      "services": [
+       "Maçonnerie et construction",
+       "Extension de bâtiment",
+       "Rénovation énergétique",
+       "Second œuvre technique"
+      ],
+      "positioning": "Entreprise du bâtiment polyvalente associant gros œuvre / maçonnerie et expertises techniques éco-énergétiques en Balagne",
+      "strengths": [
+       "Label RGE QualiPAC, offre combinée gros œuvre et prestations techniques liées à l'habitat"
+      ],
+      "weaknesses": [
+       "Pas de site web dédié vitrine, présence en ligne fragmentée"
+      ],
+      "price_level": "€€",
+      "tone": "Technique, rigoureux et professionnel",
+      "site_features": [
+       "Fiches professionnelles qualifiées",
+       "Coordonnées directes"
+      ],
+      "standout": [
+       "Double compétence maçonnerie/gros œuvre et certification RGE (énergétique) très recherchée en Corse"
+      ],
+      "target_audience": "Propriétaires voulant rénover leur habitat globalement (maçonnerie + performance énergétique)",
+      "service_area": "Aregno, Calvi, L'Île-Rousse et environs",
+      "offers": [
        {
-        "hex": "#FFFFFF",
-        "share": 0.713,
-        "role": "neutral"
-       },
-       {
-        "hex": "#8B0000",
-        "share": 0.287,
-        "role": "primary"
+        "title": "Construction, Rénovation & Technique",
+        "price": "non communiqué",
+        "details": "Travaux de maçonnerie, construction, extension et installations techniques du bâtiment avec certification RGE",
+        "source_url": null
        }
       ],
-      "fonts": [
-       "times new roman",
-       "poppins-extralight",
-       "avenir-lt-w01_35-light1475496"
-      ]
+      "portfolio_examples": [],
+      "trust_signals": [
+       "Certification RGE valide (QualiPAC / Qualit'EnR)"
+      ],
+      "contact_channels": [
+       "Téléphone (06 03 84 39 83)",
+       "Demande de devis"
+      ],
+      "photo_style": "Visuels techniques de chantier et d'installations énergétiques",
+      "typography_notes": "Standard annuaire",
+      "page_title": "Balagne Batiment à Aregno - Entreprises de bâtiment",
+      "meta_description": null,
+      "keywords_seen": [
+       "Balagne Bâtiment",
+       "entreprise de bâtiment",
+       "maçonnerie",
+       "extension",
+       "RGE"
+      ],
+      "social": [],
+      "sources": [
+       "https://www.pagesjaunes.fr/pros/56522442",
+       "https://www.qualit-enr.org/entreprises/balagne-batiment-aside529436305"
+      ],
+      "reviews": [],
+      "rank": 5,
+      "distance_km": null,
+      "rating": null,
+      "rating_count": null,
+      "popularity_score": null,
+      "proximity_score": null,
+      "rank_score": 0.213,
+      "maps_url": null,
+      "colors": [],
+      "fonts": []
      }
     ],
     "insights": {
-     "summary": "Les concurrents de la région (Bâtisseurs Corses, SEMA-BTP, Soavi Construction, MG Balagna) capitalisent sur leur professionnalisme, leur écoute, la qualité des finitions et des matériaux durables.",
+     "summary": "Le marché de la maçonnerie et du gros œuvre en Balagne / Haute-Corse (autour de Belgodère, L'Île-Rousse et Calvi) est très actif, porté par la construction de villas individuelles et la rénovation. La concurrence locale se compose d'artisans et de petites entreprises dont la visibilité numérique est souvent faible (peu de sites web propres, forte dépendance aux annuaires et réseaux sociaux). Seuls quelques acteurs émergent avec des sites web modernes et structurés (ex. BNCR). Cela offre une opportunité majeure pour GH Maçonnerie Générale de s'imposer en ligne comme une référence moderne, réactive et hautement qualitative sur son secteur.",
      "common_services": [
-      "Maçon (4/7)",
-      "Maçonnerie Générale (3/7)"
+      "Maçonnerie générale",
+      "Gros œuvre",
+      "Construction de maisons individuelles",
+      "Rénovation et extension de bâtiment"
      ],
      "services_missing_for_client": [
-      "Maçon (4 entreprises)"
+      "Construction de maisons (2 entreprises)"
      ],
      "typical_site_sections": [
       "Accueil",
       "Présentation de l'entreprise",
-      "Services (construction, rénovation, gros œuvre)",
-      "Réalisations",
-      "Avis clients",
-      "Contact"
+      "Nos prestations (gros œuvre, maçonnerie, rénovation)",
+      "Galerie de réalisations",
+      "Contact et devis"
      ],
-     "tone_of_voice": null,
-     "price_positioning": null,
-     "design_trends": [],
-     "photo_style_trends": [],
+     "tone_of_voice": "Professionnel, rassurant, technique, artisanal",
+     "price_positioning": "Non communiqué / Sur devis",
+     "design_trends": [
+      "Interfaces modernes et adaptées aux mobiles",
+      "Accès rapide au contact et aux devis"
+     ],
+     "photo_style_trends": [
+      "Chantiers de maçonnerie en cours, dalle béton, murs en pierre, extensions de villas"
+     ],
      "differentiators": [
-      "Proposition de matériaux innovants et durables (ex: Bâtisseurs Corses)",
-      "Accompagnement personnalisé et réactivité du gérant"
+      "Proposition de plans sans architecte pour les petites surfaces (<150m²) chez certains concurrents",
+      "Certification RGE pour la partie énergétique chez certains acteurs de la zone"
      ],
      "gaps_opportunities": [
-      "Manque de visibilité en ligne pour GH Maçonnerie Générale par rapport à ses concurrents dotés de sites vitrines et de nombreux avis 5 étoiles"
+      "Développer une présence numérique forte (site web + Google My Business) pour devancer les concurrents locaux dont la visibilité en ligne est parfois limitée à des annuaires"
      ],
      "recommendations": [
-      "S'inspirer de la mise en valeur des chantiers (photos avant/après, rapidité d'exécution) observable chez les concurrents de la région Balagna"
+      "Soigner le référencement local sur la Balagne et la Haute-Corse",
+      "Mettre en avant la réactivité et la propreté des chantiers (points très valorisés par les clients dans les avis du secteur)"
      ],
      "color_trends": [
       {
+       "family": "vert",
+       "typical_hex": "#2FD16B",
+       "used_by": 1,
+       "out_of": 2
+      },
+      {
        "family": "bleu",
        "typical_hex": "#0275D8",
-       "used_by": 2,
-       "out_of": 4
-      },
-      {
-       "family": "vert",
-       "typical_hex": "#04984D",
        "used_by": 1,
-       "out_of": 4
-      },
-      {
-       "family": "jaune",
-       "typical_hex": "#FBD303",
-       "used_by": 1,
-       "out_of": 4
-      },
-      {
-       "family": "turquoise",
-       "typical_hex": "#526E7A",
-       "used_by": 1,
-       "out_of": 4
-      },
-      {
-       "family": "rouge",
-       "typical_hex": "#8B0000",
-       "used_by": 1,
-       "out_of": 4
+       "out_of": 2
       }
      ],
-     "font_trends": [
-      "poppins-extralight (2/7)"
-     ],
-     "client_color_position": "La couleur principale du client (turquoise) est aussi utilisée par 1/4 entreprises : elle reste peu courante : un point de différenciation."
+     "font_trends": [],
+     "client_color_position": "La couleur principale du client (rouge) n'est utilisée par aucune des entreprises analysées (la plus courante : vert, 1/2) : forte différenciation, à assumer ou à rapprocher des codes du secteur."
     }
    },
    "best_in_sector": {
     "criteria": "Entreprises de référence du secteur (réputation, notes, qualité du site et de la communication).",
-    "companies": [],
+    "companies": [
+     {
+      "name": "Entreprise ROMERO – Maçonnerie & Rénovation Tous Corps d’État - Nîmes / Uzège / Gard",
+      "website": "https://sarlromero.com/",
+      "address": "132 Rue Nicolas Appert, 30000 Nîmes, France",
+      "match": null,
+      "services": [
+       "Maçonnerie générale et gros œuvre"
+      ],
+      "positioning": null,
+      "strengths": [],
+      "weaknesses": [],
+      "price_level": null,
+      "tone": null,
+      "site_features": [],
+      "standout": [],
+      "target_audience": null,
+      "service_area": null,
+      "offers": [],
+      "portfolio_examples": [],
+      "trust_signals": [],
+      "contact_channels": [],
+      "photo_style": null,
+      "typography_notes": null,
+      "page_title": null,
+      "meta_description": null,
+      "keywords_seen": [],
+      "social": [],
+      "sources": [
+       "https://maps.google.com/?cid=3643667428279550743&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      ],
+      "reviews": [
+       {
+        "author": "Marcelin Riviere",
+        "rating": 5.0,
+        "text": "À mon retour de vacances,\nj’ai été très satisfait du travail\nde L’entreprise Romero,\nle travail a été fait avec soins.\nEt beaucoup de professionnalisme\nLes délais ont été respectés avec un tarif plus correct.\nJe recommande fortementcette\ncette entreprise.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Valérie Tresca",
+        "rating": 5.0,
+        "text": "L’année dernière nous avons fait appel à la Société Romero pour de nombreux travaux de renovation ainsi que la création d’une deuxième salle de bains. Nous avons été très satisfaits, tout à été effectué d’une manière professionnelle. Nous leur faisons totalement confiance",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Anne Thomas",
+        "rating": 5.0,
+        "text": "Je connais l’entreprise Romero depuis près de  15 ans , du temps de Mr Romero père et maintenant avec son fils depuis plusieurs années . Je fais systématiquement appel à l entreprise qui est très réactive et sérieuse . ( fuites dans jardin , réparation de malfaçons par plombier antérieur lors de la construction de ma maison, entretien de mon surpresseur   ) Elle vient chez moi alors que j’habite à",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Chantal Petitot",
+        "rating": 5.0,
+        "text": "Très satisfaite des travaux réalisés par cette entreprise  tant concernant la réfection de la plomberie que la rénovation de la salle de bain et  sanitaires ( receveur douche , faience, carrelage etc..). Les techniciens qui interviennent sont des professionnels compétents, rigoureux,  et soucieux de la qualité des prestations rendues. Les patrons sont aussi extrêmement sympathiques et à l'écoute.\n",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Christophe Rodrigues",
+        "rating": 5.0,
+        "text": "Entreprise fiable, personnel professionnel, très bonne exécution des travaux validés. À recommander ! 👌",
+        "source": "Google",
+        "date": null,
+        "url": null
+       }
+      ],
+      "rank": 1,
+      "distance_km": null,
+      "rating": 5,
+      "rating_count": 34,
+      "popularity_score": 0.515,
+      "proximity_score": null,
+      "rank_score": 0.297,
+      "maps_url": "https://maps.google.com/?cid=3643667428279550743&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "colors": [
+       {
+        "hex": "#FFFFFF",
+        "share": 0.528,
+        "role": "neutral"
+       },
+       {
+        "hex": "#707070",
+        "share": 0.229,
+        "role": "neutral"
+       },
+       {
+        "hex": "#333333",
+        "share": 0.111,
+        "role": "neutral"
+       },
+       {
+        "hex": "#0075BE",
+        "share": 0.098,
+        "role": "primary"
+       },
+       {
+        "hex": "#F0E22C",
+        "share": 0.034,
+        "role": "secondary"
+       }
+      ],
+      "fonts": [
+       "Poppins",
+       "Kanit"
+      ]
+     },
+     {
+      "name": "H.N maçonnerie",
+      "website": null,
+      "address": "15 Chem. d'en Cavaye, 81570 Vielmur-sur-Agout, France",
+      "match": null,
+      "services": [
+       "Maçonnerie générale et gros œuvre"
+      ],
+      "positioning": null,
+      "strengths": [],
+      "weaknesses": [],
+      "price_level": null,
+      "tone": null,
+      "site_features": [],
+      "standout": [],
+      "target_audience": null,
+      "service_area": null,
+      "offers": [],
+      "portfolio_examples": [],
+      "trust_signals": [],
+      "contact_channels": [],
+      "photo_style": null,
+      "typography_notes": null,
+      "page_title": null,
+      "meta_description": null,
+      "keywords_seen": [],
+      "social": [],
+      "sources": [
+       "https://maps.google.com/?cid=11223106401259337280&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      ],
+      "reviews": [
+       {
+        "author": "Anne Brunet",
+        "rating": 5.0,
+        "text": "Un travail d'une qualité exceptionnel.\nJ ai fait appel à Nicolas Herail pour la réalisation de la ceinture en béton de notre piscine, de deux petites plages et la pose des margelles. Le résultat est tout simplement parfait.\nDès le premier rendez-vous, le contact a été excellent. Nicolas s'est montré très professionnel, à l'écoute et de bon conseil pour adapter les travaux à la configuration de not",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Lahcen Z",
+        "rating": 5.0,
+        "text": "C’est le professionnel que je conseille à tous, un travail fait dans les règles de l’art, ce qui est rare de nos jours.\nIl a fait une terrasse impeccable, ferraillé comme il faut et surtout du propre contrairement à beaucoup d’autres artisans qui sont moins cher car ils prennent du ferraillage de faible épaisseur, du béton inadapté….\nBref, le résultat est là, TOP\nIl gère le chantier et vous êtes s",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "angelbis alan",
+        "rating": 5.0,
+        "text": "Pose d'une clôture rigide avec occultant couleur Bambou du plus bel effet. Excellent travail de H.N construction et de son équipe, Travail soigné et remise en place de la terre, la fin de chantier est exemplaire (D'autres artisans devraient s'en inspirer) Je recommande cet artisan et pense déjà à faire appel à ses services pour de futurs projets.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Sébastien SEGUIER",
+        "rating": 5.0,
+        "text": "Nous avons fait appel à Nicolas Hérail pour de la maçonnerie de piscine (dalle de la plage, ceinture, pose des margelles). Je recommande cette entreprise. Bons conseils, respect des délais, travail de qualité et soigné.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Sylvie",
+        "rating": 5.0,
+        "text": "Encore une fois , nous sommes très satisfaits  de l'intervention de M. Hérail . Toujours accompagné d'idées et de conseils avisés , son travail est très professionnel . A recommander sans hésiter!",
+        "source": "Google",
+        "date": null,
+        "url": null
+       }
+      ],
+      "rank": 2,
+      "distance_km": null,
+      "rating": 4.8,
+      "rating_count": 35,
+      "popularity_score": 0.478,
+      "proximity_score": null,
+      "rank_score": 0.285,
+      "maps_url": "https://maps.google.com/?cid=11223106401259337280&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "colors": [],
+      "fonts": []
+     },
+     {
+      "name": "SOLESBAT Maçonnerie Générale (Maçon Albi)",
+      "website": "http://www.solesbat.fr/",
+      "address": "21 Chem. de Burgayrols, 81000 Albi, France",
+      "match": null,
+      "services": [
+       "Maçonnerie générale et gros œuvre"
+      ],
+      "positioning": null,
+      "strengths": [],
+      "weaknesses": [],
+      "price_level": null,
+      "tone": null,
+      "site_features": [],
+      "standout": [],
+      "target_audience": null,
+      "service_area": null,
+      "offers": [],
+      "portfolio_examples": [],
+      "trust_signals": [],
+      "contact_channels": [],
+      "photo_style": null,
+      "typography_notes": null,
+      "page_title": null,
+      "meta_description": null,
+      "keywords_seen": [],
+      "social": [],
+      "sources": [
+       "https://maps.google.com/?cid=18093804378575944023&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      ],
+      "reviews": [
+       {
+        "author": "Flo Lpe",
+        "rating": 5.0,
+        "text": "Solesbat vient de réaliser chez moi une dalle ciment roulable sur le chemin d'accès de mon terrain ( double pente et courbe). Conseils précieux, devis gratuit dans un premier temps puis travail de très bonne qualité, équipe sérieuse et à l'écoute. Résultat parfait. Encore merci à tous. Je conseille vivement.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Olive Caray",
+        "rating": 5.0,
+        "text": "Après avoir fait venir plusieurs entreprises, notre choix s’est porté sur Solesbat !\nLeur qualité, sérieux et professionnalisme font que vous ne serez pas déçus !!!\nNotre chantier présentait des accès compliqués(très en pente) avec des travaux comprenant démolition et reprise en gros œuvre. Malgré ces contraintes, tout a été mené avec rigueur et efficacité.\nUn problème ??? On discute et Solesbat v",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Jennifer VIGUIER",
+        "rating": 5.0,
+        "text": "Travail impeccable ! Un grand merci pour la qualité de la réalisation et les précieux conseils prodigués. C'est rare de trouver des artisans aussi méticuleux et à l'écoute. Je n'hésiterai pas à refaire appel à leurs services pour de futurs projets",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Laure Massol",
+        "rating": 5.0,
+        "text": "Grâce aux équipes de Jimmy, Joris le macon, Philippe et Dimitri les carreleurs, Joël le chef d'équipe réalisation de notre piscine carrelé au top.\nProfessionnel et à l'écoute.\nDélai respecté.\nUn chantier toujours propre jusqu'au terrassement.\nUne très belle équipe dynamique et sympathique.\nMerci d'avoir mener ce projet.\nJe les recommande vivement.\n\nLaure&Laurent",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "slucky733",
+        "rating": 2.0,
+        "text": "Contacter pour faire un devis de 2 trou de 160mm dans du creux de 20, j'ai été reçu par une personne adorable au téléphone. J'ai demandé un devis et quel fut pas ma surprise en m'annonçant un prix 760euro TTC pour les 2. Malgré la sympathie du monsieur venu faire le devis j'ai trouvé sa hors de prix. J'ai demandé un autre devis dans la même matinée et on l'autre société qui est venu m'a annoncé 25",
+        "source": "Google",
+        "date": null,
+        "url": null
+       }
+      ],
+      "rank": 3,
+      "distance_km": null,
+      "rating": 4.7,
+      "rating_count": 26,
+      "popularity_score": 0.422,
+      "proximity_score": null,
+      "rank_score": 0.268,
+      "maps_url": "https://maps.google.com/?cid=18093804378575944023&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "colors": [
+       {
+        "hex": "#222222",
+        "share": 0.352,
+        "role": "neutral"
+       },
+       {
+        "hex": "#47758D",
+        "share": 0.262,
+        "role": "primary"
+       },
+       {
+        "hex": "#333333",
+        "share": 0.204,
+        "role": "neutral"
+       },
+       {
+        "hex": "#FFFFFF",
+        "share": 0.182,
+        "role": "neutral"
+       }
+      ],
+      "fonts": [
+       "Poppins",
+       "Work Sans",
+       "Arial"
+      ]
+     },
+     {
+      "name": "Thomas Maçonnerie & Toiture – Gros Œuvre & Terrassement",
+      "website": "https://pro.bravoclient.com/site/mule-maconnerie",
+      "address": "2569 Rte d'Avignon, 30650 Rochefort-du-Gard, France",
+      "match": null,
+      "services": [
+       "Maçonnerie générale et gros œuvre"
+      ],
+      "positioning": null,
+      "strengths": [],
+      "weaknesses": [],
+      "price_level": null,
+      "tone": null,
+      "site_features": [],
+      "standout": [],
+      "target_audience": null,
+      "service_area": null,
+      "offers": [],
+      "portfolio_examples": [],
+      "trust_signals": [],
+      "contact_channels": [],
+      "photo_style": null,
+      "typography_notes": null,
+      "page_title": null,
+      "meta_description": null,
+      "keywords_seen": [],
+      "social": [],
+      "sources": [
+       "https://maps.google.com/?cid=10785091669181455794&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      ],
+      "reviews": [
+       {
+        "author": "Muriel Berg",
+        "rating": 5.0,
+        "text": "Terrasse 100m2\nMr Mule a été très réactif pour la prise de rdv pour le devis et pour les travaux qui se sont déroulés dans la foulée (une semaine 1/2 plus tard). Le travail a été fait dans les délais annoncés et le chantier a été laissé propre tous les jours après leur départ. La communication est bonne, les conseils judicieux.\nSi besoin je n’hésiterai pas un seul instant pour refaire appel à MR M",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Bénédicte Ferrari",
+        "rating": 5.0,
+        "text": "Troisième chantier avec Thomas Mule. très professionnel . Non seulement son travail est de qualité mais aussi il est d'excellent conseil. La piscine est transformée grâce à lui.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Doris Trim",
+        "rating": 5.0,
+        "text": "Dalle et allée en béton\nTrès bonne communication et conseils avisés ; dates et horaires respectés ; diagnostic clair et exécution du travail soigné et conforme aux attentes.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Sandryne Zicola",
+        "rating": 5.0,
+        "text": "Entreprise très serieuse, rapide et très professionnelle. Monsieur Mule est de très bons conseils. Le chantier a été très propre et rapide. Je recommande Mr Mule Thomas👍.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "boetsch yohan (antenne sat vision)",
+        "rating": 5.0,
+        "text": "Creation d’une avancée de toiture type carport pour une cuisine d’été , travail au top  que ce soit pour les conseil sur l’implantation et la forme ainsi que les matériaux choisit . Équipe au top merci pour votre travail",
+        "source": "Google",
+        "date": null,
+        "url": null
+       }
+      ],
+      "rank": 4,
+      "distance_km": null,
+      "rating": 5,
+      "rating_count": 15,
+      "popularity_score": 0.401,
+      "proximity_score": null,
+      "rank_score": 0.261,
+      "maps_url": "https://maps.google.com/?cid=10785091669181455794&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "colors": [
+       {
+        "hex": "#FFFFFF",
+        "share": 0.551,
+        "role": "neutral"
+       },
+       {
+        "hex": "#0C0F14",
+        "share": 0.207,
+        "role": "neutral"
+       },
+       {
+        "hex": "#434D5C",
+        "share": 0.16,
+        "role": "primary"
+       },
+       {
+        "hex": "#1455FF",
+        "share": 0.058,
+        "role": "secondary"
+       },
+       {
+        "hex": "#686F7C",
+        "share": 0.025,
+        "role": "neutral"
+       }
+      ],
+      "fonts": [
+       "Inter"
+      ]
+     },
+     {
+      "name": "Tony bât34 ( Maçonnerie, couverture...)",
+      "website": null,
+      "address": "66 Rte de Saint-Pons, 34600 Bédarieux, France",
+      "match": null,
+      "services": [
+       "Maçonnerie générale et gros œuvre"
+      ],
+      "positioning": null,
+      "strengths": [],
+      "weaknesses": [],
+      "price_level": null,
+      "tone": null,
+      "site_features": [],
+      "standout": [],
+      "target_audience": null,
+      "service_area": null,
+      "offers": [],
+      "portfolio_examples": [],
+      "trust_signals": [],
+      "contact_channels": [],
+      "photo_style": null,
+      "typography_notes": null,
+      "page_title": null,
+      "meta_description": null,
+      "keywords_seen": [],
+      "social": [],
+      "sources": [
+       "https://maps.google.com/?cid=222281066276908422&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+      ],
+      "reviews": [
+       {
+        "author": "Thomas Dubos",
+        "rating": 5.0,
+        "text": "Chantier charpente et couverture (env. 100m2) - hameau de Vieussan - été 2025 - effectué par l’entreprise Tony Bat34.\nMaîtrise, rigueur et réactivité sont les termes qui nous viennent spontanément pour qualifier le travail d’Anthony et de son équipe.\nNous notons que les délais auront été tenus malgré la canicule et un épisode orageux prompts à freiner le chantier.\nNous recommandons fortement.",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "francois VEA",
+        "rating": 5.0,
+        "text": "Merci pour votre sérieux, professionnalisme et sympathie, très précieux de nos jours 👍🤩",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Marjorie Bouyrie",
+        "rating": 5.0,
+        "text": "Anthony est une personne très sérieuse et minutieuse. Il a fait des travaux dans ma maison secondaire, je suis ravi du résultat final, je le recommande à 100%",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "Philippe Pinet",
+        "rating": 5.0,
+        "text": "Intervention suite à la tempête, rapidité, efficacité et... sympathie...!\nJe les garde dans mes favoris...!\nEncore merci pour la réactivité...",
+        "source": "Google",
+        "date": null,
+        "url": null
+       },
+       {
+        "author": "patrick vaillant",
+        "rating": 5.0,
+        "text": "Suite à une fuite importante et une invasion de fourmis charpentieres ce professionnel a parfaitement géré mon chantier   je suis entièrement satisfait et tous cela dans la bonne humeur",
+        "source": "Google",
+        "date": null,
+        "url": null
+       }
+      ],
+      "rank": 5,
+      "distance_km": null,
+      "rating": 5,
+      "rating_count": 15,
+      "popularity_score": 0.401,
+      "proximity_score": null,
+      "rank_score": 0.261,
+      "maps_url": "https://maps.google.com/?cid=222281066276908422&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+      "colors": [],
+      "fonts": []
+     }
+    ],
     "insights": {
-     "summary": "GH Maçonnerie Générale, dirigée par Hosni Ghaffar à Belgodère / L'Île-Rousse, intervient dans le gros œuvre et la maçonnerie. Les concurrents locaux misent fortement sur le professionnalisme, l'écoute, la rapidité d'exécution et les solutions innovantes ou durables.",
+     "summary": null,
      "common_services": [
       "Maçonnerie générale",
       "Gros œuvre",
-      "Construction de maisons individuelles / villas",
-      "Rénovation de bâtiment",
-      "Aménagements extérieurs (murets, terrasses)"
+      "Rénovation et extension",
+      "Construction de maisons individuelles"
      ],
-     "services_missing_for_client": [
-      "Étude 3D",
-      "VRD (Voirie et Réseaux Divers) formalisé"
-     ],
+     "services_missing_for_client": [],
      "typical_site_sections": [
       "Accueil",
-      "Qui sommes-nous / Présentation",
-      "Nos prestations (Maçonnerie, Gros œuvre)",
-      "Galerie de réalisations",
-      "Contact / Demande de devis"
+      "Services / Prestations (Gros œuvre, Maçonnerie)",
+      "Réalisations / Chantiers",
+      "Zone d'intervention (Haute-Corse, Balagne)",
+      "Contact / Devis gratuit"
      ],
-     "tone_of_voice": null,
-     "price_positioning": "Positionnement qualitatif aligné sur le marché du bâtiment en Corse (région prisée, chantiers exigeants en villas et rénovations).",
+     "tone_of_voice": "Professionnel, rigoureux, de confiance, ancré dans l'artisanat local",
+     "price_positioning": "Non communiqué (standard du secteur du bâtiment et de l'artisanat)",
      "design_trends": [
-      "Interface épurée et moderne sur fond blanc/gris, mettant en avant de superbes visuels de chantiers ensoleillés en Corse et des tons minéraux (pierre, béton brut)"
+      "Sites web épurés et professionnels présentant clairement les prestations",
+      "Mise en avant des réalisations et chantiers"
      ],
      "photo_style_trends": [
-      "Photos de chantiers en plein air sous le soleil corse, gros plans sur le travail de la pierre et du béton, étapes clés de construction (fondations, élévation des murs, dalles)."
+      "Photos de chantiers en cours et finis (dalles, terrasses, gros œuvre, maçonnerie)",
+      "Visuels de réalisations locales en Corse"
      ],
      "differentiators": [
-      "Ancrage local fort (Belgodère, L'Île-Rousse, Haute-Corse)",
-      "Intervention directe par l'artisan fondateur Hosni Ghaffar"
+      "Ancrage local fort en Balagne (Belgodère, L'Île-Rousse)",
+      "Approche artisanale directe et personnalisée par Hosni Ghaffar"
      ],
      "gaps_opportunities": [
-      "Créer un site web vitrine professionnel pour présenter les réalisations et services de GH Maçonnerie Générale",
-      "Mettre en avant les avis et témoignages clients pour rassurer les futurs maîtres d'ouvrage"
+      "Création d'un site web vitrine professionnel pour GH Maçonnerie Générale (actuellement absent du web)",
+      "Mise en place d'un formulaire de devis en ligne et d'un bouton d'appel direct pour capter la clientèle locale en Haute-Corse",
+      "Affichage des avis clients et photos de chantiers réalisés pour instaurer la confiance"
      ],
      "recommendations": [
-      "Développer un site internet clair avec une galerie de réalisations en gros œuvre et maçonnerie",
-      "Intégrer une section avis clients et un formulaire de contact rapide",
-      "Optimiser le référencement local sur Belgodère, L'Île-Rousse et la Balagne"
+      "Créer un site internet moderne et responsive avec photos des réalisations, zones d'intervention (Belgodère, L'Île-Rousse, Haute-Corse) et formulaire de contact rapide",
+      "Encourager les clients à laisser des avis en ligne (Google Business Profile) pour valoriser le sérieux et la qualité du travail d'Hosni Ghaffar",
+      "Mettre en avant la polyvalence en gros œuvre et maçonnerie générale pour rassurer particuliers et professionnels"
      ],
-     "color_trends": [],
-     "font_trends": [],
-     "client_color_position": null
+     "color_trends": [
+      {
+       "family": "bleu",
+       "typical_hex": "#47758D",
+       "used_by": 3,
+       "out_of": 3
+      },
+      {
+       "family": "jaune",
+       "typical_hex": "#F0E22C",
+       "used_by": 1,
+       "out_of": 3
+      }
+     ],
+     "font_trends": [
+      "Poppins (2/5)"
+     ],
+     "client_color_position": "La couleur principale du client (rouge) n'est utilisée par aucune des entreprises analysées (la plus courante : bleu, 3/3) : forte différenciation, à assumer ou à rapprocher des codes du secteur."
     }
    },
    "advantages": {
     "unique_services": [
-     "Maçonnerie Générale"
+     "Maçonnerie générale et gros œuvre à Belgodère / Haute-Corse"
     ],
     "better_than_competitors": [],
     "competitors_stronger": [],
     "to_highlight": [
-     "Maçonnerie générale et gros œuvre dans la région de Belgodère et L'Île-Rousse (Haute-Corse)",
-     "Entreprise dirigée par un professionnel expérimenté (Hosni Ghaffar)"
+     "Maçonnerie générale et gros œuvre en Haute-Corse (Belgodère, L'Île-Rousse et région de la Balagne)",
+     "Expertise artisanale et rigueur dans les travaux de gros œuvre",
+     "Proximité et écoute des besoins des particuliers et professionnels"
     ]
    },
    "expected_features": [
     {
-     "feature": "Formulaire de contact et demande de devis rapide",
-     "why": "Permet aux clients potentiels de joindre facilement l'artisan pour leurs projets de construction ou rénovation.",
+     "feature": "Formulaire de devis / contact rapide et interactif",
+     "why": "Permet aux particuliers et professionnels de demander facilement une estimation pour leurs travaux de maçonnerie.",
      "evidence": [
-      "\"equipe tres professionnelle et l ecoute de nos besoins\"",
-      "\"gérant à l'écoute, disponible et attentif à chaque étape\""
+      "BNCR (Bâtiment Nouvelle Construction et Renovation) : Menu mobile optimisé, Appel direct par bouton cliquable, Formulaire de devis interactif",
+      "Micka Constructions : Formulaire de contact, Fiches annuaires",
+      "Soavi Construction : Formulaire de contact, Coordonnées géographiques"
      ],
      "priority": "essentiel"
     },
     {
-     "feature": "Galerie de réalisations / Galerie photos de chantiers",
-     "why": "Les clients recherchent des preuves tangibles de la qualité du travail en maçonnerie et gros œuvre.",
+     "feature": "Bouton d'appel direct sur mobile",
+     "why": "Indispensable pour joindre instantanément l'artisan maçon depuis un smartphone en Corse.",
      "evidence": [
-      "\"Moins de 2 semaine pour monter les murs\"",
-      "\"rénovation de ma maison s’est très bien passée, avec un travail soigné\""
+      "BNCR : Menu mobile optimisé, Appel direct par bouton cliquable"
      ],
      "priority": "essentiel"
     },
     {
-     "feature": "Présentation claire des services (Maçonnerie générale, gros œuvre)",
-     "why": "Permet de présenter précisément le savoir-faire de l'entreprise à Belgodère et en Haute-Corse.",
+     "feature": "Galerie de réalisations et chantiers",
+     "why": "Prouve le savoir-faire en maçonnerie générale et gros œuvre et rassure les futurs clients.",
      "evidence": [
-      "\"solutions adaptées et efficaces\"",
-      "\"trouvent toujours des solutions et cherchent d'abord la satisfaction du client\""
+      "Avis clients et références soulignant l'importance des photos de réalisations (dalles, terrasses, murs, chantiers propres)",
+      "Micka Constructions : réalisations & avis"
      ],
      "priority": "essentiel"
+    },
+    {
+     "feature": "Section zone d'intervention (Haute-Corse / Balagne)",
+     "why": "Permet de clarifier le périmètre géographique d'intervention d'Hosni Ghaffar.",
+     "evidence": [
+      "Zone d'intervention mentionnée chez les concurrents de Balagne (Belgodère, L'Île-Rousse, Haute-Corse)"
+     ],
+     "priority": "utile"
     }
    ],
-   "notes": "Recherche d'inspiration et de concurrence réalisée avec succès pour GH Maçonnerie Générale en Haute-Corse (secteur de Belgodère / L'Île-Rousse / Balagne). Concurrents trouvés par recherche de lieux (sans analyse IA) : services, positionnement et rubriques à compléter."
+   "notes": "Recherche sectorielle effectuée avec succès pour le client GH Maçonnerie Générale, artisan maçon en Haute-Corse (Belgodère). Analyse de 3 entreprises de référence sur le département (CASA BTP, Albertini BTP, MG Constructions). Synthèse des points forts, tendances visuelles, et recommandations concrètes pour un site vitrine local performant. Références trouvées par recherche de lieux (mieux notées), sans analyse IA."
   },
   "meta": {
-   "confidence": 0.85,
+   "confidence": 0.9,
    "conflicts": [],
    "sources": [
-    "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590",
     "https://www.pappers.fr/entreprise/ghaffar-hosni-843065590",
-    "Carte de visite professionnelle"
+    "https://www.societe.com/societe/monsieur-hosni-ghaffar-843065590.html"
    ],
-   "notes": null
+   "notes": "Informations issues de la carte de visite professionnelle et recoupées avec les répertoires d'entreprises (Pappers / Annuaire des entreprises). Logo de faible résolution sur la photo : le SVG est approximatif."
   }
  },
  "logo": {
-  "found_online": true,
-  "source": "web",
-  "url": "https://astatic.ccmbg.com/societe.lefigaro.fr/dist/app/public/img/header-footer/logo-white.svg",
-  "svg": null,
-  "svg_url": null,
-  "png_url": null,
-  "png_base64": null,
-  "background_hex": null
+  "found_online": false,
+  "source": "photo_vectorized",
+  "url": "http://osint:8001/uploads/logo_4a8f4866.svg",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 864 556\" width=\"864\" height=\"556\"><path fill=\"#32151A\" fill-rule=\"evenodd\" d=\"M466.8 522.5C466.5 522.2 464.6 521.7 462.7 521.5C456.7 520.7 450 519 447.1 517.6C442.1 515.1 417.3 514.7 410.5 517C402.8 519.6 394.1 518.9 385 514.9C377.9 511.8 368.8 510 359.5 510C356.2 510 351.3 509.3 348.6 508.5C345.9 507.7 341.3 507 338.4 507C335.5 507 328.6 506.1 323 505C317.4 503.9 309.4 503 305.2 503C301 503 293.7 502.3 289 501.4L159 488C140.7 486 134.7 484.9 130.6 482.6C126.5 480.2 125.6 480.1 100.5 478.1C95.5 477.7 90.6 476.9 89.5 476.3C88.4 475.7 84.4 474.9 80.5 474.5C76.7 474.1 72.1 473.1 70.3 472.4C68.3 471.5 63 471 56.3 470.9C43.2 470.9 37.6 469.1 34.7 464.3C32.7 460.8 33.8 394.6 36 386L41.6 284.5C42.5 282.3 43 277.4 43 270.8C43.1 251.1 45.4 231.2 48.4 224.3C50 220.4 51 216.2 51 213.1C51 204.7 57.5 199 66.9 199C70.7 199 74.2 198 80.6 195L121.5 180.5C124.8 179.6 129.5 177.5 132 176C134.5 174.5 138.5 172.9 141 172.5C147 171.6 163.4 162.9 169 157.6C180.5 146.9 190 142.2 202.3 141.1C210.2 140.4 211.5 139.2 212.6 132.2C213.4 126.7 212.3 124.6 208.2 124.2C203.6 123.7 202.9 122.1 203.2 113.3C203.6 103.7 206.4 102 212.3 108.3C216.9 113.1 222.2 116 226.4 116C228.4 116 231.5 116.7 233.2 117.6C238.4 120.3 251 118.8 259 114.4L268 110.1C268.8 109.7 270.5 107.4 271.7 104.9C272.9 102.4 276.1 98.3 278.9 95.7L283.9 91L291.2 91.6C300.1 92.4 303.1 90.6 305.5 83.2L309.5 71C310.9 66.9 312.6 60.1 313.1 56C314.8 44 322.4 35 330.9 35C332 35 333.2 34.5 333.6 33.9C335.8 30.2 348.8 34.1 360.5 42C369.8 48.2 372.2 49.4 380.4 51.4C388.1 53.3 392.4 55.4 399 60.5C410.2 69.2 417.4 71.1 429 68.1C438.6 65.7 443.1 65.5 449.6 67.2C453.8 68.4 454.5 68.3 459.3 65.7C466.6 61.8 474.7 60 484.3 60C492.8 60.1 496 60.9 513.3 67.9C517.6 69.6 521.9 71 522.7 71C523.6 71 527.3 72.3 530.9 73.9L574.6 89.4C581.2 91.8 590.4 94.6 595 95.4C600.4 96.5 605.5 98.2 609.4 100.4C613.3 102.6 621.1 105.3 631 107.9L672.9 117.6C684.1 119.2 685.8 119.7 690.9 123.1C695.1 126 698.2 127.2 703.5 128C711.2 129.2 719.4 131.5 722.5 133.5C730.7 138.5 754.9 147 761.2 147C764.4 147 780.9 153 790.9 157.9C795.6 160.2 800.7 162 802.4 162C804 162 807.4 163.3 809.9 164.9C812.4 166.5 816.2 168.3 818.3 169C828.4 172.2 832.1 179.9 830.2 193.6L829 211.1C829 216.3 828.5 222.1 827.9 224L823.6 398.3C823.1 419.2 823.2 424 824.6 428.6C828.2 441.1 822.2 450.1 807.8 453.4C804.3 454.2 797.8 456.4 793.4 458.3C785.1 462 779.3 462.9 753 465C746.1 465.5 738 466.7 735 467.6C725.6 470.4 708.9 474 702.1 474.6C698.4 474.9 692.4 476.3 688.6 477.6C684.9 479 678.7 480.5 674.9 481C671.2 481.5 666.2 482.7 663.8 483.6C657.3 485.9 652.9 486.9 648.9 487C646.9 487 643.3 487.7 640.9 488.6C638.5 489.4 631.3 490.5 625 491C618.7 491.4 611.7 492.5 609.5 493.3C607.3 494.1 602.1 495 598 495.4L572.8 500.5C562.9 502.9 551.2 505.2 546.3 505.6C540.9 506 534.2 507.3 529 509.1C519.3 512.3 510.7 514 504.1 514C498.9 514 486.9 516.8 479.5 519.7C473.9 522 467.6 523.3 466.8 522.5ZM588.1 369.5C598.5 367.1 605.4 366 610.9 366C620.2 366 630.6 363.1 633.7 359.8C637.6 355.4 638 353.5 638 337.6L639.1 312C640.3 300.7 639.7 298.6 633.9 295.1C626.5 290.6 599.2 289.8 591.1 293.8C580.5 299 579.9 313.5 589.9 320.7C605.5 331.6 588.6 347.8 570.6 339.1C560.5 334.1 548 309.5 550.5 299.1C558 267.3 579.8 253.4 597.7 269.1C613.3 282.7 637 280.2 637 264.9C637 239.8 598.1 223.7 564.8 235C554.2 238.5 536.6 249.1 531.9 254.7C515.4 274.3 511.4 312.8 522.7 342.9C527.6 356 527.6 356 545.4 364.9C564.8 374.6 565.8 374.8 588.1 369.5ZM676.8 363.4C685.1 359.3 686.1 356.7 689 331.1C691 314 692.6 312.5 709.6 311.7C729.2 310.9 730.7 312.8 729.5 337.4C728.2 361.9 736.5 369.5 754.5 360.5C764 355.7 764.4 354.8 765.2 334.2L767 296C769.7 248.8 768.5 236.6 760.9 232.8C748.1 226.2 733.6 237.4 731.5 255.5C729.6 272.8 724.1 278 707.7 278C693.4 278 691.7 275.8 691.2 256C690.7 234.9 689.4 233 675.6 233C663.6 233 661.1 236.4 656.5 258.9C655.1 265.9 655 268.5 655.9 274.7C657.5 285.2 657.2 289.9 654.9 295C653 299.3 652.9 300.1 654.1 311.8C655.1 321.7 655.1 326.7 654.1 337.3C651.6 362.9 659.5 372 676.8 363.4Z\"/><path fill=\"#8C2F3F\" fill-rule=\"evenodd\" d=\"M458.9 521C457.6 520.7 455.4 518.4 453.6 515.5L450.5 510.5L453 415.5C453.5 413.3 454 407 454 401.5L460.4 255.7C460.1 254.9 460.4 249.6 461 243.9L469.6 64.7C470.5 60.9 473.3 60 483.8 60C492.9 60.1 495.8 60.8 513.3 67.9C517.6 69.6 521.9 71 522.7 71C523.6 71 527.3 72.3 530.9 73.9L574.6 89.4C581.2 91.8 590.4 94.6 595 95.4C600.4 96.5 605.5 98.2 609.4 100.4C613.3 102.6 621.1 105.3 631 107.9L672.9 117.6C684.1 119.2 685.8 119.7 690.9 123.1C695.1 126 698.2 127.2 703.5 128C711.2 129.2 719.4 131.5 722.5 133.5C730.7 138.5 754.9 147 761.2 147C764.4 147 780.9 153 790.9 157.9C795.6 160.2 800.7 162 802.4 162C804 162 807.4 163.3 809.9 164.9C812.4 166.5 816.2 168.3 818.3 169C828.4 172.2 832.1 179.9 830.2 193.6L829 211.1C829 216.3 828.5 222.1 827.9 224L823.6 398.3C823.1 419.2 823.2 424 824.6 428.6C828.2 441.1 822.2 450.1 807.8 453.4C804.3 454.2 797.8 456.4 793.4 458.3C785.1 462 779.3 462.9 753 465C746.1 465.5 738 466.7 735 467.6C725.5 470.4 708.9 474 702.1 474.6C698.4 474.9 693.8 475.8 691.7 476.6C689.7 477.4 685.4 478 682.3 478C678.4 478 675.7 478.6 673.3 480.1C670.7 481.8 668 482.3 662.6 482.4C658.7 482.5 654.4 483.2 653 484C651.6 484.7 645.8 485.7 640 486.1C628.2 486.9 615.3 489.5 613 491.4C610.8 493.4 605.4 494.8 597.4 495.5L572.7 500.5C562.9 502.9 551.2 505.2 546.3 505.6C540.9 506 534.2 507.3 529 509.1C519.4 512.3 510.7 514 504.2 514C498.4 514 486.8 516.6 480.6 519.3C475.7 521.5 464.7 522.3 458.9 521ZM588.1 369.5C598.5 367.1 605.4 366 610.9 366C620.2 366 630.6 363.1 633.7 359.8C637.6 355.4 638 353.5 638 337.6L639.1 312C640.3 300.7 639.7 298.6 633.9 295.1C626.5 290.6 599.2 289.8 591.1 293.8C580.5 299 579.9 313.5 589.9 320.7C605.5 331.6 588.6 347.8 570.6 339.1C560.5 334.1 548 309.5 550.5 299.1C558 267.3 579.8 253.4 597.7 269.1C613.3 282.7 637 280.2 637 264.9C637 239.8 598.1 223.7 564.8 235C554.2 238.5 536.6 249.1 531.9 254.7C515.4 274.3 511.4 312.8 522.7 342.9C527.6 356 527.6 356 545.4 364.9C564.8 374.6 565.8 374.8 588.1 369.5ZM676.8 363.4C685.1 359.3 686.1 356.7 689 331.1C691 314 692.6 312.5 709.6 311.7C729.2 310.9 730.7 312.8 729.5 337.4C728.2 361.9 736.5 369.5 754.5 360.5C764 355.7 764.4 354.8 765.2 334.2L767 296C769.7 248.8 768.5 236.6 760.9 232.8C748.1 226.2 733.6 237.4 731.5 255.5C729.6 272.8 724.1 278 707.7 278C693.4 278 691.7 275.8 691.2 256C690.7 234.9 689.4 233 675.6 233C663.6 233 661.1 236.4 656.5 258.9C655.1 265.9 655 268.5 655.9 274.7C657.5 285.2 657.2 289.9 654.9 295C653 299.3 652.9 300.1 654.1 311.8C655.1 321.7 655.1 326.7 654.1 337.3C651.6 362.9 659.5 372 676.8 363.4ZM334 90.2C327.9 88.3 323.9 75.6 325.8 64.2L327.6 52C328.3 46.3 331.4 36.6 333.4 34.1C336.4 30.3 348.3 33.8 360.5 42C369.8 48.2 372.2 49.4 380.4 51.4C388 53.3 392.4 55.2 395.7 58.2L397.9 60.3L395.5 65C391.9 72.1 388.4 74.4 374.3 79L353.3 86.6C344.6 90.2 338.2 91.4 334 90.2Z\"/></svg>",
+  "svg_url": "http://osint:8001/uploads/logo_4a8f4866.svg",
+  "png_url": "http://osint:8001/uploads/logo_4a8f4866_clean.png",
+  "png_base64": "data:image/png;base64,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",
+  "background_hex": "#C9C9C3"
  },
  "events": [
   {
@@ -1084,56 +1388,60 @@
    "type": "tool_call",
    "tool": "search_web",
    "args": {
-    "query": "\"Ghaffar Hosni\" maçonnerie Belgodère",
+    "query": "GH Maçonnerie Générale Belgodère Hosni Ghaffar",
     "language": "fr"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "2885 caractères reçus"
+   "summary": "2334 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
-    "language": "fr",
-    "query": "\"hosni.ghaffar@orange.fr\""
+    "query": "\"GH Maçonnerie Générale\" Hosni Ghaffar",
+    "language": "fr"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "4024 caractères reçus"
+   "summary": "2918 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "find_logo",
    "args": {
-    "url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590",
+    "url": "",
     "query": "GH Maçonnerie Générale logo"
    }
   },
   {
    "type": "tool_result",
    "tool": "find_logo",
-   "summary": "Logo trouvé (image « logo » de la page, svg) : https://astatic.ccmbg.com/societe.lefigaro.fr/dist/app/public/img/header-footer/logo-white"
+   "summary": "Aucun logo exploitable trouvé en ligne"
   },
   {
    "type": "tool_call",
-   "tool": "extract_brand_colors",
+   "tool": "vectorize_logo",
    "args": {
-    "url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590"
+    "fichier": "logo_4a8f4866.png"
    }
   },
   {
    "type": "tool_result",
-   "tool": "extract_brand_colors",
-   "summary": "5 couleurs (page rendue)"
+   "tool": "vectorize_logo",
+   "summary": "SVG créé (6 Ko, 2 couleurs)"
   },
   {
    "type": "info",
-   "msg": "Phase « inspiration » : recherche des concurrents et des meilleures entreprises du secteur (France)…"
+   "msg": "Charte graphique : 2 couleurs tirées du logo"
+  },
+  {
+   "type": "info",
+   "msg": "Phase « inspiration » : recherche des concurrents et des meilleures entreprises du secteur…"
   },
   {
    "type": "info",
@@ -1143,47 +1451,47 @@
    "type": "tool_call",
    "tool": "search_web",
    "args": {
-    "query": "maconnerie Ile Rousse Belgodere Calvi Haute Corse",
+    "language": "fr",
+    "query": "entreprise maconnerie Haute Corse Belgodere Calvi Ile Rousse"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2715 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "maconnerie Ile Rousse Calvi entreprise batiment site officiel",
     "language": "fr"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "2632 caractères reçus"
+   "summary": "2647 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
     "language": "fr",
-    "query": "entreprise maconnerie Ile Rousse Calvi Balagne site officiel"
+    "query": "Micka Constructions Balagne site"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "2618 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "\"Ent-savelli.com\"",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "3006 caractères reçus"
+   "summary": "2565 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
     "language": "fr",
-    "query": "\"i-mestri.fr\""
+    "query": "entreprise maconnerie Calvi Ile Rousse site:pagesjaunes.fr"
    }
   },
   {
@@ -1196,19 +1504,70 @@
    "tool": "search_web",
    "args": {
     "language": "fr",
-    "query": "entreprise maconnerie Calvi Haute Corse site officiel"
+    "query": "\"Soavi Construction\" Ile Rousse"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "2607 caractères reçus"
+   "summary": "2660 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
-    "query": "\"jtf-construction.com\"",
+    "query": "\"Balagne Bâtiment\" Aregno maconnerie",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2620 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "\"BNCR\" Batiment Calvi Lumio maconnerie"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2600 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "scrape_page",
+   "args": {
+    "url": "https://bncr2b.fr/"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "scrape_page",
+   "summary": "3500 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"Micka Constructions\" Monticello site",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2578 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"Axe Construction Corse\" site:pagesjaunes.fr",
     "language": "fr"
    }
   },
@@ -1221,155 +1580,27 @@
    "type": "tool_call",
    "tool": "search_web",
    "args": {
-    "query": "entreprise maconnerie Calvi Haute Corse batiment site:fr",
+    "query": "\"SMB\" \"Société Maçonnerie de Balagne\" Monticello",
     "language": "fr"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "3201 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "\"mgbalagna.fr\"",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "151 caractères reçus"
+   "summary": "2598 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
     "language": "fr",
-    "query": "\"soavi-construction.fr\""
+    "query": "\"Balagne Bâtiment\" Aregno site"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "1586 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "\"Entreprise Savelli\" Balagne site:ent-savelli.com",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "2195 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "language": "fr",
-    "query": "\"I Mestri\" Occhiatana site:i-mestri.fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "372 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "scrape_page",
-   "args": {
-    "url": "https://www.i-mestri.fr/"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "scrape_page",
-   "summary": "3500 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "language": "fr",
-    "query": "\"Costi Maçonnerie Générale\" L'Ile-Rousse"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "2701 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "\"Bica Construction\" L'Ile-Rousse",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "2711 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "language": "fr",
-    "query": "\"Sarl Soavi Construction\" L'Ile-Rousse site:societe.com"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "3500 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "\"Sarl Soavi Construction\" site:soavi-construction.fr",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "189 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "\"Entreprise Savelli\" site:ent-savelli.com/services",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "383 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "scrape_page",
-   "args": {
-    "url": "https://www.ent-savelli.com/services"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "scrape_page",
-   "summary": "2700 caractères reçus"
+   "summary": "2517 caractères reçus"
   },
   {
    "type": "info",
@@ -1379,70 +1610,108 @@
    "type": "tool_call",
    "tool": "search_web",
    "args": {
-    "query": "entreprise maconnerie haute corse ile rousse calvi bastia",
-    "language": "fr"
+    "language": "fr",
+    "query": "entreprise maçonnerie Haute Corse Belgodère Bastia Calvi"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "2426 caractères reçus"
+   "summary": "2835 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
     "language": "fr",
-    "query": "mg balagna maconnerie ile rousse site:mgbalagna.fr"
+    "query": "entreprise maconnerie haute corse site officiel baton renovation btp"
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "2573 caractères reçus"
+   "summary": "2678 caractères reçus"
   },
   {
    "type": "tool_call",
-   "tool": "search_web",
+   "tool": "scrape_page",
    "args": {
-    "query": "casa btp bastia site:casa-btp2b.fr",
-    "language": "fr"
+    "url": "https://casa-btp2b.fr/"
    }
   },
   {
    "type": "tool_result",
-   "tool": "search_web",
-   "summary": "2129 caractères reçus"
-  },
-  {
-   "type": "tool_call",
-   "tool": "search_web",
-   "args": {
-    "query": "entreprise maconnerie calvi ile rousse batiment site:ja-batiment.com OR site:soavi-construction.com OR site:maestria-corse.fr",
-    "language": "fr"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "search_web",
-   "summary": "1400 caractères reçus"
+   "tool": "scrape_page",
+   "summary": "3500 caractères reçus"
   },
   {
    "type": "tool_call",
    "tool": "search_web",
    "args": {
     "language": "fr",
-    "query": "scaf innovation maconnerie haute corse site:scaf-innovation.fr OR site:scaf-innovation.com"
+    "query": "\"albertinibtp-corse.fr\""
    }
   },
   {
    "type": "tool_result",
    "tool": "search_web",
-   "summary": "1526 caractères reçus"
+   "summary": "3500 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "entreprise maconnerie ile rousse calvi haute corse site",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2654 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"costi\" maconnerie ile rousse site:fr",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3500 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"maçonnerie\" \"haute-corse\" site internet pro artisan",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2630 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"mgconstructions-corse.fr\"",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3336 caractères reçus"
   },
   {
    "type": "info",
-   "msg": "Mesures : notes, avis, distances et couleurs de 7 sites…"
+   "msg": "Mesures : notes, avis, distances et couleurs de 10 sites…"
   },
   {
    "type": "info",
@@ -1450,19 +1719,11 @@
   },
   {
    "type": "info",
-   "msg": "Inspiration : 7 concurrent(s), 0 entreprise(s) de référence."
+   "msg": "Inspiration : 5 concurrent(s), 5 entreprise(s) de référence."
   },
   {
-   "type": "tool_call",
-   "tool": "site_audit",
-   "args": {
-    "url": "https://entreprises.lefigaro.fr/monsieur-hosni-ghaffar-2b/entreprise-843065590"
-   }
-  },
-  {
-   "type": "tool_result",
-   "tool": "site_audit",
-   "summary": "1 page(s) lue(s), 2 point(s) à corriger, 0 moyen(s) de contact"
+   "type": "info",
+   "msg": "Pas de site officiel : état des lieux et parcours de contact du site ignorés."
   },
   {
    "type": "tool_call",
@@ -1474,7 +1735,7 @@
   {
    "type": "tool_result",
    "tool": "social_finder",
-   "summary": "3 profil(s) confirmé(s) (Facebook, TikTok, X) ; nouveaux : Facebook, TikTok, X"
+   "summary": "0 profil(s) confirmé(s) (aucun) ; nouveaux : aucun"
   },
   {
    "type": "tool_call",
@@ -1484,21 +1745,9 @@
    }
   },
   {
-   "type": "tool_call",
-   "tool": "social_activity",
-   "args": {
-    "url": "3 profil(s)"
-   }
-  },
-  {
    "type": "tool_result",
    "tool": "directory_presence",
-   "summary": "3 fiche(s) trouvée(s) ; 2 incohérence(s) nom/adresse/téléphone"
-  },
-  {
-   "type": "tool_result",
-   "tool": "social_activity",
-   "summary": "3/3 profil(s) lisible(s) publiquement"
+   "summary": "1 fiche(s) trouvée(s) ; 2 incohérence(s) nom/adresse/téléphone"
   },
   {
    "type": "tool_call",
@@ -1510,7 +1759,7 @@
   {
    "type": "tool_result",
    "tool": "extract_profile",
-   "summary": "1 élément(s) de confiance vérifiés ; 0 affirmation(s) non retrouvée(s) dans les textes écartée(s)"
+   "summary": "2 élément(s) de confiance vérifiés ; 1 affirmation(s) non retrouvée(s) dans les textes écartée(s)"
   },
   {
    "type": "tool_call",
@@ -1522,7 +1771,7 @@
   {
    "type": "tool_result",
    "tool": "local_news",
-   "summary": "0 article(s) ; presse locale : corsematin.com, corsenetinfos.corsica, tf1.fr, msn.com, belgodere.corsica"
+   "summary": "0 article(s) ; presse locale : corsematin.com, corsenetinfos.corsica, tf1.fr, msn.com"
   }
  ]
 }
