@@ -2,26 +2,25 @@ import { motion } from "framer-motion";
 
 /** Ideas raining down: the speaker picks 2 or 3, the rest says "the road ahead is long". */
 const IDEAS = [
-  "Création d'app de zéro",
+  "Extensions via MCP",
+  "Formulaires sur mesure",
   "IA locale, données en France",
-  "Boutique & paiement",
-  "Réservation connectée",
   "Traduction automatique",
-  "Notifications intelligentes",
-  "Synchronisation avec le site",
+  "Notifications rédigées par l'IA",
+  "Mise à jour auto depuis le site",
   "Multi-établissements",
   "Agenda auto-alimenté",
-  "Formulaires sur mesure",
-  "Conseils d'audience",
   "Avis clients en continu",
-  "Vidéos de marque",
-  "Carte de fidélité",
-  "Import Instagram & Facebook",
+  "Visuels IA à la charte",
+  "Actus Instagram & Facebook",
   "Retouches à la voix",
   "Thèmes de saison",
-  "Mode hors ligne",
+  "Score de fiabilité par source",
+  "Espace agences multi-clients",
+  "Accessibilité vérifiée à chaque retouche",
 ];
-const HIGHLIGHT = new Set(["Création d'app de zéro", "IA locale, données en France", "Boutique & paiement"]);
+// Said out loud. Custom code already goes through the MCP (coaches, 2026-12-11), extensions do not yet.
+const HIGHLIGHT = new Set(["Extensions via MCP", "Formulaires sur mesure", "IA locale, données en France"]);
 
 // Fixed pseudo-random tilt per chip: the same "messy pile" on every run.
 const tilt = (i: number) => ((i * 37) % 11) - 5;
