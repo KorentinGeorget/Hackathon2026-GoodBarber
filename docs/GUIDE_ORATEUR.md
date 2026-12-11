@@ -73,7 +73,7 @@
 | **Garde-fous qualité médias & contenus** | Priorité aux vraies photos du site officiel, rejet des images noires/transparentes/trop petites, **filtre anti-photos de concurrents**, rejet des chaînes YouTube non lisibles, vrais auteurs d'avis Google, pas d'événements sans date réelle. | Qualité |
 | **Captures réelles automatisées dans le studio + QR code mobile** | L'aperçu GoodBarber refusant l'iframe, le studio photographie automatiquement chaque page du menu en arrière-plan pour afficher la *vraie* app dans le téléphone, avec un QR code scannable sur mobile. | UX Studio |
 | **Chat *Ajustements* + 3 cartes d'idées cliquables** | « Change une info, ajoute un bloc sur l'accueil, ajuste le ton » : 3 cartes d'idées (*Horaires*, *Couleurs*, *Nouvelle rubrique*) guident le commerçant dès l'arrivée, et chaque message applique directement la modification dans GoodBarber puis rafraîchit l'aperçu. | Korentin · Front-end |
-| **Synthèse Sources, Temps & Coût (`LaunchKitModal`)** | Transparence totale pour le jury et le client : provenance des données, temps de génération et coût réel estimé par application (`~0,08–0,21 €` / app, `0 €` en offre gratuite). | Consignes (G) · Théo |
+| **Synthèse Sources, Temps & Coût (`LaunchKitModal`)** | Transparence totale pour le jury et le client : provenance des données, temps de génération et coût réel mesuré par application (≈ 0,84 $ au tarif plein dont 0,26 $ d'IA, détail dans `docs/COUTS.md`). | Consignes (G) · Théo |
 | **Sécurité & maîtrise des coûts** | Sanitation anti prompt-injection sur les entrées/contenus scrapés, périmètre d'actions strict (jamais d'envoi de push ni de suppression imprévue), rafraîchissement OAuth silencieux, basculement automatique entre modèles. | Consignes (G) · Théo |
 
 ---

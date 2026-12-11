@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MAGIC } from "../motion";
 
 interface Props {
-  step: number; // 0 = wide, 1 = Eva, 2 = Théo, 3 = Korentin, 4 = Matéo
+  step: number; // 0 = wide, 1 = Eva, 2 = Korentin, 3 = Matéo, 4 = Théo
 }
 
 interface Member {
@@ -16,9 +16,10 @@ interface Member {
 
 const MEMBERS: Member[] = [
   { name: "Eva", role: "CEO", originX: 36, originY: 39, scale: 2.55, badgePos: "right" },
-  { name: "Théo", role: "Front-end", originX: 39, originY: 14, scale: 2.55, badgePos: "right" },
   { name: "Korentin", role: "Lead Dev", originX: 66, originY: 11, scale: 2.55, badgePos: "left" },
   { name: "Matéo", role: "Back-end", originX: 73, originY: 55, scale: 2.55, badgePos: "left" },
+  // Théo is the speaker: introduced last, he hands straight over to the pitch.
+  { name: "Théo", role: "Front-end", originX: 39, originY: 14, scale: 2.55, badgePos: "right" },
 ];
 
 export function Slide02Team({ step }: Props) {

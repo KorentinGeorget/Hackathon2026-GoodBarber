@@ -38,7 +38,7 @@ const SLIDES: SlideMeta[] = [
     budget: "0:25 – 0:42",
     bg: "#141E2B",
     orbColor: "rgba(254,108,117,0.16)",
-    notes: "4 zooms rapides → : Eva (CEO), Théo (Front-end), Korentin (Lead Dev), Matéo (Back-end).",
+    notes: "4 zooms rapides → : Eva (CEO), Korentin (Lead Dev), Matéo (Back-end), Théo (Front-end, orateur) en dernier.",
   },
   {
     id: "arch",
