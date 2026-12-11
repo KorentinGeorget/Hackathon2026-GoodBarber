@@ -2,8 +2,7 @@ import { motion } from "framer-motion";
 
 /** Ideas raining down: the speaker picks 2 or 3, the rest says "the road ahead is long". */
 const IDEAS = [
-  "Extensions via MCP",
-  "Formulaires sur mesure",
+  "Extensions GoodBarber",
   "IA locale, données en France",
   "Traduction automatique",
   "Notifications rédigées par l'IA",
@@ -19,8 +18,8 @@ const IDEAS = [
   "Espace agences multi-clients",
   "Accessibilité vérifiée à chaque retouche",
 ];
-// Said out loud. Custom code already goes through the MCP (coaches, 2026-12-11), extensions do not yet.
-const HIGHLIGHT = new Set(["Extensions via MCP", "Formulaires sur mesure", "IA locale, données en France"]);
+// Said out loud: the two ideas the speaker develops.
+const HIGHLIGHT = new Set(["Extensions GoodBarber", "IA locale, données en France"]);
 
 // Fixed pseudo-random tilt per chip: the same "messy pile" on every run.
 const tilt = (i: number) => ((i * 37) % 11) - 5;

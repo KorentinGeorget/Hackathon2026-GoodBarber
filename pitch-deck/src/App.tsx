@@ -93,7 +93,7 @@ const SLIDES: SlideMeta[] = [
     budget: "4:35 – 4:45",
     bg: "#141E2B",
     orbColor: "rgba(254,108,117,0.20)",
-    notes: "Les idées tombent toutes seules. En citer 2-3 (en rouge : extensions via MCP, formulaires sur mesure en code personnalisé, IA locale), ton confiant : l'app est prête, voici la suite.",
+    notes: "Les idées tombent toutes seules. En citer 2 (en rouge : extensions GoodBarber, IA locale), ton confiant : l'app est prête, voici la suite.",
   },
   {
     id: "qr",
