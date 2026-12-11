@@ -1439,3 +1439,28 @@ async def test_data_logo_is_hosted_through_a_hidden_gallery_photo() -> None:
     assert (url, page_id) == (cdn, "42")
     add = next(a for n, a in calls if n == "content_add")
     assert add["section_id"] == 42 and add["status"] == "stock"
+
+
+@pytest.mark.asyncio
+async def test_article_photo_is_sent_as_checked_bytes_never_a_lazy_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A URL GoodBarber cannot load, or a tiny image, would leave a grey slide in the home story."""
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    import app.services.goodbarber_agent as agent
+
+    def png(size: int) -> str:
+        buf = BytesIO()
+        Image.radial_gradient("L").resize((size, size)).convert("RGB").save(buf, "PNG")
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    remote = {"https://x/broken.jpg": None, "https://x/tiny.png": png(80), "https://x/good.png": png(600)}
+
+    async def fake_fetch(url: str) -> str | None:
+        return remote[url]
+
+    monkeypatch.setattr(agent, "_fetch_as_data_uri", fake_fetch)
+    assert await agent._usable_photo(["https://x/broken.jpg", "https://x/tiny.png", "https://x/good.png"]) == remote["https://x/good.png"]
+    assert await agent._usable_photo(["", "https://x/broken.jpg"]) is None

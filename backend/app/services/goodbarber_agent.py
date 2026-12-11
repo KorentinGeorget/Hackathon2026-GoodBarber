@@ -14,6 +14,7 @@ Why hybrid instead of a 126-call open-ended LLM loop:
 from __future__ import annotations
 
 import asyncio
+import base64
 import copy
 import html
 import json
@@ -47,7 +48,7 @@ from app.services.goodbarber_design_playbook import (
 )
 from app.services.goodbarber_mcp import open_mcp_session
 from app.services.research import research_gaps
-from app.services.media_service import MediaPack, generate_ai_image_data_uri, prepare_media_pack
+from app.services.media_service import MediaPack, generate_ai_image_data_uri, photo_is_usable, prepare_media_pack
 from app.services.trust_and_brand_service import relative_luminance
 
 logger = logging.getLogger("atelier.agent")
@@ -1434,6 +1435,16 @@ async def _fetch_as_data_uri(url: str) -> str | None:
         return None
 
 
+async def _usable_photo(candidates: list[str]) -> str | None:
+    """First candidate as a data URI we checked ourselves. GoodBarber fetches https photos later and keeps
+    the article without its photo when that fails: a grey slide in the home story."""
+    for val in list(dict.fromkeys(c for c in candidates if c))[:4]:
+        data_uri = val if val.startswith("data:image/") else await _fetch_as_data_uri(val)
+        if data_uri and photo_is_usable(base64.b64decode(data_uri.split(",", 1)[1])):
+            return data_uri
+    return None
+
+
 async def _polish_navigation_icons(
     session: Any,
     created_pages: dict[str, str],
@@ -1684,6 +1695,8 @@ async def _apply_content_and_home(
 
     now = datetime.now(timezone.utc)
 
+    unillustrated_pages: set[str] = set()  # pages with a photo-less article: never shown as the full-screen story
+
     async def _publish_articles(page_id: str, tab: str, items: list[Any]) -> int:
         cat_id = _article_category(page_id, tab)
         if not cat_id:
@@ -1694,7 +1707,9 @@ async def _apply_content_and_home(
             summary_txt = str(item.get("summary") or "")[:240]
             html_body = re.sub(r"<h3>\s*</h3>", "", str(item.get("html_body") or f"<p>{summary_txt or title}</p>"), flags=re.IGNORECASE)
             pub_date = (now - timedelta(days=idx * 2)).strftime("%Y-%m-%dT10:00:00+01:00")
-            img_val = _resolve(item.get("image_key"), allow_fallback=True)
+            img_val = await _usable_photo([_resolve(item.get("image_key"), allow_fallback=True) or "", *all_asset_values])
+            if not img_val:
+                unillustrated_pages.add(page_id)
             blocks: list[dict[str, Any]] = []
             if img_val:
                 blocks.append(
@@ -1722,20 +1737,6 @@ async def _apply_content_and_home(
                 on_step,
                 f"Publication : « {title[:40]} »",
             )
-            if failed_art and img_val and img_val.startswith("https://"):
-                data_uri = await _fetch_as_data_uri(img_val)
-                retry_blocks = (
-                    [{"kind": "photo", "image": data_uri, "is_thumbnail": True, "alt_text": title[:120]}, {"kind": "text", "text": html_body}]
-                    if data_uri
-                    else [{"kind": "text", "text": html_body}]
-                )
-                _, failed_art = await _mcp_call(
-                    session,
-                    "content_add",
-                    {**base_payload, "blocks": retry_blocks},
-                    on_step,
-                    f"Publication (repli) : « {title[:36]} »",
-                )
             if not failed_art:
                 published += 1
         return published
@@ -2159,7 +2160,7 @@ async def _apply_content_and_home(
     socials = social_profiles(bundle)
 
     async def _home_block(key: str) -> None:
-        if key == "cover" and published_articles > 0:
+        if key == "cover" and published_articles > 0 and art_page_id not in unillustrated_pages:
             # Arrival: the main page's visuals full screen (edge_to_edge exists only on card templates).
             await _content_block(
                 art_page_id,
