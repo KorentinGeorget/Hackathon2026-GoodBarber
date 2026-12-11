@@ -232,6 +232,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 | 2026-12-11 | Claude Code | Retours de l'équipe : couleurs Corsica Ferries (encre et fond de marque, CTA jaune), notes publiques < 4/5 retirées du contexte Gemini et de l'Approche, nom de l'entreprise dans l'écran Construction, `record_demos.py --cf-only`, comparatif recadré sur les téléphones, démos plein écran et schéma « entrée libre » dans le deck. Démo CF ré-enregistrée. | `pytest` 45/45, front `lint` + `tsc` 0 err, `vite build` 0 err. |
 | 2026-12-11 | Claude Code | Coût réel mesuré (docs/COUTS.md), deck : comparatif seul, bilan chiffré + IA locale, slide 4 agrandie, transitions 4→7 sans déformation, bandeau vidéo accélérée. Démo GH ré-enregistrée ratée (app partagée écrasée) : version validée restaurée. | `pytest` vert, front `lint`, deck `tsc` + `vite build` 0 err. |
 | 2026-12-11 | Claude Code | App GH reconstruite + démo GH ré-enregistrée (carte, badge), slide grise corrigée par chat, comparatif sans lorem ipsum, Théo en dernier sur la slide équipe. | `pytest` 45/45, deck `vite build` 0 err. |
+| 2026-12-11 | Claude Code | Fin du deck façon keynote : « En bref » (1 indice → ≈ 6 min → < 1 $) puis « Et ce n'est que le début » (18 idées qui tombent, 3 en rouge à citer), puis QR. | deck `tsc` + `vite build` 0 err, captures 1920×1080. |
 
 
 ---

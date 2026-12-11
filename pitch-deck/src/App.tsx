@@ -8,6 +8,7 @@ import { Slide04Features } from "./slides/Slide04Features";
 import { Slide05DemoGH } from "./slides/Slide05DemoGH";
 import { Slide06DemoSplit } from "./slides/Slide06DemoSplit";
 import { Slide07ImpactLimits } from "./slides/Slide07ImpactLimits";
+import { Slide075Perspectives } from "./slides/Slide075Perspectives";
 import { Slide08ClosingQR } from "./slides/Slide08ClosingQR";
 import { MAGIC } from "./motion";
 
@@ -78,12 +79,21 @@ const SLIDES: SlideMeta[] = [
   },
   {
     id: "impact",
-    title: "Bilan & perspectives",
-    maxStep: 1,
-    budget: "4:15 – 4:45",
+    title: "En bref",
+    maxStep: 0,
+    budget: "4:15 – 4:35",
     bg: "#FFFFFF",
     orbColor: "rgba(254,108,117,0.10)",
-    notes: "Chiffres mesurés (docs/COUTS.md) puis Aujourd'hui → Demain (4 axes, dont IA locale) à développer à l'oral.",
+    notes: "3 chiffres, un par un : 1 indice, ≈ 6 min, < 1 $ (mesuré, docs/COUTS.md).",
+  },
+  {
+    id: "perspectives",
+    title: "Et ce n'est que le début",
+    maxStep: 0,
+    budget: "4:35 – 4:45",
+    bg: "#141E2B",
+    orbColor: "rgba(254,108,117,0.20)",
+    notes: "Les idées tombent toutes seules. En citer 2-3 (en rouge : création de zéro, IA locale, boutique), ton confiant : l'app est prête, voici la suite.",
   },
   {
     id: "qr",
@@ -220,8 +230,9 @@ export default function App() {
             {slideIdx === 3 && <Slide04Features step={step} />}
             {slideIdx === 4 && <Slide05DemoGH />}
             {slideIdx === 5 && <Slide06DemoSplit />}
-            {slideIdx === 6 && <Slide07ImpactLimits step={step} />}
-            {slideIdx === 7 && <Slide08ClosingQR />}
+            {slideIdx === 6 && <Slide07ImpactLimits />}
+            {slideIdx === 7 && <Slide075Perspectives />}
+            {slideIdx === 8 && <Slide08ClosingQR />}
           </motion.div>
         </AnimatePresence>
 
