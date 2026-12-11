@@ -5,9 +5,9 @@ from typing import Literal
 
 from app.schemas.app_blueprint import TelemetrySummary
 
-# Pricing per 1M tokens (USD) — conservative estimates for Gemini 3.5 / 3.8 Flash
+# Pricing per 1M tokens (USD), paid tier (ai.google.dev/gemini-api/docs/pricing, read 2026-12-11; see docs/COUTS.md)
 MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
-    "gemini-3.5-flash-lite": (0.10, 0.40),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.8-flash": (0.30, 1.20),
 }
 USD_TO_EUR = 0.92
@@ -67,3 +67,32 @@ class TelemetryTracker:
             models_used=list(self.models_used),
             gemini_mode=self.gemini_mode,
         )
+
+
+def log_gemini_usage() -> None:
+    """Log the exact usage of every Gemini call (tokens, thinking, Google Search): the measured cost per app."""
+    import logging
+
+    from google.genai import models
+
+    if getattr(models.AsyncModels.generate_content, "_usage_logged", False):
+        return
+    original = models.AsyncModels.generate_content
+    log = logging.getLogger("uvicorn.error")
+
+    async def generate_content(self, *, model, contents, config=None):  # type: ignore[no-untyped-def]
+        resp = await original(self, model=model, contents=contents, config=config)
+        u = getattr(resp, "usage_metadata", None)
+        tools = getattr(config, "tools", None) or (config.get("tools") if isinstance(config, dict) else None) or []
+        log.info(
+            "gemini_usage model=%s in=%d out=%d thoughts=%d grounded=%d",
+            model,
+            getattr(u, "prompt_token_count", 0) or 0,
+            getattr(u, "candidates_token_count", 0) or 0,
+            getattr(u, "thoughts_token_count", 0) or 0,
+            int(any(getattr(t, "google_search", None) for t in tools)),
+        )
+        return resp
+
+    generate_content._usage_logged = True  # type: ignore[attr-defined]
+    models.AsyncModels.generate_content = generate_content  # type: ignore[method-assign]

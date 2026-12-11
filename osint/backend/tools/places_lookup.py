@@ -18,6 +18,7 @@ async def _google(query: str, lang: str = "fr", limit: int = 3) -> dict:
             json={"textQuery": query, "languageCode": lang, "maxResultCount": max(1, min(int(limit), 20))},
         )
     r.raise_for_status()
+    print("paid_call api=google_places_text_search_with_reviews", flush=True)  # basis of the measured cost per research run
     out = []
     for p in r.json().get("places", []):
         reviews = [{"author": (rv.get("authorAttribution") or {}).get("displayName"),

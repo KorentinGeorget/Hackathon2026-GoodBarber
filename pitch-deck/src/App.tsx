@@ -69,12 +69,12 @@ const SLIDES: SlideMeta[] = [
   },
   {
     id: "demo-split",
-    title: "Démo 2 : Corsica Ferries & Comparatif",
-    maxStep: 1,
+    title: "Comparatif : GH Maçonnerie & Corsica Ferries",
+    maxStep: 0,
     budget: "3:15 – 4:15",
     bg: "#FAF6F1",
     orbColor: "rgba(37,43,106,0.14)",
-    notes: "Step 0 : parcours Corsica Ferries · Step 1 (→) : comparatif côte à côte des 2 vraies apps mobiles en navigation.",
+    notes: "Les 2 vraies apps côte à côte : même studio, un artisan BTP et une grande marque, chacun à ses couleurs.",
   },
   {
     id: "impact",
@@ -83,7 +83,7 @@ const SLIDES: SlideMeta[] = [
     budget: "4:15 – 4:45",
     bg: "#FFFFFF",
     orbColor: "rgba(254,108,117,0.10)",
-    notes: "Chiffres clés puis grille fusionnée Aujourd'hui → Demain (4 axes) à développer à l'oral.",
+    notes: "Chiffres mesurés (docs/COUTS.md) puis Aujourd'hui → Demain (4 axes, dont IA locale) à développer à l'oral.",
   },
   {
     id: "qr",
@@ -219,7 +219,7 @@ export default function App() {
             {slideIdx === 2 && <Slide03Architecture step={step} />}
             {slideIdx === 3 && <Slide04Features step={step} />}
             {slideIdx === 4 && <Slide05DemoGH />}
-            {slideIdx === 5 && <Slide06DemoSplit step={step} />}
+            {slideIdx === 5 && <Slide06DemoSplit />}
             {slideIdx === 6 && <Slide07ImpactLimits step={step} />}
             {slideIdx === 7 && <Slide08ClosingQR />}
           </motion.div>

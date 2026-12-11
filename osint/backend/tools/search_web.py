@@ -132,6 +132,7 @@ async def search_web(query: str, category: str = "general", max_results: int = 8
         r = await fn(query, category, n, lang)
         if r:
             results, provider = r, name
+            print(f"paid_call api={name}_search", flush=True)  # free tier first, then billed per query
             break
     if not results:
         r, error, failed = await _searxng(query, category, n, lang)

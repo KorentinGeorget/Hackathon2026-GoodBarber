@@ -35,6 +35,9 @@ export function Slide05DemoGH() {
           D&apos;une carte de visite à l&apos;app <span className="text-[#8C2F3F]">GH Maçonnerie</span>.
         </h2>
         <div className="flex items-center gap-3">
+          <span className="rounded-full bg-[#FFF3EE] border border-[#F9D4C9] px-3 py-1.5 text-xs font-bold text-[#B23A45]">
+            Vidéo accélérée pendant les chargements
+          </span>
           <button
             onClick={togglePlay}
             className="rounded-full bg-[#1C2A39] px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer"
@@ -57,8 +60,10 @@ export function Slide05DemoGH() {
 
       {/* Persistent Magic-Move Laptop morphing from Slide 4 -> Slide 5 */}
       <div className="relative flex-1 flex items-center justify-center py-2">
+        {/* No shared layoutId with slide 4: morphing a 16:10 video out of the feature laptop stretched it for a second. */}
         <motion.div
-          layoutId="hero-device"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={MAGIC}
           className="relative w-[min(94vw,calc((100vh-170px)*1.6))]"
         >

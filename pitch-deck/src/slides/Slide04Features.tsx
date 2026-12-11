@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Camera, ShieldCheck, Palette, MessageSquareText, Check, Send } from "lucide-react";
 import { MAGIC } from "../motion";
@@ -30,7 +31,20 @@ const FEATURES = [
   },
 ];
 
+/** Laptop zoom that fills the screen: the 800px layout is designed once and zoomed, never transformed. */
+function useStageZoom(): number {
+  const calc = () => Math.max(0.8, Math.min(1.45, (window.innerHeight - 250) / 480, (window.innerWidth - 300) / 960));
+  const [k, setK] = useState(calc);
+  useEffect(() => {
+    const onResize = () => setK(calc());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return k;
+}
+
 export function Slide04Features({ step }: Props) {
+  const k = useStageZoom();
   const active = step >= 1 && step <= FEATURES.length ? FEATURES[step - 1] : null;
 
   return (
@@ -59,9 +73,11 @@ export function Slide04Features({ step }: Props) {
               rotateX: active ? 2 : 4,
             }}
             transition={MAGIC}
-            className="relative z-10 w-[800px]"
+            className="relative z-10"
+            style={{ width: 800 * k }}
           >
             <MacBookFrame>
+              <div style={{ zoom: k }}>
               <div className="relative h-[435px] bg-[#FAF6F1] overflow-hidden flex flex-col items-center justify-center p-9">
                 <div className="absolute top-0 inset-x-0 h-9 bg-white border-b border-[#E9E2D9] px-4 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
@@ -216,6 +232,7 @@ export function Slide04Features({ step }: Props) {
                   )}
                 </AnimatePresence>
               </div>
+              </div>
             </MacBookFrame>
           </motion.div>
 
@@ -229,6 +246,7 @@ export function Slide04Features({ step }: Props) {
               rotateY: active ? -10 : -18,
             }}
             transition={MAGIC}
+            style={{ zoom: k }}
             className="relative z-20 w-[205px] rounded-[34px] bg-[#141E2B] p-2 shadow-[0_32px_70px_rgba(20,30,43,0.35)] border border-white/15 shrink-0 pointer-events-none"
           >
             <div className="overflow-hidden rounded-[26px] bg-white aspect-[9/19] relative">

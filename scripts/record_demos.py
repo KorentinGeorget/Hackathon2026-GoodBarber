@@ -28,6 +28,9 @@ VIDEO_DIR = ROOT / "pitch-deck" / "public" / "videos"
 FRONTEND_URL = "http://localhost:3000"
 
 
+BADGE_FONT = "/usr/share/fonts/rsms-inter-fonts/Inter-Bold.ttf"
+
+
 def _run_ffmpeg(args: list[str]) -> None:
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], check=True)
 
@@ -56,6 +59,14 @@ def _smooth_scroll(page, offsets: list[int]) -> None:
         page.wait_for_timeout(1100)
 
 
+def _speed_badge(spd: float) -> str:
+    """Honest label on every fast-forwarded stretch: the audience must not think the build takes 10 seconds."""
+    return (
+        f",drawtext=fontfile={BADGE_FONT}:text='Vidéo accélérée ×{spd:.0f} pendant le chargement'"
+        ":fontsize=19:fontcolor=white:box=1:boxcolor=0x1F2937@0.9:boxborderw=10:x=74:y=104"
+    )
+
+
 def _edit_accelerated(
     src_webm: pathlib.Path,
     out_mp4: pathlib.Path,
@@ -72,7 +83,9 @@ def _edit_accelerated(
         pts = 1.0 / spd
         lbl = f"v{idx}"
         filters.append(
-            f"[0:v]trim=start={s:.2f}:end={e:.2f},setpts=({pts:.4f})*(PTS-STARTPTS),fps=30,scale=1440:900:flags=lanczos[{lbl}]"
+            f"[0:v]trim=start={s:.2f}:end={e:.2f},setpts=({pts:.4f})*(PTS-STARTPTS),fps=30,scale=1440:900:flags=lanczos"
+            + (_speed_badge(spd) if spd > 1.01 else "")
+            + f"[{lbl}]"
         )
         labels.append(f"[{lbl}]")
 
@@ -242,6 +255,7 @@ def _record_one(
     click_hours_option: bool = False,
     do_chat_edit: str | None = None,
     append_preview_to_demo: bool = False,
+    upload_file: pathlib.Path | None = None,
 ) -> str | None:
     print(f"\n=== RECORDING V2: {dossier_match} ===", flush=True)
     tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="gb_rec2_"))
@@ -278,6 +292,11 @@ def _record_one(
         page.screenshot(path=str(MEDIA_DIR / "studio-home.png"))
         print("  [UI SHOT] studio-home.png", flush=True)
     mark("home_ready")
+
+    if upload_file:
+        # Show the business card going in: the replayed dossier is the research run made from this very card.
+        page.locator("input[type=file][multiple]").first.set_input_files(str(upload_file))
+        page.wait_for_timeout(2500)
 
     page.get_by_text("Rejouer un dossier").first.click()
     page.wait_for_timeout(1000)
@@ -456,6 +475,7 @@ def main() -> None:
             click_hours_option=True,
             do_chat_edit="Ajoute sur l'accueil : Intervention rapide en Balagne et Haute-Corse.",
             append_preview_to_demo=True,
+            upload_file=MEDIA_DIR / "carte-visite-gh.jpg",
         )
         if gh_only:
             cf_url = existing_urls.get("corsica_ferries_url")

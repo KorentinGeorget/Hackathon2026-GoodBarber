@@ -63,7 +63,7 @@ from app.services.osint_provider import (
     list_dossiers,
     normalize_arbitrary_osint_json,
 )
-from app.services.telemetry import TelemetryTracker
+from app.services.telemetry import TelemetryTracker, log_gemini_usage
 from app.services.trust_and_brand_service import (
     compute_completeness,
     detect_contradictions,
@@ -72,6 +72,7 @@ from app.services.trust_and_brand_service import (
 )
 
 settings = get_settings()
+log_gemini_usage()
 
 app = FastAPI(
     title="Atelier GoodBarber API",

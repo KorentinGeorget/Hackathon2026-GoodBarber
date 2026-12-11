@@ -1,14 +1,10 @@
 import { useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Play, Pause, RotateCcw } from "lucide-react";
 import { MAGIC } from "../motion";
-import { MacBookFrame } from "../components/MacBookFrame";
 
-interface Props {
-  step: number; // 0 = Corsica Ferries in persistent Laptop, 1 = Wide side-by-side real previews in motion
-}
-
-export function Slide06DemoSplit({ step }: Props) {
+/** The two real apps side by side: same studio, two very different businesses. */
+export function Slide06DemoSplit() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(true);
 
@@ -36,15 +32,7 @@ export function Slide06DemoSplit({ step }: Props) {
     <div className="relative h-full w-full px-10 py-6 flex flex-col justify-between overflow-hidden">
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-display text-3xl md:text-4xl font-extrabold text-[#1C2A39]">
-          {step === 0 ? (
-            <>
-              Deuxième profil : <span className="text-[#252B6A]">Corsica Ferries</span>.
-            </>
-          ) : (
-            <>
-              Même studio, <span className="text-[#E8505A]">deux apps</span> radicalement différentes.
-            </>
-          )}
+          Même studio, <span className="text-[#E8505A]">deux apps</span> radicalement différentes.
         </h2>
         <div className="flex items-center gap-3">
           <button
@@ -68,55 +56,30 @@ export function Slide06DemoSplit({ step }: Props) {
       </div>
 
       <div className="relative flex-1 flex items-center justify-center py-2">
-        <AnimatePresence mode="popLayout">
-          {step === 0 ? (
-            <motion.div
-              key="cf-laptop"
-              layoutId="hero-device"
-              transition={MAGIC}
-              className="relative w-[min(94vw,calc((100vh-170px)*1.6))]"
-            >
-              <MacBookFrame accentRing="ring-[#252B6A]/50">
-                <video
-                  ref={videoRef}
-                  src="/videos/demo-corsica-ferries.mp4"
-                  poster="/media/posters/demo-corsica-ferries.jpg"
-                  preload="auto"
-                  autoPlay
-                  muted
-                  playsInline
-                  loop
-                  className="block w-full h-auto"
-                />
-              </MacBookFrame>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="compare-previews"
-              layoutId="hero-device"
-              transition={MAGIC}
-              className="w-[min(94vw,calc((100vh-200px)*1.778))] flex flex-col gap-3"
-            >
-              <div className="rounded-3xl overflow-hidden bg-[#141E2B] shadow-2xl">
-                <video
-                  ref={videoRef}
-                  src="/videos/demo-compare-previews.mp4"
-                  poster="/media/posters/demo-compare-previews.jpg"
-                  preload="auto"
-                  autoPlay
-                  muted
-                  playsInline
-                  loop
-                  className="block w-full h-auto"
-                />
-              </div>
-              <div className="mx-auto grid w-[61%] grid-cols-2 gap-6 text-center text-sm font-bold text-[#1C2A39]">
-                <div>GH Maçonnerie · Artisan BTP · #8C2F3F</div>
-                <div>Corsica Ferries · Grande marque · #252B6A &amp; #FFED00</div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={MAGIC}
+          className="w-[min(94vw,calc((100vh-200px)*1.778))] flex flex-col gap-3"
+        >
+          <div className="rounded-3xl overflow-hidden bg-[#141E2B] shadow-2xl">
+            <video
+              ref={videoRef}
+              src="/videos/demo-compare-previews.mp4"
+              poster="/media/posters/demo-compare-previews.jpg"
+              preload="auto"
+              autoPlay
+              muted
+              playsInline
+              loop
+              className="block w-full h-auto"
+            />
+          </div>
+          <div className="mx-auto grid w-[61%] grid-cols-2 gap-6 text-center text-sm font-bold text-[#1C2A39]">
+            <div>GH Maçonnerie · Artisan BTP · #8C2F3F</div>
+            <div>Corsica Ferries · Grande marque · #252B6A &amp; #FFED00</div>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

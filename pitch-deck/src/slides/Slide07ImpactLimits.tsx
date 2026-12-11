@@ -6,9 +6,9 @@ interface Props {
 }
 
 const METRICS = [
-  { value: "2–4 min", label: "par application" },
-  { value: "~0,15 €", label: "0 € en offre gratuite" },
-  { value: "8 profils", label: "du commerce à la mairie" },
+  { value: "≈ 6 min", label: "de la carte de visite à l'app" },
+  { value: "≈ 0,85 $", label: "par app, dont 0,26 $ d'IA" },
+  { value: "1 indice", label: "un nom, un lien ou une photo suffit" },
 ];
 
 const EVOLUTIONS = [
@@ -23,9 +23,9 @@ const EVOLUTIONS = [
     next: "Champs dynamiques et modules à la demande",
   },
   {
-    title: "Open Data Corse",
-    now: "APIs nationales certifiées (100 % des communes)",
-    next: "Agenda, parkings et tourisme data.corsica",
+    title: "IA locale",
+    now: "Gemini 3.5 Flash-Lite via API (≈ 0,26 $ par app)",
+    next: "Modèle ouvert auto-hébergé : données en France, coût IA quasi nul",
   },
   {
     title: "Déploiement & suivi",
