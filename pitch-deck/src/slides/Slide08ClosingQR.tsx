@@ -26,7 +26,7 @@ export function Slide08ClosingQR() {
   }, []);
 
   return (
-    <div className="relative h-full w-full text-white px-14 py-12 flex items-center justify-between gap-10 overflow-hidden">
+    <div className="relative h-full w-full text-white px-14 py-12 flex items-center justify-center gap-24 overflow-hidden">
       <div className="max-w-lg space-y-6">
         <motion.div layoutId="gb-mark" className="inline-block rounded-2xl bg-white px-6 py-3 shadow-2xl">
           <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-8 w-auto" />
