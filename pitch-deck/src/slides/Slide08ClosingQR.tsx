@@ -45,14 +45,14 @@ export function Slide08ClosingQR() {
 
       {/* Right column: 2 real 3D mobile previews + the single app QR */}
       <div className="flex items-center gap-8">
-        <div className="flex items-end justify-center gap-4">
+        <div className="flex items-end justify-center gap-6">
           <motion.div
             initial={{ y: 24, rotate: -5, opacity: 0 }}
             animate={{ y: 0, rotate: -4, opacity: 1 }}
             transition={{ delay: 0.15, duration: 0.5 }}
-            className="w-[150px] rounded-[26px] bg-[#0B1220] p-2 shadow-2xl border border-white/15"
+            className="w-[min(13vw,250px)] rounded-[30px] bg-[#0B1220] p-2 shadow-2xl border border-white/15"
           >
-            <div className="overflow-hidden rounded-[18px] bg-white aspect-[9/18]">
+            <div className="overflow-hidden rounded-[22px] bg-white aspect-[9/18]">
               <img src="/media/preview-gh.png" alt="GH Maçonnerie" className="h-full w-full object-cover object-top" />
             </div>
           </motion.div>
@@ -60,9 +60,9 @@ export function Slide08ClosingQR() {
             initial={{ y: 28, rotate: 5, opacity: 0 }}
             animate={{ y: -10, rotate: 4, opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.5 }}
-            className="w-[156px] rounded-[28px] bg-[#0B1220] p-2 shadow-2xl border border-[#FFED00]/55"
+            className="w-[min(13.5vw,260px)] rounded-[32px] bg-[#0B1220] p-2 shadow-2xl border border-[#FFED00]/55"
           >
-            <div className="overflow-hidden rounded-[20px] bg-white aspect-[9/18]">
+            <div className="overflow-hidden rounded-[24px] bg-white aspect-[9/18]">
               <img src="/media/preview-cf.png" alt="Corsica Ferries" className="h-full w-full object-cover object-top" />
             </div>
           </motion.div>
