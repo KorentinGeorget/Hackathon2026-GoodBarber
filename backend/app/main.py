@@ -904,10 +904,14 @@ async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], mes
     if settings.gemini_architect_model and settings.gemini_architect_model not in state.telemetry.models_used:
         state.telemetry.models_used.append(settings.gemini_architect_model)
 
-    try:
-        state.preview_url, state.preview_expires_at = await fetch_preview(webzine_id)
-    except Exception:
-        pass
+    for attempt in range(3):  # the preview call fails now and then right after a build: no link meant no demo
+        try:
+            state.preview_url, state.preview_expires_at = await fetch_preview(webzine_id)
+        except Exception:  # noqa: BLE001
+            logger.warning("preview link attempt %d failed", attempt + 1, exc_info=True)
+        if state.preview_url:
+            break
+        await asyncio.sleep(3)
     if state.preview_url:
         if rt.shots_job and not rt.shots_job.done():
             rt.shots_job.cancel()  # a newer version of the app replaces the capture in progress
