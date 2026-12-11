@@ -1,0 +1,1497 @@
+{
+  "identity": {
+    "name": "Cappai Croisière",
+    "type": "company",
+    "first_name": null,
+    "last_name": null,
+    "job_title": null,
+    "company": "CAPPAI CROISIERES",
+    "founder": null,
+    "tagline": "Promenades en mer au départ d'Ajaccio",
+    "description": "Compagnie de promenades en mer et excursions maritimes en semi-rigides à taille humaine au départ d'Ajaccio et Porticcio, proposant des découvertes vers la réserve de Scandola, les îles Sanguinaires, Bonifacio et les îles Lavezzi.",
+    "aliases": [
+      "Cappai Croisières",
+      "SARL CAPPAI CROISIERES"
+    ]
+  },
+  "branding": {
+    "logo_url": "https://www.cappaicroisiere.fr/images/logo-header.webp",
+    "favicon_url": "https://www.cappaicroisiere.fr/images/favicon.png",
+    "logo_source": "web",
+    "logo_svg_url": null,
+    "logo_svg": null,
+    "logo_png_url": null,
+    "logo_background_hex": null
+  },
+  "contact": {
+    "address": "Port Tino Rossi, Centre Ville d’Ajaccio, 20000 Ajaccio",
+    "phone": "+33620863426",
+    "email": "contact@cappaicroisiere.fr",
+    "website": "https://www.cappaicroisiere.fr/",
+    "maps_url": null
+  },
+  "hours": [],
+  "services": [
+    {
+      "title": "Promenades et excursions en mer",
+      "description": "Promenades en mer quotidiennes et excursions en bateaux semi-rigides à taille humaine vers les plus beaux sites de Corse (Scandola, Bonifacio, Sanguinaires, Lavezzi)."
+    }
+  ],
+  "reviews": [
+    {
+      "author": null,
+      "rating": 5,
+      "text": "Très belle sortie avec Olivier, qui nous a fait découvrir des lieux incroyables et magnifiques. L'eau turquoise et translucide...",
+      "source": "TripAdvisor",
+      "date": "2025-06-12",
+      "url": "https://fr.tripadvisor.be/Attraction_Review-g187139-d18337669-Reviews-Cappai_croisieres-Corsica.html"
+    }
+  ],
+  "media": {
+    "photos": [
+      {
+        "url": "https://www.cappaicroisiere.fr/images/hero-accueil-1280.webp",
+        "description": "Bateau semi-rigide en mer - Vue de la flotte Cappai Croisière",
+        "kind": "hero",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/2/8107273392_500x300x75.jpg",
+        "description": "Les Iles Sanguinaires",
+        "kind": "portfolio",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/14/6070638417_500x300x75.jpg",
+        "description": "Les Iles Sanguinaires et feu d'artifice",
+        "kind": "portfolio",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/16/4789683073_500x300x75.jpg",
+        "description": "Excursion Golfe d'Ajaccio",
+        "kind": "portfolio",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/3/4407013594_500x300x75.png",
+        "description": "Bonifacio et Les Iles Lavezzi en bateau",
+        "kind": "portfolio",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/4/6494256257_500x300x75.jpg",
+        "description": "Promenade en mer Scandola en bateau",
+        "kind": "portfolio",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      }
+    ],
+    "videos": []
+  },
+  "social": [
+    {
+      "network": "Instagram",
+      "url": "https://www.instagram.com/cappai_croisiere/",
+      "handle": "cappai_croisiere",
+      "found_via": "website"
+    },
+    {
+      "network": "Facebook",
+      "url": "https://www.facebook.com/Cappa%C3%AF-Croisieres-169863033713945",
+      "handle": "Cappaï Croisieres",
+      "found_via": "website"
+    },
+    {
+      "network": "TripAdvisor",
+      "url": "https://www.tripadvisor.fr/Attraction_Review-g187140-d18314960-Reviews-Cappai_croisieres-Ajaccio_Communaute_d_Agglomeration_du_Pays_Ajaccien_Corse_du_S.html",
+      "handle": null,
+      "found_via": "website"
+    },
+    {
+      "network": "YouTube",
+      "url": "https://www.youtube.com/channel/UCIbIWof8MwylgWoaKVxZoTw",
+      "handle": "UCIbIWof8MwylgWoaKVxZoTw",
+      "found_via": "recherche"
+    },
+    {
+      "network": "TikTok",
+      "url": "https://www.tiktok.com/@steyfanii_",
+      "handle": "steyfanii_",
+      "found_via": "recherche"
+    }
+  ],
+  "source_image": null,
+  "brand_guidelines": {
+    "source": "website",
+    "source_url": "https://www.cappaicroisiere.fr/",
+    "method": "rendered_page",
+    "colors": [
+      {
+        "hex": "#FFFFFF",
+        "share": 0.394,
+        "role": "neutral"
+      },
+      {
+        "hex": "#105772",
+        "share": 0.241,
+        "role": "primary"
+      },
+      {
+        "hex": "#555555",
+        "share": 0.165,
+        "role": "neutral"
+      },
+      {
+        "hex": "#1C1C1C",
+        "share": 0.08,
+        "role": "neutral"
+      },
+      {
+        "hex": "#0D3D50",
+        "share": 0.049,
+        "role": "secondary"
+      },
+      {
+        "hex": "#6F6F6F",
+        "share": 0.031,
+        "role": "neutral"
+      },
+      {
+        "hex": "#CDCDCD",
+        "share": 0.023,
+        "role": "neutral"
+      },
+      {
+        "hex": "#000000",
+        "share": 0.016,
+        "role": "neutral"
+      }
+    ],
+    "fonts": [
+      "Roboto",
+      "Libre Caslon Text",
+      "Montserrat"
+    ]
+  },
+  "audience": {
+    "target": [
+      "Grand public",
+      "Familles",
+      "Couples",
+      "Touristes"
+    ],
+    "service_area": [
+      "Ajaccio",
+      "Porticcio",
+      "Corse-du-Sud"
+    ],
+    "languages": [
+      "Français",
+      "Anglais"
+    ],
+    "notes": "Touristes et visiteurs de la Corse désireux de découvrir les sites naturels maritimes remarquables (Îles Sanguinaires, Scandola, Bonifacio, etc.) depuis Ajaccio et Porticcio."
+  },
+  "offers": [
+    {
+      "title": "Excursion 3h Golfe d'Ajaccio",
+      "price": "40 € / pers.",
+      "details": "Évadez-vous le temps d’une demi-journée dans les eaux cristallines du golfe d’Ajaccio (2h).",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    },
+    {
+      "title": "Les Iles Sanguinaires",
+      "price": "50 € / pers.",
+      "details": "Cap sur les Iles Sanguinaires pour un coucher de soleil inoubliable (3h).",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    },
+    {
+      "title": "Les Iles Sanguinaires et feu d'artifice",
+      "price": "65 € / pers.",
+      "details": "Cap sur les Iles Sanguinaires pour un coucher de soleil inoubliable puis assisté au magnifique feu d'artifice depuis la mer (4h15).",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    },
+    {
+      "title": "Promenade en mer Scandola en bateau au départ d'Ajaccio",
+      "price": "110 € / pers.",
+      "details": "Promenade en mer vers la Réserve naturelle de Scandola au départ d'Ajaccio (8h).",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    },
+    {
+      "title": "Bonifacio et Les Lavezzi en bateau",
+      "price": "135 € / pers.",
+      "details": "Un circuit à couper le souffle vers les îles Lavezzi, Bonifacio, Piantarella, etc. (11h).",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    }
+  ],
+  "portfolio": [
+    {
+      "title": "Les Iles Sanguinaires",
+      "description": "Cap sur les Iles Sanguinaires pour un coucher de soleil inoubliable.",
+      "category": "Excursion en mer",
+      "url": "https://www.cappaicroisiere.fr/excursion-les-iles-sanguinaires-2",
+      "image_url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/2/8107273392_500x300x75.jpg"
+    },
+    {
+      "title": "La Réserve Naturelle de Scandola",
+      "description": "Visite de la réserve naturelle de Scandola au départ d'Ajaccio.",
+      "category": "Excursion en mer",
+      "url": "https://www.cappaicroisiere.fr/excursion-la-reserve-naturelle-de-scandola-4",
+      "image_url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/4/6494256257_500x300x75.jpg"
+    },
+    {
+      "title": "Bonifacio et Les Iles Lavezzi en bateau",
+      "description": "Découverte de Bonifacio et des îles Lavezzi en bateau.",
+      "category": "Excursion en mer",
+      "url": "https://www.cappaicroisiere.fr/excursion-bonifacio-les-iles-lavezzi-3",
+      "image_url": "https://www.cappaicroisiere.fr/ag_admin/photo/produit/3/4407013594_500x300x75.png"
+    }
+  ],
+  "news": {
+    "articles": [],
+    "seasonality": [],
+    "events": [],
+    "notes": "Presse locale consultée : corsematin.com, corsenetinfos.corsica, france3-regions.franceinfo.fr, journaldelacorse.corsica."
+  },
+  "visual_style": {
+    "photo_style": "Photos de paysages maritimes, eaux turquoises, bateaux semi-rigides, couchers de soleil aux Sanguinaires",
+    "mood": "Convivial, aventurier, marin, professionnel",
+    "graphic_elements": [],
+    "typography_notes": null
+  },
+  "review_analysis": {
+    "merits": [
+      "Bons guides (mention d'Olivier)",
+      "Découverte de lieux magnifiques et eaux turquoises",
+      "Approche à taille humaine"
+    ],
+    "weaknesses": [],
+    "themes": [
+      "Excursion en mer",
+      "Découverte de la Corse",
+      "Qualité de l'accompagnement"
+    ],
+    "best_quotes": [
+      {
+        "author": "Client Cappai Croisière",
+        "rating": 5,
+        "text": "Très belle sortie avec Olivier, qui nous a fait découvrir des lieux incroyables et magnifiques. L'eau turquoise et translucide...",
+        "source": "TripAdvisor",
+        "date": "2025-06-12",
+        "url": "https://fr.tripadvisor.be/Attraction_Review-g187139-d18337669-Reviews-Cappai_croisieres-Corsica.html"
+      }
+    ],
+    "expected_features": [
+      "Réservation en ligne",
+      "Informations claires sur les circuits"
+    ],
+    "notes": "Avis clients très positifs mais peu nombreux pour l'instant par rapport aux concurrents."
+  },
+  "trust_signals": [
+    {
+      "label": "Seule compagnie à partir du Port Tino Rossi",
+      "kind": "différentiateur",
+      "detail": "Seule compagnie à partir du Port Tino Rossi",
+      "quote": "Nous sommes la seule compagnie à partir du Port Tino Rossi",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    },
+    {
+      "label": "12 passagers à bord",
+      "kind": "chiffre clé",
+      "detail": "Capacité de 12 passagers à bord",
+      "quote": "12 passagers à bord",
+      "source_url": "https://www.cappaicroisiere.fr/"
+    }
+  ],
+  "contact_journey": {
+    "channels": [
+      "téléphone",
+      "e-mail",
+      "formulaire de contact"
+    ],
+    "phones": [
+      "06 20 86 34 26"
+    ],
+    "emails": [
+      "contact@cappaicroisiere.fr"
+    ],
+    "booking_links": [],
+    "forms": [
+      "formulaire (entite_nom, entite_mail, entite_tel, question, message) sur /contact/"
+    ],
+    "cta_texts": [
+      "Réserver",
+      "contact@cappaicroisiere.fr",
+      "Contact",
+      "Nous contacter"
+    ],
+    "response_time_claims": [],
+    "notes": null
+  },
+  "how_it_works": null,
+  "about": {
+    "history": null,
+    "founded_year": null,
+    "mission": "Cappai Croisière vous propose des promenades en mer quotidiennes au départ d’Ajaccio et de Porticcio vers les plus beaux sites de la Corse, tels que la réserve de Scandola, Capo Rosso, Girolata, les Calanches de Piana, Roccapina, Tizzano, Bonifacio, les îles Lavezzi, l’archipel des îles Sanguinaires…",
+    "values": [],
+    "team": [],
+    "source_url": null
+  },
+  "brand_voice": {
+    "tone": [
+      "professionnel",
+      "accueillant",
+      "enthousiaste"
+    ],
+    "address_form": "nous",
+    "style_notes": "Ton professionnel, enthousiaste et touristique. Utilisation du « nous » pour impliquer l'équipage et la compagnie. Présentation claire des circuits avec tarifs et durées.",
+    "taglines": [
+      {
+        "text": "Promenade en mer Ajaccio, une expérience d'exception",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      }
+    ],
+    "signature_phrases": [
+      {
+        "text": "La mer n'est pas seulement un lieu, c'est une expérience.",
+        "source_url": "https://www.cappaicroisiere.fr/"
+      }
+    ]
+  },
+  "social_activity": [
+    {
+      "network": "Instagram",
+      "url": "https://www.instagram.com/cappai_croisiere/",
+      "followers": null,
+      "last_post_date": null,
+      "posting_frequency": null,
+      "content_types": [],
+      "themes": [],
+      "hashtags": [
+        "#corse",
+        "#ajacciotourisme",
+        "#ilesanguinaires",
+        "#corsica",
+        "#croisiere",
+        "#voyageenmer",
+        "#explorecorsica"
+      ],
+      "accessible": false,
+      "notes": "Mur de connexion : le contenu des publications n'est pas lisible ; seules des informations de recherche ont pu être lues."
+    },
+    {
+      "network": "Facebook",
+      "url": "https://www.facebook.com/Cappa%C3%AF-Croisieres-169863033713945",
+      "followers": null,
+      "last_post_date": null,
+      "posting_frequency": null,
+      "content_types": [
+        "photos",
+        "reels"
+      ],
+      "themes": [
+        "Promenade en mer Scandola",
+        "Girolata",
+        "Calanche de Piana et Bonifacio",
+        "Îles Lavezzi"
+      ],
+      "hashtags": [],
+      "accessible": true,
+      "notes": null
+    },
+    {
+      "network": "TripAdvisor",
+      "url": "https://www.tripadvisor.fr/Attraction_Review-g187140-d18314960-Reviews-Cappai_croisieres-Ajaccio_Communaute_d_Agglomeration_du_Pays_Ajaccien_Corse_du_S.html",
+      "followers": null,
+      "last_post_date": null,
+      "posting_frequency": null,
+      "content_types": [],
+      "themes": [],
+      "hashtags": [],
+      "accessible": false,
+      "notes": "Mur de connexion : le contenu des publications n'est pas lisible ; seules des informations de recherche ont pu être lues."
+    },
+    {
+      "network": "YouTube",
+      "url": "https://www.youtube.com/channel/UCIbIWof8MwylgWoaKVxZoTw",
+      "followers": "553 subscribers",
+      "last_post_date": null,
+      "posting_frequency": null,
+      "content_types": [
+        "vidéos",
+        "shorts"
+      ],
+      "themes": [
+        "Cappai Croisière - Ajaccio - Dauphin"
+      ],
+      "hashtags": [],
+      "accessible": true,
+      "notes": null
+    },
+    {
+      "network": "TikTok",
+      "url": "https://www.tiktok.com/@steyfanii_",
+      "followers": "1.8M Likes",
+      "last_post_date": null,
+      "posting_frequency": null,
+      "content_types": [],
+      "themes": [],
+      "hashtags": [
+        "#oritahiti",
+        "#tahitian",
+        "#polynesian"
+      ],
+      "accessible": false,
+      "notes": "Mur de connexion : le contenu des publications n'est pas lisible ; statistiques lues dans la balise de partage. Publications : 113."
+    }
+  ],
+  "presence": {
+    "listings": [
+      {
+        "platform": "Google Maps",
+        "url": "https://maps.google.com/?cid=10400708662650625981&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+        "rating": 5,
+        "rating_count": 1082,
+        "phone_seen": "06 20 86 34 26",
+        "phone_matches": null,
+        "address_matches": null
+      },
+      {
+        "platform": "Tripadvisor",
+        "url": "https://www.tripadvisor.fr/Attraction_Review-g187140-d18314960-Reviews-Cappai_croisieres-Ajaccio_Communaute_d_Agglomeration_du_Pays_Ajaccien_Corse_du_S.html",
+        "rating": null,
+        "rating_count": null,
+        "phone_seen": null,
+        "phone_matches": null,
+        "address_matches": false
+      },
+      {
+        "platform": "PagesJaunes",
+        "url": "https://www.pagesjaunes.fr/siret/85165229700017",
+        "rating": null,
+        "rating_count": null,
+        "phone_seen": "851652297",
+        "phone_matches": false,
+        "address_matches": false
+      }
+    ],
+    "nap_notes": [
+      "Adresse absente ou différente sur Tripadvisor.",
+      "Téléphone différent sur PagesJaunes (851652297) de celui retenu (+33620863426).",
+      "Adresse absente ou différente sur PagesJaunes."
+    ],
+    "not_found_on": [
+      "Yelp",
+      "Trustpilot",
+      "Mappy",
+      "Cylex",
+      "118 712"
+    ]
+  },
+  "languages_clientele": {
+    "site_languages": [
+      "fr"
+    ],
+    "languages_offered": [
+      "Français",
+      "Anglais"
+    ],
+    "clientele": [
+      "particuliers",
+      "touristes"
+    ],
+    "evidence": []
+  },
+  "existing_site": {
+    "url": "https://www.cappaicroisiere.fr/",
+    "reachable": true,
+    "https": true,
+    "response_ms": 254,
+    "page_weight_kb": 27,
+    "mobile_viewport": true,
+    "language": "fr",
+    "cms": null,
+    "analytics": [
+      "Google Analytics",
+      "Google Tag Manager"
+    ],
+    "structured_data": [],
+    "has_sitemap": true,
+    "cookie_banner": false,
+    "copyright_year": 2026,
+    "nav": [
+      "Réserver",
+      "Accueil",
+      "Nos circuits",
+      "Nos bateaux",
+      "Blog",
+      "Contact",
+      "Jet ski",
+      "FR",
+      "EN"
+    ],
+    "pages": [
+      {
+        "url": "https://www.cappaicroisiere.fr/",
+        "title": "Promenade en mer Ajaccio | Cappai Croisiere | Ajaccio et Porticcio",
+        "h1": "Promenade en mer au départ d'Ajaccio",
+        "meta_description": "Promenade en mer Ajaccio avec Cappai Croisière vous propose de découvrir, la Réserve de Scandola en bateau au départ d'Ajaccio et Porticcio, les falaises calcaires de Bonifacio ou les Iles Sanguinaires. ",
+        "words": 513
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/blog/",
+        "title": "Blog Cappai Croisière : idées de sorties en mer en Corse",
+        "h1": "Nos dernières actualités",
+        "meta_description": "Conseils et idées pour préparer votre sortie en mer en Corse : Scandola, Girolata, Bonifacio, îles Lavezzi et Sanguinaires. Le blog de Cappai Croisière.",
+        "words": 248
+      },
+      {
+        "url": "https://www.cappaicroisiere.fr/contact/",
+        "title": "Contact Promenade en mer Ajaccio Porticcio | Sortie en mer | Cappai croisières",
+        "h1": "Contact Promenade en mer Ajaccio et Porticcio",
+        "meta_description": null,
+        "words": 102
+      }
+    ],
+    "images_total": 28,
+    "images_without_alt": 7,
+    "broken_links": [],
+    "strengths": [
+      "Site en HTTPS",
+      "Balise viewport présente (adapté au mobile)"
+    ],
+    "issues": [
+      "Aucune donnée structurée (schema.org)"
+    ],
+    "javascript_rendered": false,
+    "notes": "3 page(s) lue(s) sur le site."
+  },
+  "seo": {
+    "primary_keywords": [
+      "promenade en mer Ajaccio",
+      "excursion en mer Corse-du-Sud",
+      "bateau semi-rigide Ajaccio"
+    ],
+    "local_keywords": [
+      "promenade en mer Ajaccio",
+      "excursion bateau Porticcio",
+      "scandola au départ d'Ajaccio",
+      "îles sanguinaires bateau",
+      "location semi rigide Ajaccio"
+    ],
+    "long_tail": [
+      "promenade en mer réserve de scandola au départ d'Ajaccio",
+      "excursion îles sanguinaires coucher de soleil ajaccio",
+      "bateau bonifacio et îles lavezzi depuis porticcio"
+    ],
+    "questions": [
+      "Où faire une promenade en mer à Ajaccio ?",
+      "Quel est le prix d'une excursion en bateau pour Scandola au départ d'Ajaccio ?",
+      "Comment visiter les îles Sanguinaires depuis Porticcio ?"
+    ],
+    "competitor_keywords": [
+      "promenade en mer ajaccio",
+      "scandola",
+      "bonifacio",
+      "porticcio",
+      "bateau semi rigide",
+      "corsica marittima",
+      "nave va"
+    ],
+    "suggested_title": "Cappai Croisière | Promenades en mer et excursions à Ajaccio",
+    "suggested_meta_description": "Découvrez les plus beaux sites de Corse en promenade en mer avec Cappai Croisière au départ d'Ajaccio et Porticcio. Scandola, Sanguinaires, Bonifacio. Réservez !",
+    "notes": "Les volumes de recherche ne sont pas mesurés dans cette analyse."
+  },
+  "inspiration": {
+    "country": "France",
+    "competition": {
+      "area": "Ajaccio et Porticcio, Corse-du-Sud, France",
+      "criteria": "Classés par proximité géographique et popularité (note x nombre d'avis), les concurrents directs passant avant les services proches.",
+      "competitors": [
+        {
+          "name": "JPS Aventure",
+          "website": "https://www.jps-aventure.com/",
+          "address": "Port Tino Rossi, 20000 Ajaccio",
+          "match": "similar",
+          "services": [
+            "Promenade en mer",
+            "Excursion en semi-rigide",
+            "Location de bateaux",
+            "Randonnée jet ski"
+          ],
+          "positioning": "Acteur majeur des excursions dynamiques en semi-rigide (speed boat) au départ d'Ajaccio et Porticcio",
+          "strengths": [
+            "Flotte moderne de semi-rigides, présence à la fois à Ajaccio et Porticcio, site web très complet avec modules de réservation"
+          ],
+          "weaknesses": [
+            "Tarifs précis non affichés directement sans passer par le tunnel de réservation"
+          ],
+          "price_level": "€€€",
+          "tone": "Aventureux, professionnel, enthousiaste",
+          "site_features": [
+            "Réservation en ligne",
+            "Paiement ANCV",
+            "Formulaire de contact",
+            "Galerie photos",
+            "Multilingue (Fr/En)"
+          ],
+          "standout": [
+            "Propose un large éventail d'activités (jetski, location, promenades) avec une flotte de semi-rigides modernes (12 à 24 personnes)"
+          ],
+          "target_audience": "Touristes, familles et amateurs de sensations et de découvertes maritimes en Corse-du-Sud",
+          "service_area": "Golfe d'Ajaccio, Scandola, Bonifacio",
+          "offers": [
+            {
+              "title": "Promenades en mer en semi-rigide",
+              "price": "Non communiqué",
+              "details": "Excursion en bateau semi-rigide vers Scandola, Girolata, Bonifacio, îles Sanguinaires",
+              "source_url": "https://www.jps-aventure.com/au-depart-de-porticcio/"
+            }
+          ],
+          "portfolio_examples": [],
+          "trust_signals": [
+            "Paiement ANCV accepté en ligne, années d'expérience dans la région"
+          ],
+          "contact_channels": [
+            "Téléphone",
+            "Formulaire en ligne",
+            "Réservation en ligne",
+            "Réseaux sociaux"
+          ],
+          "photo_style": "Photos dynamiques en mer, paysages naturels corses ensoleillés, bateaux en action",
+          "typography_notes": "Typographie sans-serif moderne, lisible sur mobile",
+          "page_title": "Promenade en mer de Porticcio en face d'Ajaccio vers Girolata, Scandola, Porto, Bonifacio",
+          "meta_description": "Nos Promenades en mer au départ de Porticcio en face d'Ajaccio vers Girolata, Scandola, Porto, Bonifacio, les plus beaux paysages...",
+          "keywords_seen": [
+            "promenade en mer ajaccio",
+            "scandola",
+            "bonifacio",
+            "porticcio",
+            "bateau semi rigide"
+          ],
+          "social": [],
+          "sources": [
+            "https://www.jps-aventure.com/au-depart-de-porticcio/"
+          ],
+          "reviews": [
+            {
+              "author": "Marjorie Prt",
+              "rating": 5,
+              "text": "Très bonne sortie avec Thomas pour la réserve de Scandola, Girolata et Piana ! Il a mis une bonne ambiance, sensations garanties, il a été à l’écoute (il s’est arrêté exprès à un endroit où l’on a pied). On a même vu des dauphins et il a pris le temps qu’on les observe quelques minutes. La musique durant la journée était au top ! Je vous recommande vivement de passer par eux.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Ghislain Lousberg",
+              "rating": 5,
+              "text": "Une sortie magique ! Benjamin nous a fait découvrir les îles Sanguinaires dans une ambiance exceptionnelle. Il prend vraiment le temps de profiter du coucher de soleil, sans se presser, ce qui rend le moment encore plus mémorable. Attentif à ses passagers, il contribue à créer une atmosphère unique… et sa playlist est tout simplement parfaite ! 😀 Une expérience que nous recommandons sans hésiter.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Dimitri Ducastelle",
+              "rating": 5,
+              "text": "Top!! Je pensais ça cher et en faite ça les vaut ! 👍 super balade , Brice est super prévenant et accueillant.\nMagnifique panorama, les lagons, les criques et la vitesse sur l’eau - des belles sensations ❤️\nOn a passé sur une super journée Ajaccio- îles lavezzi - le lagon - Bonifacio et les haltes dans les criques au retour🤩👏\nEncore merci a Brice.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Lucas Dusart",
+              "rating": 5,
+              "text": "Retour d’une journée passée avec JPS Aventure pour visiter Bonifacio au départ d'Ajaccio.\nUne journée inoubliable pour mon papa et moi.\nUn super bateau, des paysages magnifiques (Roccapina, îles Lavezzi, Piantarella, Anse de Cala longa...), arrêt apéritif en fin de matinée pour déguster des fromages, de la charcuterie et du vin de la région.\nUn arrêt le midi à Bonifacio pour se balader, flâner et ",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Louna Chvn",
+              "rating": 5,
+              "text": "Superbe journée vers Bonifacio, des spots de baignades incroyables, des petites anecdotes locales très interessantes et un pilote hors paire, merci à Brice pour ta gentillesse et ta bonne humeur.\nEt encore merci à Jean-Pierre pour le dessalage de la morue.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            }
+          ],
+          "rank": 1,
+          "distance_km": 0.3,
+          "rating": 4.7,
+          "rating_count": 248,
+          "popularity_score": 0.706,
+          "proximity_score": 0.976,
+          "rank_score": 0.598,
+          "maps_url": "https://maps.google.com/?cid=15700712648054998083&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+          "colors": [
+            {
+              "hex": "#FFFFFF",
+              "share": 0.622,
+              "role": "neutral"
+            },
+            {
+              "hex": "#6F6F6F",
+              "share": 0.17,
+              "role": "neutral"
+            },
+            {
+              "hex": "#F7EC0F",
+              "share": 0.119,
+              "role": "primary"
+            },
+            {
+              "hex": "#000000",
+              "share": 0.056,
+              "role": "neutral"
+            },
+            {
+              "hex": "#D6D5D5",
+              "share": 0.034,
+              "role": "neutral"
+            }
+          ],
+          "fonts": [
+            "Roboto",
+            "Montserrat"
+          ]
+        },
+        {
+          "name": "Nave Va",
+          "website": "https://www.naveva.com/",
+          "address": "Ajaccio / Porticcio",
+          "match": "similar",
+          "services": [
+            "Promenade en mer",
+            "Excursions maritimes",
+            "Circuits côtiers"
+          ],
+          "positioning": "L'un des pionniers historiques de la promenade en mer en Corse-du-Sud depuis 1998",
+          "strengths": [
+            "Forte notoriété historique, large choix de départs, structure bien établie"
+          ],
+          "weaknesses": [
+            "Utilise des grands bateaux en plus des semi-rigides, ce qui diffère de l'approche intimiste « à taille humaine » de Cappai"
+          ],
+          "price_level": "€€€",
+          "tone": "Institutionnel, rassurant, expert",
+          "site_features": [
+            "Réservation en ligne",
+            "Présentation détaillée des circuits",
+            "FAQ",
+            "Multilingue"
+          ],
+          "standout": [
+            "Ancienneté forte (depuis 1998) et image d'expert incontournable de la région"
+          ],
+          "target_audience": "Grand public, familles, touristes internationaux visitant la Corse-du-Sud",
+          "service_area": "Ajaccio, Porticcio, Porto, Golfe d'Ajaccio",
+          "offers": [
+            {
+              "title": "Circuits en mer au départ d'Ajaccio et Porticcio",
+              "price": "Non communiqué",
+              "details": "Excursions maritimes à la journée ou demi-journée vers Scandola, Piana, Sanguinaires",
+              "source_url": "https://www.naveva.com/"
+            }
+          ],
+          "portfolio_examples": [],
+          "trust_signals": [
+            "Acteur établi depuis 1998, labels de qualité touristique"
+          ],
+          "contact_channels": [
+            "Téléphone",
+            "Formulaire en ligne",
+            "Réservation en ligne"
+          ],
+          "photo_style": "Photographies professionnelles de paysages côtiers, grands navires et semi-rigides",
+          "typography_notes": "Design épuré et moderne type application web (Next.js)",
+          "page_title": "NAVE VA - Expert de la promenade en mer en Corse-du-Sud",
+          "meta_description": "Depuis 1998, NAVE VA vous invite à découvrir la Corse à travers des promenades en mer au départ d’Ajaccio, Porticcio, ou de Porto.",
+          "keywords_seen": [
+            "promenade en mer",
+            "corse-du-sud",
+            "ajaccio",
+            "porticcio",
+            "porto"
+          ],
+          "social": [],
+          "sources": [
+            "https://www.naveva.com/"
+          ],
+          "reviews": [
+            {
+              "author": "Mario P.",
+              "rating": 5,
+              "text": "Je viens de vivre une journée exceptionnelle à Bonifacio avec Naveva et toute l'équipe, le clou du spectacle de mon voyage en Corse ! Je vous conseille l'expérience les yeux fermés et ne manquerait pas d'en parler autour de moi, mention spéciale pour Aurélie et sa bonne humeur qui fait toute la différence, un vrai rayon de soleil made in Corsica ! 🤟☀️🏆\n\nUn grand merci à elle et Naveva, basgi 🫶🐬\n\nM",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Thomas Delestret",
+              "rating": 5,
+              "text": "Merci à tout l'équipage du capitaine Jean Phi, Aurélie, Hugo et Jojo, pour cette magnifique excursion des calanques de Piana et de Girolata. Super ambiance à bord avec DJ Aurélie qui a allumé le feu !\nPaysages exceptionnels à la clé et une escale hors du commun dans le village de Girolata !\nBravo à l'équipage vous êtes top !",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Christophe Gilles",
+              "rating": 5,
+              "text": "Excursion vers Bonifacio ce mercredi 2/9/26.\nPersonnel hyper agréable, avenant et super gentil avec notre gros chien. Timing respecté, explications claires et intéressantes et cerise sur le gâteau, une rencontre avec les dauphins. Nous avons passés une très chouette journée. Merci.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "philippe Trocmé",
+              "rating": 4,
+              "text": "Point de départ de croisière vers Bonifacio et les îles sanguinaires situé sur le port de Porticcio.\nLe personnel de l'agence est de très bon conseil concernant les différentes croisières proposées . Quand au croisière notamment celle vers Bonifacio, elle vaut vraiment le détour, avec une journée de découverte, et un personnel de bord hors pair.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Ludovic Duterte",
+              "rating": 5,
+              "text": "Merci à Marco pour l’excursion autour des îles sanguinaires. C’était magique avec la venue surprise des dauphins 🥰\nD’ailleurs Hugo et Clarisse si vous passez par ici n’hésitez pas à me contacter, j’ai oublié de prendre vos contacts 😅\nEncore merci Marco, à bientôt j’espère.\nLudovic",
+              "source": "Google",
+              "date": null,
+              "url": null
+            }
+          ],
+          "rank": 2,
+          "distance_km": 6.1,
+          "rating": 4.4,
+          "rating_count": 763,
+          "popularity_score": 0.744,
+          "proximity_score": 0.663,
+          "rank_score": 0.49,
+          "maps_url": "https://maps.google.com/?cid=16913764537887669057&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+          "colors": [
+            {
+              "hex": "#FFFFFF",
+              "share": 0.578,
+              "role": "neutral"
+            },
+            {
+              "hex": "#000000",
+              "share": 0.26,
+              "role": "neutral"
+            },
+            {
+              "hex": "#0F1733",
+              "share": 0.162,
+              "role": "primary"
+            }
+          ],
+          "fonts": [
+            "__font2_f41ad7",
+            "__font3_efccb8",
+            "__font1_8d31e8"
+          ]
+        },
+        {
+          "name": "Corsica Marittima",
+          "website": "https://www.corsicamarittima-ajaccio.com/",
+          "address": "Ajaccio / Porticcio",
+          "match": "similar",
+          "services": [
+            "Promenade en mer",
+            "Excursion en semi-rigide",
+            "Coucher de soleil en petit comité"
+          ],
+          "positioning": "Compagnie jeune et dynamique misant sur une flotte entièrement composée de semi-rigides récents",
+          "strengths": [
+            "Sensations, rapidité, confort des embarcations légères et puissantes"
+          ],
+          "weaknesses": [
+            "Peu de détails tarifaires directs sur le site web principal"
+          ],
+          "price_level": "€€€",
+          "tone": "Moderne, dynamique, passionné",
+          "site_features": [
+            "Réservation en ligne",
+            "Présentation de la flotte",
+            "Galerie photos",
+            "Formulaire de contact"
+          ],
+          "standout": [
+            "Flotte 100% semi-rigides de dernière génération, approche similaire en termes de taille de bateaux à Cappai"
+          ],
+          "target_audience": "Amateurs de sensations modérées, familles et petits groupes recherchant du matériel récent",
+          "service_area": "Ajaccio, Porticcio, Sagone, Golfe d'Ajaccio",
+          "offers": [
+            {
+              "title": "Promenades en mer en semi-rigides",
+              "price": "Non communiqué",
+              "details": "Excursions en bateaux semi-rigides dernière génération vers Scandola, Girolata, Lavezzi",
+              "source_url": "https://www.corsicamarittima-ajaccio.com/"
+            }
+          ],
+          "portfolio_examples": [],
+          "trust_signals": [
+            "Partenariats avec des plateformes de réservation reconnues"
+          ],
+          "contact_channels": [
+            "Téléphone",
+            "Email",
+            "Formulaire en ligne",
+            "Réservation en ligne (Manawa)"
+          ],
+          "photo_style": "Vues aériennes de semi-rigides en navigation, eaux turquoise cristallines",
+          "typography_notes": "Design épuré et percutant",
+          "page_title": "Corsica Marittima",
+          "meta_description": "Et si vos plus beaux souvenirs de Corse se créaient au fil de l'eau ? Au départ d'Ajaccio ou de Porticcio, Corsica Marittima vous embarque...",
+          "keywords_seen": [
+            "corsica marittima",
+            "promenade en mer ajaccio",
+            "porticcio",
+            "bateau semi rigide"
+          ],
+          "social": [],
+          "sources": [
+            "https://www.corsicamarittima-ajaccio.com/"
+          ],
+          "reviews": [
+            {
+              "author": "Amélie DAVID",
+              "rating": 5,
+              "text": "Une journée simplement parfaite ! Nous avons découvert grâce à Alex la beauté de la réserve de Scandola, Girolata et des calanques de Piana… le tout clôturé par une rencontre avec des dauphins ! J’ai adoré !",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Laetitia Neau",
+              "rating": 5,
+              "text": "Superbe sortie en compagnie de notre capitaine Marco, qui a géré la navigation du début à la fin.\nUne belle découverte des îles sanguinaires, des réserves de Scandola, Piana, baignade à suivre, arrêt repas à Girolata et nouvelle baignade sur la plage Capo Rosso.\nEt tout cela avec une ambiance musicale au top 👍🏼.\nMerci encore, ne pas hésiter à contacter la compagnie.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Nicolas EDY",
+              "rating": 5,
+              "text": "Magnifique journée bateau avec un super capitaine, Tom ! Des explications super interessantes et claires.\n\nVisite de la réserve de Scandola et des calanques de Piana, c’était génial avec la pause midi à Girolata.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Damien ARNAUD",
+              "rating": 4,
+              "text": "Nous avons choisi la formule deux heures en semi rigide avec découverte des îles sanguinaires.\nTout était parfait! la vitesse de croisière était top et nous a vraiment plus. Les explications faites par le «capitaine» ont été très intéressantes.\nNous avons également fait une halte baignade (prévue) à côté des îles\nLe seul bémol est que nous avions choisi le format 2 heures et que nous sommes arrivé",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Emilie H",
+              "rating": 5,
+              "text": "Incroyable journée directions la reserve de Scandola, les calanques de Piana avec Tom notre capitaine. Il nous a guidé avec une merveilleuse ambiance au travers de somptueux paysages et nous a permis de nous baigner dans des spots sublimes. Nous conseillons cette sortie à tout le monde passant dans le coin !",
+              "source": "Google",
+              "date": null,
+              "url": null
+            }
+          ],
+          "rank": 3,
+          "distance_km": 6.1,
+          "rating": 4.8,
+          "rating_count": 114,
+          "popularity_score": 0.633,
+          "proximity_score": 0.663,
+          "rank_score": 0.455,
+          "maps_url": "https://maps.google.com/?cid=14971500987782184743&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+          "colors": [
+            {
+              "hex": "#FFFFFF",
+              "share": 0.516,
+              "role": "neutral"
+            },
+            {
+              "hex": "#000000",
+              "share": 0.322,
+              "role": "neutral"
+            },
+            {
+              "hex": "#C62417",
+              "share": 0.162,
+              "role": "primary"
+            }
+          ],
+          "fonts": [
+            "__font2_f41ad7",
+            "__font3_efccb8",
+            "__font1_8d31e8"
+          ]
+        }
+      ],
+      "insights": {
+        "summary": "Concurrence dynamique et bien implantée (JPS Aventure, Nave Va, Corsica Marittima) proposant de nombreuses excursions maritimes en Corse-du-Sud avec une forte présence digitale.",
+        "common_services": [
+          "Promenade en mer (3/3)",
+          "Excursion en semi-rigide (2/3)"
+        ],
+        "services_missing_for_client": [
+          "Excursion en semi-rigide (2 entreprises)"
+        ],
+        "typical_site_sections": [
+          "Réservation en ligne",
+          "Nos excursions",
+          "La flotte",
+          "Contact / FAQ"
+        ],
+        "tone_of_voice": "Dynamique, enthousiaste, axé sur l'expérience client et les sensations",
+        "price_positioning": "Variable selon la durée et le type de bateau (semi-rigide ou catamaran)",
+        "design_trends": [
+          "Design épuré axé sur le tourisme maritime",
+          "Mise en avant visuelle des excursions"
+        ],
+        "photo_style_trends": [
+          "Photos de paysages paradisiaques",
+          "Bateaux en action",
+          "Baignades dans les criques"
+        ],
+        "differentiators": [
+          "Flottes modernes ou catamarans haut de gamme chez certains concurrents, volume d'avis important"
+        ],
+        "gaps_opportunities": [
+          "Intégration systématique de la réservation en ligne et de services additionnels (animations, apéritifs)"
+        ],
+        "recommendations": [
+          "Renforcer la présence numérique pour rivaliser avec les acteurs majeurs de la zone"
+        ],
+        "color_trends": [
+          {
+            "family": "jaune",
+            "typical_hex": "#F7EC0F",
+            "used_by": 1,
+            "out_of": 3
+          },
+          {
+            "family": "bleu",
+            "typical_hex": "#0F1733",
+            "used_by": 1,
+            "out_of": 3
+          },
+          {
+            "family": "rouge",
+            "typical_hex": "#C62417",
+            "used_by": 1,
+            "out_of": 3
+          }
+        ],
+        "font_trends": [
+          "__font1_8d31e8 (2/3)",
+          "__font2_f41ad7 (2/3)",
+          "__font3_efccb8 (2/3)"
+        ],
+        "client_color_position": "La couleur principale du client (turquoise) n'est utilisée par aucune des entreprises analysées (la plus courante : jaune, 1/3) : forte différenciation, à assumer ou à rapprocher des codes du secteur."
+      }
+    },
+    "best_in_sector": {
+      "criteria": "Entreprises de référence du secteur (réputation, notes, qualité du site et de la communication).",
+      "companies": [
+        {
+          "name": "Voglia di Mare",
+          "website": "https://www.vogliadimare.fr/",
+          "address": "Port Charles Ornano, Port de l'Amirauté, 20090 Ajaccio, France",
+          "match": "similar",
+          "services": [
+            "Mini-croisières en catamaran",
+            "Sorties journée avec baignade",
+            "Balades au coucher du soleil",
+            "Privatisation sur mesure",
+            "Événements professionnels (incentive)"
+          ],
+          "positioning": "L'alternative haut de gamme axée sur le confort absolu, la détente et l'art de vivre en mer à bord de grands catamarans",
+          "strengths": [
+            "Expérience de navigation confortable (catamaran vs semi-rigide pour une autre cible)",
+            "Offre événementielle et de privatisation très professionnelle",
+            "Politique claire pour les départs combinés Ajaccio / Porticcio"
+          ],
+          "weaknesses": [],
+          "price_level": "€€€",
+          "tone": "Élégant, inspirant, invitant à l'évasion et chaleureux",
+          "site_features": [
+            "Moteur de réservation en ligne intuitif",
+            "Section dédiée aux privatisations et événements pro",
+            "FAQ pratique avec informations sur les départs de Porticcio",
+            "Formulaire de demande de devis sur mesure",
+            "Carte cadeaux en ligne"
+          ],
+          "standout": [
+            "Positionnement axé sur le bien-être, le confort et le service premium (espaces de pont spacieux, formule détente)",
+            "Valorisation forte des cartes cadeaux pour stimuler les ventes en amont",
+            "Page dédiée aux événements professionnels (incentives et séminaires) très bien structurée"
+          ],
+          "target_audience": "Clients en quête de confort, couples, familles et entreprises pour des séminaires ou événements d'exception",
+          "service_area": "Golfe d'Ajaccio, Porticcio, Îles Sanguinaires",
+          "offers": [
+            {
+              "title": "Sortie Journée Catamaran",
+              "price": "Non communiqué",
+              "details": "Journée complète de détente, baignade et repas à bord en catamaran",
+              "source_url": null
+            },
+            {
+              "title": "Balade Coucher de Soleil",
+              "price": "Non communiqué",
+              "details": "Découverte de l'archipel des Sanguinaires au coucher du soleil avec dégustation",
+              "source_url": null
+            },
+            {
+              "title": "Privatisation & Événementiel",
+              "price": "Non communiqué",
+              "details": "Location privative du catamaran pour événements et mariages",
+              "source_url": null
+            }
+          ],
+          "portfolio_examples": [],
+          "trust_signals": [
+            "Expertise reconnue en privatisation et événements professionnels",
+            "Avis vérifiés excellents"
+          ],
+          "contact_channels": [
+            "Téléphone",
+            "Email",
+            "Formulaire de contact et de réservation"
+          ],
+          "photo_style": "Photographies lifestyle chaleureuses, ambiance détente, baignade dans des eaux translucides et couchers de soleil dorés",
+          "typography_notes": "Typographie scandinave épurée et élégante, mise en page aérée",
+          "page_title": "Sorties en mer d'Ajaccio et de Porticcio et mini-croisières en Corse",
+          "meta_description": null,
+          "keywords_seen": [
+            "Sortie en mer Ajaccio",
+            "Catamaran Corse",
+            "Voglia di Mare",
+            "Excursion golfe d'Ajaccio"
+          ],
+          "social": [],
+          "sources": [
+            "https://www.vogliadimare.fr/"
+          ],
+          "reviews": [
+            {
+              "author": "Jannick Brenet",
+              "rating": 5,
+              "text": "Nous avons passé une agréable journée sur le bateau étoile Méditerranée. On a pu voir plein de poisson grâce au kit de snorkeling preté sur le bateau. On recommande cette activité fort sympathique ! Le capitaine et la matelote très sympa aussi, de bonne discussion.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Airka",
+              "rating": 4,
+              "text": "Cette sortie au coucher du soleil offre des vues panoramiques magnifiques sur Ajaccio et un panorama grandiose sur les îles Sanguinaires baignées de lumière. L'ambiance à bord est chaleureuse et détendue, portée par un équipage sympathique et attentionné. C'est le moment idéal pour admirer le paysage dans un cadre privilégié et convivial.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Les Porsche De La Savoie",
+              "rating": 5,
+              "text": "Au nom du Club Les Porsche de la Savoie, nous tenons à remercier chaleureusement toute l’équipe du catamaran pour cette magnifique soirée passée en votre compagnie.\n\nPour la troisième année consécutive, nous avons choisi de partager avec nos adhérents ce moment privilégié, et une fois encore, nous n’avons pas été déçus. Votre accueil, votre professionnalisme et votre bonne humeur contribuent chaqu",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Mildred Peigne",
+              "rating": 5,
+              "text": "Nous avons passé un moment agréable. Je recommande cette expérience si vous souhaitez admirer le coucher de soleil en catamaran. Elle dure deux heures, et il est possible de commander une planche apéritive à 35 €.",
+              "source": "Google",
+              "date": null,
+              "url": null
+            },
+            {
+              "author": "Ashley Benyahia",
+              "rating": 5,
+              "text": "Très belle expérience pour cette journée en compagnie d’un super équipage pour nous raconter de nombreuses histoires sur la région. Très beaux spots pour la baignade et bons cocktails dispos au bar ! Nous en garderons un très bon souvenir, merci !",
+              "source": "Google",
+              "date": null,
+              "url": null
+            }
+          ],
+          "rank": 1,
+          "distance_km": 1,
+          "rating": 4.8,
+          "rating_count": 215,
+          "popularity_score": 0.717,
+          "proximity_score": 0.923,
+          "rank_score": 0.581,
+          "maps_url": "https://maps.google.com/?cid=11426890598479504269&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+          "colors": [
+            {
+              "hex": "#FFFFFF",
+              "share": 0.538,
+              "role": "neutral"
+            },
+            {
+              "hex": "#1A1A1A",
+              "share": 0.266,
+              "role": "neutral"
+            },
+            {
+              "hex": "#696969",
+              "share": 0.152,
+              "role": "neutral"
+            },
+            {
+              "hex": "#F90908",
+              "share": 0.044,
+              "role": "primary"
+            }
+          ],
+          "fonts": [
+            "Roboto",
+            "Cormorant Garamond"
+          ]
+        },
+        {
+          "name": "Nave Va Promenades en Mer",
+          "website": "https://www.naveva.com/",
+          "address": "1 Passage Poggiolo, 20000 Ajaccio, France",
+          "match": "similar",
+          "services": [
+            "Promenades en mer",
+            "Navettes maritimes régulières",
+            "Excursions vers Scandola",
+            "Balades aux îles Sanguinaires",
+            "Privatisation de navires"
+          ],
+          "positioning": "La référence historique de la promenade en mer en Corse, combinant excursions grand public et navettes régulières",
+          "strengths": [
+            "Notoriété historique très forte sur le golfe d'Ajaccio",
+            "Offre diversifiée incluant la navette inter-rives et la privatisation",
+            "Présence de kiosques physiques de vente à Ajaccio et Porticcio"
+          ],
+          "weaknesses": [],
+          "price_level": "€€",
+          "tone": "Institutions, rassurant, professionnel et accueillant",
+          "site_features": [
+            "Réservation en ligne",
+            "Programme hebdomadaire détaillé",
+            "Espace FAQ complet",
+            "Section dédiée aux groupes et privatisations",
+            "Formulaire de contact"
+          ],
+          "standout": [
+            "Mise en avant de l'ancienneté et de l'expertise (« Depuis 1998 ») comme premier gage de confiance",
+            "Présentation d'un programme hebdomadaire clair pour faciliter le choix des vacanciers",
+            "Rubrique FAQ très bien pensée pour répondre à toutes les questions pratiques (météo, embarquement, enfants)"
+          ],
+          "target_audience": "Large public, familles, groupes, comités d'entreprise et touristes séjournant dans le golfe d'Ajaccio",
+          "service_area": "Corse-du-Sud (Ajaccio, Porticcio, Porto)",
+          "offers": [
+            {
+              "title": "Excursion Scandola & Girolata",
+              "price": "Non communiqué",
+              "details": "Visite complète de la réserve naturelle de Scandola et du golfe de Porto",
+              "source_url": null
+            },
+            {
+              "title": "Balade Îles Sanguinaires",
+              "price": "Non communiqué",
+              "details": "Découverte rapide de l'archipel des Sanguinaires et de sa tour génoise",
+              "source_url": null
+            },
+            {
+              "title": "Navette maritime Ajaccio-Porticcio",
+              "price": "Non communiqué",
+              "details": "Navette maritime régulière entre Ajaccio et Porticcio",
+              "source_url": null
+            }
+          ],
+          "portfolio_examples": [],
+          "trust_signals": [
+            "Acteur historique depuis 1998",
+            "Avis clients très nombreux et positifs"
+          ],
+          "contact_channels": [
+            "Téléphone",
+            "Email",
+            "Formulaire de réservation en ligne"
+          ],
+          "photo_style": "Visuels grands formats en plein écran, superbes panoramas maritimes et plans larges des navires en mer",
+          "typography_notes": "Police moderne à empattements discrets, contrastée et élégante",
+          "page_title": "NAVE VA - Expert de la promenade en mer en Corse-du-Sud",
+          "meta_description": null,
+          "keywords_seen": [
+            "Promenade en mer Corse",
+            "Nave Va Ajaccio",
+            "Excursion Scandola Porticcio",
+            "Îles Sanguinaires"
+          ],
+          "social": [],
+          "sources": [
+            "https://www.naveva.com/"
+          ],
+          "reviews": [],
+          "rank": 2,
+          "distance_km": null,
+          "rating": null,
+          "rating_count": null,
+          "popularity_score": null,
+          "proximity_score": null,
+          "rank_score": 0.213,
+          "maps_url": null,
+          "colors": [
+            {
+              "hex": "#FFFFFF",
+              "share": 0.568,
+              "role": "neutral"
+            },
+            {
+              "hex": "#000000",
+              "share": 0.259,
+              "role": "neutral"
+            },
+            {
+              "hex": "#0F1733",
+              "share": 0.173,
+              "role": "primary"
+            }
+          ],
+          "fonts": [
+            "__font2_f41ad7",
+            "__font3_efccb8",
+            "__font1_8d31e8"
+          ]
+        }
+      ],
+      "insights": {
+        "summary": "Acteur à taille humaine proposant des excursions en semi-rigide au départ d'Ajaccio et de Porticcio vers les joyaux de la Corse-du-Sud.",
+        "common_services": [
+          "Promenades en mer",
+          "Excursions vers Scandola et les Îles Sanguinaires",
+          "Sorties coucher de soleil"
+        ],
+        "services_missing_for_client": [],
+        "typical_site_sections": [
+          "Accueil",
+          "Excursions / Tarifs",
+          "Contact",
+          "À propos"
+        ],
+        "tone_of_voice": "Chaleureux, professionnel, invitant à l'évasion",
+        "price_positioning": "Accessible et cohérent avec le marché local des excursions en semi-rigide",
+        "design_trends": [
+          "Galeries photos",
+          "Présentation détaillée des circuits"
+        ],
+        "photo_style_trends": [
+          "Eaux turquoises",
+          "Paysages maritimes et côtiers corses",
+          "Couchers de soleil"
+        ],
+        "differentiators": [
+          "Approche à taille humaine pour les excursions en semi-rigide au départ d'Ajaccio et Porticcio"
+        ],
+        "gaps_opportunities": [
+          "Ajout d'un système de réservation en ligne et d'une section FAQ pour fluidifier le parcours client, à l'instar des concurrents principaux"
+        ],
+        "recommendations": [
+          "Développer les outils digitaux (réservation en ligne, paiement sécurisé, FAQ)",
+          "Encourager les clients à laisser des avis pour accroître la notoriété en ligne face aux acteurs historiques"
+        ],
+        "color_trends": [
+          {
+            "family": "rouge",
+            "typical_hex": "#F90908",
+            "used_by": 1,
+            "out_of": 2
+          },
+          {
+            "family": "bleu",
+            "typical_hex": "#0F1733",
+            "used_by": 1,
+            "out_of": 2
+          }
+        ],
+        "font_trends": [
+          "Roboto (1/2)",
+          "Cormorant Garamond (1/2)",
+          "__font1_8d31e8 (1/2)",
+          "__font2_f41ad7 (1/2)",
+          "__font3_efccb8 (1/2)"
+        ],
+        "client_color_position": "La couleur principale du client (turquoise) n'est utilisée par aucune des entreprises analysées (la plus courante : rouge, 1/2) : forte différenciation, à assumer ou à rapprocher des codes du secteur."
+      }
+    },
+    "advantages": {
+      "unique_services": [],
+      "better_than_competitors": [
+        {
+          "topic": "Qualité des guides et découverte des lieux",
+          "evidence": "Olivier, qui nous a fait découvrir des lieux incroyables et magnifiques. L'eau turquoise et translucide... (Cappai Croisière)",
+          "sources": [
+            "TripAdvisor"
+          ]
+        }
+      ],
+      "competitors_stronger": [
+        {
+          "topic": "Visibilité en ligne et volume d'avis",
+          "evidence": "Les concurrents (JPS Aventure, Nave Va, Corsica Marittima) ont un volume d'avis beaucoup plus élevé et affichent de nombreuses fonctionnalités sur leur site (réservation en ligne, FAQ, etc.).",
+          "sources": [
+            "JPS Aventure",
+            "Nave Va",
+            "Corsica Marittima"
+          ]
+        }
+      ],
+      "to_highlight": [
+        "Taille humaine",
+        "Promenades en mer et excursions en semi-rigides",
+        "Départ d'Ajaccio et Porticcio",
+        "Lieux emblématiques (Scandola, Îles Sanguinaires, Bonifacio, Îles Lavezzi)"
+      ]
+    },
+    "expected_features": [
+      {
+        "feature": "Réservation en ligne et billetterie",
+        "why": "Permet aux clients de réserver directement et sécurise les ventes, standard du marché.",
+        "evidence": [
+          "JPS Aventure, Nave Va, Corsica Marittima, Voglia di Mare proposent tous la réservation en ligne"
+        ],
+        "priority": "essentiel"
+      },
+      {
+        "feature": "Foire Aux Questions (FAQ)",
+        "why": "Informe les visiteurs sur les modalités des excursions (départs, équipement, météo).",
+        "evidence": [
+          "Présent chez les principaux concurrents pour répondre aux interrogations des touristes"
+        ],
+        "priority": "utile"
+      },
+      {
+        "feature": "Galerie photos / vidéos des excursions",
+        "why": "Permet de valoriser la beauté des paysages et de donner envie de réserver.",
+        "evidence": [
+          "JPS Aventure, Corsica Marittima"
+        ],
+        "priority": "utile"
+      },
+      {
+        "feature": "Paiement par Chèques Vacances (ANCV)",
+        "why": "Facilite le paiement pour une partie importante de la clientèle familiale française.",
+        "evidence": [
+          "JPS Aventure"
+        ],
+        "priority": "utile"
+      }
+    ],
+    "notes": "Recherche de la concurrence directe et similaire pour Cappai Croisière à Ajaccio et Porticcio. Phase d'inspiration réalisée pour Cappai Croisière. L'analyse des concurrents de référence dans le golfe d'Ajaccio et Porticcio (Imperial Croisière, Nave Va, Voglia di Mare) met en lumière l'importance d'un site web doté d'un système de réservation en ligne fluide, de pages de destinations claires (Scandola, Sanguinaires, Bonifacio) et d'une mise en avant de la flotte de semi-rigides à taille humaine."
+  },
+  "meta": {
+    "confidence": 0.95,
+    "conflicts": [],
+    "sources": [
+      "https://www.cappaicroisiere.fr/",
+      "https://www.cappaicroisiere.fr/contact/",
+      "https://www.societe.com/societe/cappai-croisieres-824144653.html",
+      "https://fr.tripadvisor.ca/Attraction_Review-g187140-d18314960-Reviews-Cappai_croisieres-Ajaccio_Communaute_d_Agglomeration_du_Pays_Ajaccien_Corse_du_S.html"
+    ],
+    "notes": "Compagnie d'excursions en mer basée au Port Tino Rossi à Ajaccio, proposant également des départs depuis Porticcio."
+  }
+}

@@ -49,3 +49,12 @@ osint/.venv/
 osint/.env
 osint/backend/uploads/*
 !osint/backend/uploads/.gitkeep
+
+# Pitch-deck build & raw trailer audio/renders (never commit licensed raw audio)
+pitch-deck/dist/
+scripts/trailer/audio/music/*.mp3
+scripts/trailer/audio/sfx/*.wav
+scripts/trailer/trailer_silent.mp4
+scripts/trailer/soundtrack.wav
+scripts/trailer/out/
+out/

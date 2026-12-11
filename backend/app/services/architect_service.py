@@ -28,52 +28,6 @@ from app.services.trust_and_brand_service import (
 
 def _build_custom_code_html(bundle: OsintBundle, sector: SectorType, primary_hex: str) -> tuple[str, str]:
     """Generate a clean, self-contained interactive Custom Code Section HTML widget."""
-    if sector == "restaurant":
-        title = "Ardoise Pêche du Jour & Table Express"
-        html = f"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-  body{{margin:0;font-family:Inter,system-ui,sans-serif;background:#F5F7F8;color:#1C2A39;padding:14px}}
-  .card{{background:#fff;border:1px solid #E9F0F6;border-radius:14px;padding:14px;margin-bottom:10px}}
-  .badge{{display:inline-block;background:#EAF4FB;color:{primary_hex};font-weight:700;font-size:11px;padding:3px 8px;border-radius:99px}}
-  h3{{margin:6px 0 4px;font-size:15px}} p{{margin:0;font-size:12px;color:#59677E}}
-  .row{{display:flex;justify-content:space-between;align-items:center;margin-top:10px}}
-  button{{background:{primary_hex};color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:600;font-size:12px;cursor:pointer}}
-  .ok{{margin-top:8px;font-size:12px;color:#009872;font-weight:600;display:none}}
-</style></head><body>
-  <div class="card">
-    <span class="badge">Arrivage Port Tino Rossi · Hors-ligne OK</span>
-    <h3>Pêche du matin — {bundle.business_name}</h3>
-    <p>Loup sauvage du golfe, linguine à la langouste & fiadone au brocciu AOP.</p>
-    <div class="row"><strong>Terrasse : 4 tables libres</strong><button onclick="document.getElementById('msg').style.display='block'">Réserver 19h30</button></div>
-    <div id="msg" class="ok">Demande pré-remplie (sans commission plateforme).</div>
-  </div>
-</body></html>"""
-        return title, html
-
-    if sector == "artisan_commerce":
-        title = "Compteur Fournées & Précommande Express"
-        html = f"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-  body{{margin:0;font-family:Inter,system-ui,sans-serif;background:#FAF7F2;color:#1C2A39;padding:14px}}
-  .card{{background:#fff;border:1px solid #E9F0F6;border-radius:14px;padding:14px}}
-  .badge{{display:inline-block;background:#EAF4FB;color:{primary_hex};font-weight:700;font-size:11px;padding:3px 8px;border-radius:99px}}
-  h3{{margin:6px 0 4px;font-size:15px}} p{{margin:0;font-size:12px;color:#59677E}}
-  .row{{display:flex;justify-content:space-between;align-items:center;margin-top:10px}}
-  button{{background:{primary_hex};color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:600;font-size:12px;cursor:pointer}}
-  .ok{{margin-top:8px;font-size:12px;color:#009872;font-weight:600;display:none}}
-</style></head><body>
-  <div class="card">
-    <span class="badge">Prochaine fournée · 11h15</span>
-    <h3>Migliacci & Canistrelli — {bundle.business_name}</h3>
-    <p>Réservez votre sachet avant rupture — retrait express Place Paoli.</p>
-    <div class="row"><strong>Formule Étudiant / GR20 : 6,50 €</strong><button onclick="document.getElementById('msg').style.display='block'">Précommander</button></div>
-    <div id="msg" class="ok">Panier réservé pour le retrait de 11h30.</div>
-  </div>
-</body></html>"""
-        return title, html
-
     title = f"Module Interactif — {bundle.business_name}"
     html = f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -96,196 +50,8 @@ def _build_sections_for_sector(bundle: OsintBundle, sector: SectorType) -> list[
     hours = next((f.value for f in bundle.facts if f.field == "opening_hours"), "Horaires à confirmer")
     phone = next((f.value for f in bundle.facts if f.field == "phone"), "Contact direct dans l'app")
 
-    if sector == "restaurant":
-        return [
-            AppSection(
-                id="sec_menu",
-                goodbarber_type="articles",
-                title="La Carte & Pêche du Jour",
-                icon="utensils",
-                origin="collected",
-                rationale="Les avis clients signalent un réseau 4G faible en salle voûtée : carte mise en cache hors-ligne.",
-                offline_capable=True,
-                season_priority="both",
-                items=[
-                    AppSectionItem(
-                        id="item_1",
-                        title="Linguine à la langouste du golfe",
-                        subtitle="Pêche locale du matin, tomates confites & basilic",
-                        meta="34 €",
-                        badge="Signature",
-                        origin="collected",
-                    ),
-                    AppSectionItem(
-                        id="item_2",
-                        title="Loup grillé au fenouil sauvage",
-                        subtitle="Cuisson minute, légumes de saison",
-                        meta="28 €",
-                        badge="Pêche du jour",
-                        origin="collected",
-                    ),
-                    AppSectionItem(
-                        id="item_3",
-                        title="Fiadone au Brocciu AOP",
-                        subtitle="Recette traditionnelle au zeste de citron corse",
-                        meta="9 €",
-                        badge="AOP Corse",
-                        origin="collected",
-                    ),
-                ],
-            ),
-            AppSection(
-                id="sec_booking",
-                goodbarber_type="form",
-                title="Réserver une Table",
-                icon="calendar",
-                origin="generated",
-                rationale="Réduit la dépendance aux commissions tierces et répond à la saturation terrasse d'août.",
-                offline_capable=False,
-                season_priority="high",
-                items=[
-                    AppSectionItem(
-                        id="item_b1",
-                        title="Terrasse Port Tino Rossi",
-                        subtitle="Confirmation directe sans commission",
-                        meta="Déjeuner & Dîner",
-                        badge="Direct",
-                        origin="generated",
-                    )
-                ],
-            ),
-            AppSection(
-                id="sec_loyalty",
-                goodbarber_type="loyalty",
-                title="Club Locaux & Vins Corses",
-                icon="award",
-                origin="generated",
-                rationale="Fidélise la clientèle ajaccienne en basse saison (Nov–Avr).",
-                offline_capable=True,
-                season_priority="low",
-                items=[
-                    AppSectionItem(
-                        id="item_l1",
-                        title="1 verre de Vin d'Ajaccio AOP offert",
-                        subtitle="Dès la 4e visite enregistrée sur l'application",
-                        meta="Hors saison",
-                        badge="Fidélité",
-                        origin="generated",
-                    )
-                ],
-            ),
-            AppSection(
-                id="sec_map",
-                goodbarber_type="map",
-                title="Accès Port & Horaires",
-                icon="map-pin",
-                origin="collected",
-                rationale="Clarifie les horaires validés et guide les croisiéristes depuis le quai.",
-                offline_capable=True,
-                season_priority="both",
-                items=[
-                    AppSectionItem(
-                        id="item_m1",
-                        title=address,
-                        subtitle=hours,
-                        meta=phone,
-                        badge="Vérifié",
-                        origin="collected",
-                    )
-                ],
-            ),
-        ]
-
-    if sector == "artisan_commerce":
-        return [
-            AppSection(
-                id="sec_fournees",
-                goodbarber_type="articles",
-                title="Fournées & Spécialités",
-                icon="croissant",
-                origin="collected",
-                rationale="Répond directement aux avis clients qui demandent l'heure des prochaines fournées.",
-                offline_capable=True,
-                season_priority="both",
-                items=[
-                    AppSectionItem(
-                        id="item_f1",
-                        title="Migliacci chauds au fromage frais",
-                        subtitle="Fournées à 08h00 et 11h15 — stock limité",
-                        meta="3,20 €",
-                        badge="Best-seller",
-                        origin="collected",
-                    ),
-                    AppSectionItem(
-                        id="item_f2",
-                        title="Canistrelli à la farine de châtaigne AOP",
-                        subtitle="Sachet artisanal 250g, idéal randonnée",
-                        meta="5,50 €",
-                        badge="AOP Corse",
-                        origin="collected",
-                    ),
-                    AppSectionItem(
-                        id="item_f3",
-                        title="Pain au levain cuit au feu de bois",
-                        subtitle="Farine locale, conservation longue",
-                        meta="4,00 €",
-                        badge="Artisanal",
-                        origin="collected",
-                    ),
-                ],
-            ),
-            AppSection(
-                id="sec_click_collect",
-                goodbarber_type="form",
-                title="Précommande Étudiants & GR20",
-                icon="shopping-bag",
-                origin="generated",
-                rationale="Exploite l'Open Data Corsica : 5 200 étudiants à Corte + départs matinaux Restonica.",
-                offline_capable=False,
-                season_priority="both",
-                items=[
-                    AppSectionItem(
-                        id="item_c1",
-                        title="Formule Midi Université de Corse",
-                        subtitle="Sandwich corse + canistrelli + boisson, prêt en 2 min",
-                        meta="6,50 €",
-                        badge="Campus",
-                        origin="generated",
-                    ),
-                    AppSectionItem(
-                        id="item_c2",
-                        title="Panier Randonneur Restonica",
-                        subtitle="Retrait dès 06h30 avant départ sentier",
-                        meta="9,90 €",
-                        badge="Été / GR20",
-                        origin="generated",
-                    ),
-                ],
-            ),
-            AppSection(
-                id="sec_map",
-                goodbarber_type="map",
-                title="Place Paoli & Horaires",
-                icon="map-pin",
-                origin="collected",
-                rationale="Localisation hors-ligne indispensable en centre historique et vallée de la Restonica.",
-                offline_capable=True,
-                season_priority="both",
-                items=[
-                    AppSectionItem(
-                        id="item_m1",
-                        title=address,
-                        subtitle=hours,
-                        meta=phone,
-                        badge="INSEE",
-                        origin="collected",
-                    )
-                ],
-            ),
-        ]
-
     # OSINT-driven dynamic sections when real services, articles, or photos were collected
-    if bundle.services_detail or bundle.scraped_articles or bundle.media_photos:
+    if bundle.services_detail or bundle.portfolio_items or bundle.scraped_articles or bundle.media_photos:
         dyn_sections: list[AppSection] = []
         primary_items: list[AppSectionItem] = []
         for idx, svc in enumerate(bundle.services_detail[:6], start=1):
@@ -295,6 +61,17 @@ def _build_sections_for_sector(bundle: OsintBundle, sector: SectorType) -> list[
                     title=svc.title[:80],
                     subtitle=(svc.description or f"Proposé par {bundle.business_name}")[:120],
                     meta=svc.price,
+                    badge="Collecté",
+                    origin="collected",
+                )
+            )
+        for idx, item in enumerate(bundle.portfolio_items[: max(0, 6 - len(primary_items))], start=1):
+            primary_items.append(
+                AppSectionItem(
+                    id=f"item_pf_{idx}",
+                    title=item.title[:80],
+                    subtitle=(item.description or item.category or f"Par {bundle.business_name}")[:120],
+                    meta=None,
                     badge="Collecté",
                     origin="collected",
                 )
@@ -325,7 +102,7 @@ def _build_sections_for_sector(bundle: OsintBundle, sector: SectorType) -> list[
             AppSection(
                 id="sec_offer",
                 goodbarber_type="articles",
-                title="Produits" if bundle.services_detail else "Actualités",
+                title="Produits" if (bundle.services_detail or bundle.portfolio_items) else "Actualités",
                 icon="sparkles",
                 origin="collected",
                 rationale="Présente les offres et contenus réels détectés sur vos sources en ligne.",
@@ -860,8 +637,15 @@ async def regenerate_blueprint_target(
     # 1. Palettes
     if target in ("palettes", "all"):
         new_palettes = _build_palette_variant(variant_index, instr)
-        bp.palettes = new_palettes
-        bp.selected_palette_id = new_palettes[0].id
+        official = next((p for p in bp.palettes if p.name == "Charte officielle"), None)
+        if official is not None:
+            # Always keep the extracted official brand palette pinned in slot #1
+            # so the user can revert to their real brand colors in 1 click.
+            bp.palettes = [official, *new_palettes[:2]]
+            bp.selected_palette_id = new_palettes[0].id
+        else:
+            bp.palettes = new_palettes
+            bp.selected_palette_id = new_palettes[0].id
 
     # 2. Identity
     if target in ("identity", "all"):

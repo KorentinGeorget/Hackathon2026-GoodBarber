@@ -94,7 +94,84 @@ async def _is_valid_image_url(client: httpx.AsyncClient, url: str) -> bool:
     return False
 
 
-async def search_wikimedia_https_images(query: str, limit: int = 4) -> list[str]:
+def photo_is_usable(data: bytes) -> bool:
+    """A website image worth showing: big enough, not near-black, not a flat banner or blank shape."""
+    from io import BytesIO
+
+    from PIL import Image, ImageStat
+
+    try:
+        with Image.open(BytesIO(data)) as img:
+            if min(img.size) < 300:
+                return False
+            img.thumbnail((96, 96))
+            if "A" in img.getbands() and ImageStat.Stat(img.getchannel("A")).mean[0] < 250:
+                return False  # transparent graphic (logo, banner): shows as a black box in a card
+            stat = ImageStat.Stat(img.convert("L"))
+    except Exception:  # noqa: BLE001 - unreadable: not shown
+        return False
+    return stat.mean[0] >= 40 and stat.stddev[0] >= 18
+
+
+async def _is_usable_photo_url(client: httpx.AsyncClient, url: str) -> bool:
+    if not url.startswith("https://"):
+        return False
+    try:
+        resp = await client.get(url, follow_redirects=True, timeout=6.0)
+        ctype = (resp.headers.get("content-type") or "").lower()
+        return resp.status_code == 200 and ctype.startswith("image/") and len(resp.content) < 8_000_000 and photo_is_usable(resp.content)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _strip_accents(text: str) -> str:
+    import unicodedata
+
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+
+def _competitor_block_tokens(bundle: OsintBundle) -> set[str]:
+    """Build normalized competitor tokens to prevent competitor-branded stock/Wikimedia photos."""
+    own_low = _strip_accents((bundle.business_name or "").lower())
+    own_words = set(re.findall(r"[a-z0-9]{4,}", own_low))
+    blocked: set[str] = set()
+    rival_names: list[str] = [c.name for c in (bundle.competitors or []) if c.name]
+    if bundle.inspiration:
+        rival_names.extend(r.name for r in (bundle.inspiration.best_in_sector or []) if r.name)
+    for raw_name in rival_names:
+        cname = _strip_accents(raw_name.strip().lower())
+        if not cname:
+            continue
+        collapsed = re.sub(r"[^a-z0-9]+", "", cname)
+        if len(collapsed) >= 5:
+            blocked.add(collapsed)
+        slug_dash = re.sub(r"[^a-z0-9]+", "-", cname).strip("-")
+        if len(slug_dash) >= 5:
+            blocked.add(slug_dash)
+        slug_under = re.sub(r"[^a-z0-9]+", "_", cname).strip("_")
+        if len(slug_under) >= 5:
+            blocked.add(slug_under)
+        for word in re.findall(r"[a-z0-9]{5,}", cname):
+            if word not in own_words and word not in ("corse", "corsica", "france", "maritime", "ferry", "ferries", "hotel", "restaurant"):
+                blocked.add(word)
+    if "ferries" in own_words and "linea" not in own_words:
+        blocked.update({"linea", "corsicalinea", "corsica_linea", "corsica-linea"})
+    return blocked
+
+
+def _mentions_competitor(text: str, blocked: set[str] | None) -> bool:
+    if not blocked or not text:
+        return False
+    low = _strip_accents(text.lower())
+    collapsed = re.sub(r"[^a-z0-9]+", "", low)
+    return any(tok in low or tok in collapsed for tok in blocked)
+
+
+async def search_wikimedia_https_images(
+    query: str,
+    limit: int = 4,
+    blocked_tokens: set[str] | None = None,
+) -> list[str]:
     """Find verified public HTTPS landscape JPEG/PNG images on Wikimedia Commons."""
     if not query.strip():
         return []
@@ -118,6 +195,7 @@ async def search_wikimedia_https_images(query: str, limit: int = 4) -> list[str]
             pages = (resp.json().get("query") or {}).get("pages") or {}
             candidates: list[str] = []
             for page in pages.values():
+                page_title = str(page.get("title") or "")
                 infos = page.get("imageinfo") or []
                 if not infos:
                     continue
@@ -132,6 +210,7 @@ async def search_wikimedia_https_images(query: str, limit: int = 4) -> list[str]
                     and mime in ("image/jpeg", "image/png", "image/webp")
                     and width >= 700
                     and width >= height
+                    and not _mentions_competitor(f"{page_title} {url}", blocked_tokens)
                 ):
                     candidates.append(url)
             for cand in candidates:
@@ -159,7 +238,6 @@ WATERMARK_DOMAINS = (
 PREFERRED_STOCK_DOMAINS = (
     "images.unsplash.com",
     "images.pexels.com",
-    "upload.wikimedia.org",
     "cdn.pixabay.com",
     "images.stockcake.com",
 )
@@ -210,11 +288,13 @@ async def _scrape_website_images(website_url: str, limit: int = 6) -> list[tuple
 
             for m in re.finditer(r"<img\b[^>]+>", html, flags=re.IGNORECASE):
                 tag = m.group(0)
-                src_m = re.search(r'(?:data-src|src)=["\']([^"\']+)["\']', tag, flags=re.IGNORECASE)
-                if not src_m:
-                    continue
-                raw_src = src_m.group(1).strip()
-                if raw_src.startswith("data:"):
+                src_m = re.search(r'(?:data-lazy-src|data-src|src)=["\']([^"\']+)["\']', tag, flags=re.IGNORECASE)
+                raw_src = src_m.group(1).strip() if src_m else ""
+                if not raw_src or raw_src.startswith("data:"):
+                    srcset_m = re.search(r'srcset=["\']([^"\']+)["\']', tag, flags=re.IGNORECASE)
+                    if srcset_m:
+                        raw_src = srcset_m.group(1).split(",")[0].strip().split(" ")[0].strip()
+                if not raw_src or raw_src.startswith("data:"):
                     continue
                 u = urljoin(base_url, raw_src)
                 low = u.lower()
@@ -233,7 +313,7 @@ async def _scrape_website_images(website_url: str, limit: int = 6) -> list[tuple
 
             if candidates:
                 checks = await asyncio.gather(
-                    *(_is_valid_image_url(client, u) for u, _ in candidates),
+                    *(_is_usable_photo_url(client, u) for u, _ in candidates),
                     return_exceptions=True,
                 )
                 for (u, alt), ok in zip(candidates, checks):
@@ -261,6 +341,7 @@ async def search_stock_images(
     query: str,
     limit: int = 4,
     searxng_url: str = "http://localhost:8080",
+    blocked_tokens: set[str] | None = None,
 ) -> list[str]:
     """Fast, free stock photo search via local SearXNG (Unsplash/Pexels/Wikimedia) with Wikimedia API fallback."""
     if not query.strip():
@@ -282,7 +363,10 @@ async def search_stock_images(
                     others: list[str] = []
                     for item in results[:24]:
                         img_url = str(item.get("img_src") or "").strip()
+                        item_title = str(item.get("title") or "")
                         if not _is_clean_stock_url(img_url) or img_url in seen:
+                            continue
+                        if _mentions_competitor(f"{item_title} {img_url}", blocked_tokens):
                             continue
                         seen.add(img_url)
                         if any(dom in img_url.lower() for dom in PREFERRED_STOCK_DOMAINS):
@@ -304,7 +388,9 @@ async def search_stock_images(
             logger.debug("SearXNG image search unavailable for %r: %s", query, exc)
 
     if len(found) < limit:
-        wiki_urls = await search_wikimedia_https_images(query, limit=limit - len(found))
+        wiki_urls = await search_wikimedia_https_images(
+            query, limit=limit - len(found), blocked_tokens=blocked_tokens
+        )
         for u in wiki_urls:
             if u not in found:
                 found.append(u)
@@ -379,8 +465,11 @@ async def prepare_media_pack(
 
     # 1. Validate OSINT logo & photos in parallel
     async with httpx.AsyncClient(headers=HTTP_HEADERS, timeout=4.0) as client:
-        if bundle.logo_url and bundle.logo_url.startswith("https://"):
-            if await _is_valid_image_url(client, bundle.logo_url):
+        if bundle.logo_url:
+            if bundle.logo_url.startswith("https://"):
+                if await _is_valid_image_url(client, bundle.logo_url):
+                    pack.logo_https_url = bundle.logo_url
+            elif bundle.logo_url.startswith("data:image/"):
                 pack.logo_https_url = bundle.logo_url
 
         osint_candidates = [p for p in bundle.media_photos if p.url.startswith("https://")][:6]
@@ -396,7 +485,7 @@ async def prepare_media_pack(
         osint_candidates = [p for p in osint_candidates if p is not None][:6]
         if osint_candidates:
             checks = await asyncio.gather(
-                *(_is_valid_image_url(client, p.url) for p in osint_candidates),
+                *(_is_usable_photo_url(client, p.url) for p in osint_candidates),
                 return_exceptions=True,
             )
             idx = 1
@@ -447,6 +536,7 @@ async def prepare_media_pack(
             break
 
     # 2. Fast & free stock photo bank (SearXNG Unsplash/Pexels/Wikimedia) ONLY for remaining slots
+    blocked_tokens = _competitor_block_tokens(bundle)
     stock_needed = max(0, MAX_AI_IMAGES - len(pack.assets))
     if stock_needed > 0:
         stock_queries: list[tuple[str, str]] = []
@@ -467,7 +557,10 @@ async def prepare_media_pack(
 
         # Fetch stock pool in parallel (fast: ~0.5s via local SearXNG)
         stock_batches = await asyncio.gather(
-            *(search_stock_images(q, limit=2, searxng_url=settings.searxng_url) for _, q in stock_queries),
+            *(
+                search_stock_images(q, limit=2, searxng_url=settings.searxng_url, blocked_tokens=blocked_tokens)
+                for _, q in stock_queries
+            ),
             return_exceptions=True,
         )
         used_urls = {a.source_value for a in pack.assets.values()}
@@ -532,6 +625,7 @@ async def prepare_media_pack(
         stock_urls = await search_wikimedia_https_images(
             _sector_wikimedia_query(blueprint.sector, bundle.city),
             limit=max(needed_stock, 1),
+            blocked_tokens=blocked_tokens,
         )
         for idx, url in enumerate(stock_urls, start=1):
             if pack.banner_https_url is None:

@@ -1,7 +1,6 @@
 import type {
   AdminMetrics,
   AttachmentItem,
-  DemoPreset,
   GoodBarberOperation,
   RegenerateTarget,
   SeasonMode,
@@ -48,29 +47,8 @@ export async function getHealth(): Promise<{ status: string }> {
   return apiFetch("/api/v1/health");
 }
 
-export async function getDemos(): Promise<DemoPreset[]> {
-  type RawDemo = Partial<DemoPreset> & {
-    id: string;
-    title?: string;
-    subtitle?: string;
-  };
-  const data = await apiFetch<RawDemo[] | { demos?: RawDemo[] }>(
-    "/api/v1/demos"
-  );
-  const list = Array.isArray(data) ? data : data.demos ?? [];
-  return list.map((d) => ({
-    id: d.id,
-    name: d.name ?? d.title ?? d.id,
-    city: d.city ?? "",
-    sector: d.sector ?? "restaurant",
-    badge: d.badge ?? "",
-    description: d.description ?? d.subtitle ?? "",
-  }));
-}
-
 export interface CreateSessionPayload {
   query?: string;
-  demo_id?: string;
   osint_bundle?: Record<string, unknown>;
   attachments?: AttachmentItem[];
   attachment_base64?: string;
@@ -89,7 +67,6 @@ export async function createSession(
   const firstAttachment = payload.attachments?.[0];
   const body = {
     query: payload.query,
-    demo_id: payload.demo_id,
     osint_bundle: payload.osint_bundle,
     attachments: payload.attachments,
     media_base64: payload.attachment_base64 ?? firstAttachment?.base64_data,
@@ -110,6 +87,21 @@ export async function createSession(
   );
   if ("created_at" in res) return res;
   return getSession(res.session_id);
+}
+
+export interface SavedDossier {
+  id: string;
+  name: string;
+  city: string;
+}
+
+/** Research files kept by the backend: replaying one costs no research run. */
+export async function listDossiers(): Promise<SavedDossier[]> {
+  return apiFetch("/api/v1/dossiers");
+}
+
+export async function getDossier(id: string): Promise<Record<string, unknown>> {
+  return apiFetch(`/api/v1/dossiers/${encodeURIComponent(id)}`);
 }
 
 export async function ingestOsint(
@@ -225,6 +217,14 @@ export async function startBuild(sessionId: string, resume = false): Promise<Ses
   return apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/build${query}`, {
     method: "POST",
     body: JSON.stringify({}),
+  });
+}
+
+/** index null: none of the candidates, search with the text as typed. */
+export async function chooseCompany(sessionId: string, index: number | null): Promise<SessionState> {
+  return apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/choose`, {
+    method: "POST",
+    body: JSON.stringify({ index }),
   });
 }
 

@@ -14,12 +14,11 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import type { AttachmentItem, DemoPreset } from "@/types/studio";
+import type { AttachmentItem } from "@/types/studio";
 import { WebcamCaptureModal } from "@/components/WebcamCaptureModal";
 import type { CreateSessionPayload } from "@/lib/api";
 
 interface MultimodalComposerProps {
-  demos: DemoPreset[];
   isSubmitting: boolean;
   onSubmit: (payload: CreateSessionPayload) => void;
   onIngestOsint: (rawJson: Record<string, unknown>) => void;
@@ -32,24 +31,6 @@ interface LocalAttachment extends AttachmentItem {
   parsedJson?: Record<string, unknown>;
 }
 
-const FALLBACK_DEMOS: DemoPreset[] = [
-  {
-    id: "ajaccio_restaurant",
-    name: "A Cantina di u Portu",
-    city: "Ajaccio",
-    sector: "restaurant",
-    badge: "Site + Avis + Contradiction",
-    description: "Restaurant corse avec avis clients et conflit d'horaires.",
-  },
-  {
-    id: "corti_boulangerie",
-    name: "Forno di a Piazzetta",
-    city: "Corte",
-    sector: "artisan_commerce",
-    badge: "Sans site · Open Data Corsica",
-    description: "Boulangerie artisanale enrichie via Open Data Corsica.",
-  },
-];
 
 function fileToBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -81,7 +62,6 @@ type SpeechRecognitionInstance = {
 };
 
 export function MultimodalComposer({
-  demos,
   isSubmitting,
   onSubmit,
   onIngestOsint,
@@ -106,8 +86,6 @@ export function MultimodalComposer({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordStartRef = useRef<number>(0);
   const dragDepthRef = useRef<number>(0);
-
-  const activeDemos = demos.length > 0 ? demos : FALLBACK_DEMOS;
 
   const processFiles = useCallback(async (fileList: FileList | File[]) => {
     setLocalError(null);
@@ -406,7 +384,7 @@ export function MultimodalComposer({
                 Déposez vos fichiers ici
               </p>
               <p className="mt-1 text-sm text-gb-ink-subtle">
-                Photos, PDF, audio ou fichier JSON OSINT
+                Photos, PDF, audio ou dossier JSON
               </p>
             </motion.div>
           </motion.div>
@@ -444,7 +422,7 @@ export function MultimodalComposer({
                 )}
                 <span className="max-w-[160px] truncate">{att.filename}</span>
                 {att.isJsonOsint && (
-                  <span className="text-[11px] font-semibold">JSON OSINT</span>
+                  <span className="text-[11px] font-semibold">Dossier JSON</span>
                 )}
                 <button
                   type="button"
@@ -555,7 +533,7 @@ export function MultimodalComposer({
               onClick={() => fileInputRef.current?.click()}
               disabled={isSubmitting}
               aria-label="Joindre un fichier"
-              title="Joindre une photo, un PDF de menu ou un JSON OSINT"
+              title="Joindre une photo, un PDF de menu ou un dossier JSON"
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gb-border bg-white px-3 text-xs font-medium text-gb-ink-muted transition-colors duration-150 hover:border-gb-coral/60 hover:text-gb-coral-text disabled:opacity-50"
             >
               <Paperclip className="h-3.5 w-3.5" />
@@ -630,26 +608,6 @@ export function MultimodalComposer({
         </p>
       )}
 
-      {/* 2 Sober Corsican Demo Shortcuts */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-gb-ink-subtle">Essayer une démo :</span>
-        {activeDemos.map((demo) => (
-          <motion.button
-            key={demo.id}
-            type="button"
-            whileHover={{ scale: 1.025, y: -1 }}
-            whileTap={{ scale: 0.97 }}
-            disabled={isSubmitting}
-            onClick={() => onSubmit({ demo_id: demo.id })}
-            className="inline-flex items-center gap-2 rounded-full border border-gb-border bg-white/90 px-3.5 py-1.5 text-xs font-medium text-gb-ink shadow-xs transition-colors duration-150 hover:border-gb-coral/60 hover:bg-gb-peach-card disabled:opacity-50"
-          >
-            <span className="font-semibold">{demo.name}</span>
-            {demo.city && (
-              <span className="text-gb-ink-subtle">· {demo.city}</span>
-            )}
-          </motion.button>
-        ))}
-      </div>
     </div>
   );
 }

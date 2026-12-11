@@ -18,6 +18,7 @@ from sse_starlette.sse import EventSourceResponse
 from app.config import get_settings
 from app.schemas.app_blueprint import (
     AgentStep,
+    PreviewShot,
     GoodBarberConfigState,
     McpChatMessage,
     GoodBarberOperation,
@@ -37,23 +38,29 @@ from app.services.architect_service import (
     regenerate_blueprint_target,
 )
 from app.services.goodbarber_builder import GoodBarberBuilderClient, fetch_app_identity
-from app.services.approach import draft_approach
+from app.services.goodbarber_design_playbook import detect_site_archetype
+from app.services.public_open_data import enrich_collectivity
+from app.services.approach import with_current_style, write_approach
 from app.services.goodbarber_agent import (
     BASE_RULES,
     CHAT_TASK,
     RESUME_TASK,
     build_context,
     build_goodbarber_app,
+    fetch_menu_pages,
     fetch_preview,
     run_agent,
 )
+from app.services.preview_shots import capture_pages
 from app.services.goodbarber_mcp import McpNotConnectedError, is_connected
 from app.services.intake_service import run_multimodal_intake
 from app.services.osint_provider import (
-    DEMO_CATALOG,
     build_bundle_from_query,
+    DOSSIERS_DIR,
+    candidate_query,
     fetch_osint_brandkit,
-    get_demo_bundle,
+    find_homonyms,
+    list_dossiers,
     normalize_arbitrary_osint_json,
 )
 from app.services.telemetry import TelemetryTracker
@@ -96,7 +103,9 @@ class SessionRuntime:
     tracker: TelemetryTracker | None = None
     agent_contents: list[Any] = field(default_factory=list)  # Gemini conversation with the MCP agent
     agent_job: asyncio.Task[None] | None = None
+    shots_job: asyncio.Task[None] | None = None
     media_resolver: dict[str, str] = field(default_factory=dict)  # img://... -> base64 / https URL
+    pending_request: Any = None  # CreateSessionRequest paused on the company choice
 
     def emit(self, event_name: str, payload: dict[str, Any]) -> None:
         self.events_log.append((event_name, payload))
@@ -134,7 +143,6 @@ class AttachmentItem(BaseModel):
 class CreateSessionRequest(BaseModel):
     query: str | None = None
     url: str | None = None
-    demo_id: str | None = None
     osint_bundle: OsintBundle | None = None
     media_base64: str | None = None
     media_mime_type: str | None = None
@@ -145,6 +153,12 @@ class CreateSessionRequest(BaseModel):
     logo_base64: str | None = None
     logo_mime_type: str | None = None
     attachments: list[AttachmentItem] | None = None
+    # Set once the user answered "which company is yours": the homonym check is not run again.
+    skip_homonyms: bool = False
+
+
+class ChooseCompanyRequest(BaseModel):
+    index: int | None = None  # None: none of these, search with the text as typed
 
 
 _URL_IN_TEXT_RE = re.compile(r"https?://[^\s<>\"']+", re.I)
@@ -261,10 +275,17 @@ async def _run_session_pipeline(
             "running",
             "Site web, fiches publiques et annuaires…",
         )
+        if req.osint_bundle is None and req.query and not req.skip_homonyms and not req.url and not _extract_url_from_query(req.query):
+            candidates = await find_homonyms(req.query)
+            if candidates:  # several companies have this name: ask before spending an OSINT run on the wrong one
+                rt.state.company_candidates = candidates
+                rt.pending_request = req
+                _add_timeline(rt, "osint", "Plusieurs entreprises portent ce nom", "warning", "Choisissez la vôtre pour continuer.")
+                rt.state.phase = "awaiting_choice"
+                rt.emit("phase_change", {"phase": "awaiting_choice"})
+                return
         if req.osint_bundle is not None:
             bundle = req.osint_bundle.model_copy(deep=True)
-        elif req.demo_id:
-            bundle = get_demo_bundle(req.demo_id)
         else:
             extracted_url = req.url or _extract_url_from_query(req.query)
             osint_img_b64, osint_img_mime = _pick_first_image_media(req)
@@ -309,6 +330,9 @@ async def _run_session_pipeline(
             media_filename=req.media_filename,
             attachments=intake_attachments or None,
         )
+        if detect_site_archetype(bundle) == "public_collectivity" and (added := await enrich_collectivity(bundle)):
+            _add_timeline(rt, "open_data", "Données officielles de la mairie", "done",
+                          f"{added} information(s) de l'annuaire de l'administration et de l'INSEE.")
         rt.state.osint_bundle = bundle
         inj_note = (
             f" ({len(bundle.prompt_injection_flags)} contenu(s) suspect(s) ignoré(s))"
@@ -373,7 +397,7 @@ async def _run_session_pipeline(
             telemetry=tracker,
         )
         rt.state.blueprint = blueprint
-        rt.state.approach = draft_approach(blueprint)
+        rt.state.approach = await write_approach(rt.state, settings, tracker)
         rt.state.telemetry = tracker.finish()
 
         rt.emit(
@@ -463,19 +487,25 @@ async def get_media_file(media_id: str) -> Response:
     return Response(content=data, media_type=mime, headers={"Cache-Control": "public, max-age=3600"})
 
 
-@app.get("/api/v1/demos")
-async def list_demos() -> dict[str, Any]:
-    return {"demos": DEMO_CATALOG}
-
-
 @app.post("/api/v1/sessions")
 async def create_session(req: CreateSessionRequest) -> dict[str, Any]:
-    if req.demo_id and req.demo_id not in {d["id"] for d in DEMO_CATALOG}:
-        raise HTTPException(status_code=400, detail=f"Démo inconnue: {req.demo_id}")
     rt = _create_session_runtime()
     await _attach_app_identity(rt)
     asyncio.create_task(_run_session_pipeline(rt, req))
     return {"session_id": rt.state.session_id, "phase": rt.state.phase}
+
+
+@app.get("/api/v1/dossiers")
+async def get_dossiers() -> list[dict[str, str]]:
+    """Saved research files, newest first: replaying one costs no research run."""
+    return list_dossiers()
+
+
+@app.get("/api/v1/dossiers/{dossier_id}")
+async def get_dossier(dossier_id: str) -> dict[str, Any]:
+    if dossier_id not in {d["id"] for d in list_dossiers()}:  # only listed files: no path from the URL
+        raise HTTPException(status_code=404, detail="Dossier inconnu.")
+    return json.loads((DOSSIERS_DIR / f"{dossier_id}.json").read_text(encoding="utf-8"))
 
 
 @app.post("/api/v1/ingest/osint")
@@ -601,6 +631,8 @@ async def resolve_session(
                     continue
                 for f in state.osint_bundle.facts:
                     if f.id == fid:
+                        if state.approach and len(f.value) >= 3 and f.value != fval:
+                            state.approach = state.approach.replace(f.value, fval)  # the brief follows the correction
                         f.value = fval
                         f.origin = "validated"
                         f.status = "verified"
@@ -616,6 +648,8 @@ async def resolve_session(
     if req.selected_palette_id and state.blueprint:
         if any(p.id == req.selected_palette_id for p in state.blueprint.palettes):
             state.blueprint.selected_palette_id = req.selected_palette_id
+            if state.approach:
+                state.approach = with_current_style(state.approach, state)
 
     if req.active_season:
         state.active_season = req.active_season
@@ -860,6 +894,10 @@ async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], mes
         state.preview_url, state.preview_expires_at = await fetch_preview(webzine_id)
     except Exception:
         pass
+    if state.preview_url:
+        if rt.shots_job and not rt.shots_job.done():
+            rt.shots_job.cancel()  # a newer version of the app replaces the capture in progress
+        rt.shots_job = asyncio.create_task(_refresh_preview_shots(rt, webzine_id, state.preview_url))
 
     # CRITICAL: append assistant reply & preview_url BEFORE marking agent_status done/failed,
     # so frontend polling never stops before receiving the assistant's response.
@@ -876,6 +914,27 @@ async def _run_agent_job(rt: SessionRuntime, task: Literal["build", "chat"], mes
     if built_ok:
         state.app_built = True
     state.agent_status = final_status
+
+
+async def _refresh_preview_shots(rt: SessionRuntime, webzine_id: str, preview_url: str) -> None:
+    """Capture every menu page of the real preview for the studio phone (background, best effort)."""
+    state = rt.state
+    state.preview_shots_status = "running"
+    try:
+        shots = await capture_pages(preview_url, await fetch_menu_pages(webzine_id))
+        if shots:
+            for old in state.preview_shots:
+                MEDIA_FILES.pop(old.image_url.rsplit("/", 1)[-1], None)
+            fresh = []
+            for page_id, title, data in shots:
+                media_id = f"shot_{uuid4().hex[:10]}"
+                MEDIA_FILES[media_id] = (data, "image/jpeg")
+                fresh.append(PreviewShot(page_id=page_id, title=title, image_url=f"/api/v1/media/{media_id}"))
+            state.preview_shots = fresh
+    except Exception:  # noqa: BLE001 - the phone keeps its previous captures
+        logger.exception("Preview capture failed")
+    # Not in `finally`: a cancelled capture must not flag the newer one as done.
+    state.preview_shots_status = "done"
 
 
 def _start_agent(rt: SessionRuntime, task: Literal["build", "chat"], message: str = "", resume: bool = False) -> None:
@@ -896,6 +955,25 @@ def _start_agent(rt: SessionRuntime, task: Literal["build", "chat"], message: st
         if task == "build":
             rt.state.agent_milestones = []
     rt.agent_job = asyncio.create_task(_run_agent_job(rt, task, message, resume))
+
+
+@app.post("/api/v1/sessions/{session_id}/choose", response_model=SessionState)
+async def choose_company(session_id: str, body: ChooseCompanyRequest) -> SessionState:
+    """Resume the analysis paused on homonyms, with the company the user picked."""
+    rt = _get_runtime(session_id)
+    req = rt.pending_request
+    if rt.state.phase != "awaiting_choice" or req is None:
+        raise HTTPException(status_code=409, detail="Aucun choix d'entreprise en attente.")
+    cands = rt.state.company_candidates
+    if body.index is not None and not 0 <= body.index < len(cands):
+        raise HTTPException(status_code=400, detail="Choix inconnu.")
+    query = candidate_query(cands[body.index]) if body.index is not None else req.query
+    rt.pending_request = None
+    rt.pipeline_done = False
+    rt.state.company_candidates = []
+    asyncio.create_task(_run_session_pipeline(rt, req.model_copy(update={"query": query, "skip_homonyms": True})))
+    rt.state.phase = "analyzing"
+    return rt.state
 
 
 @app.post("/api/v1/sessions/{session_id}/build", response_model=SessionState)

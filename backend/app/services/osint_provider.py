@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import logging
+import json
 import re
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
@@ -10,6 +12,7 @@ import httpx
 
 from app.config import Settings
 from app.schemas.osint import (
+    CompanyCandidate,
     CompetitorItem,
     FactItem,
     OpenDataItem,
@@ -19,6 +22,7 @@ from app.schemas.osint import (
     OsintInspiration,
     OsintPhoto,
     OsintPortfolioItem,
+    OsintRating,
     OsintReferenceCompany,
     OsintService,
     OsintSocial,
@@ -29,332 +33,8 @@ from app.schemas.osint import (
 
 logger = logging.getLogger("atelier.osint")
 
-DEMO_CATALOG: list[dict[str, str]] = [
-    {
-        "id": "ajaccio_restaurant",
-        "title": "A Cantina di u Portu",
-        "subtitle": "Restaurant méditerranéen & pêche locale — Port Tino Rossi, Ajaccio",
-        "badge": "Site + Avis + Contradiction horaires",
-        "sector": "restaurant",
-        "city": "Ajaccio",
-    },
-    {
-        "id": "corti_boulangerie",
-        "title": "Forno di a Piazzetta",
-        "subtitle": "Boulangerie artisanale au feu de bois — Centre historique, Corte",
-        "badge": "Sans site web · INSEE + Open Data",
-        "sector": "artisan_commerce",
-        "city": "Corte",
-    },
-]
-
-
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def get_demo_bundle(demo_id: str) -> OsintBundle:
-    if demo_id == "ajaccio_restaurant":
-        return _build_ajaccio_restaurant_bundle()
-    if demo_id == "corti_boulangerie":
-        return _build_corti_boulangerie_bundle()
-    raise ValueError(f"Unknown demo_id: {demo_id}")
-
-
-def _build_ajaccio_restaurant_bundle() -> OsintBundle:
-    now = _now_iso()
-    return OsintBundle(
-        bundle_id="osint_ajaccio_cantina_01",
-        business_name="A Cantina di u Portu",
-        sector_hint="restaurant",
-        city="Ajaccio",
-        department="2A",
-        website_url="https://acantinadiuportu-ajaccio.corsica",
-        siret="84291034500018",
-        has_online_presence=True,
-        facts=[
-            FactItem(
-                id="fact_name",
-                category="identity",
-                field="business_name",
-                label="Nom de l'établissement",
-                value="A Cantina di u Portu",
-                source="Site officiel + INSEE SIRENE",
-                confidence=0.99,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_tagline",
-                category="identity",
-                field="tagline",
-                label="Positionnement",
-                value="Cuisine corse de la mer, pêche du golfe d'Ajaccio & vins du domaine",
-                source="Site officiel (page d'accueil)",
-                confidence=0.94,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_address",
-                category="contact",
-                field="address",
-                label="Adresse",
-                value="14 Quai Napoléon, Port Tino Rossi, 20000 Ajaccio",
-                source="Google Business Profile",
-                confidence=0.98,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_phone",
-                category="contact",
-                field="phone",
-                label="Téléphone",
-                value="+33 4 95 21 48 90",
-                source="Site officiel",
-                confidence=0.97,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_hours_site",
-                category="contact",
-                field="opening_hours",
-                label="Horaires d'ouverture (Site web)",
-                value="Mar–Dim : 12h00–14h30 / 19h00–22h30 (Fermé lundi)",
-                source="Site officiel",
-                confidence=0.82,
-                origin="collected",
-                status="conflicting",
-            ),
-            FactItem(
-                id="fact_hours_gbp",
-                category="contact",
-                field="opening_hours_alt",
-                label="Horaires d'ouverture (Google Business)",
-                value="7j/7 : 12h00–15h00 / 18h30–23h00",
-                source="Google Business Profile",
-                confidence=0.88,
-                origin="collected",
-                status="conflicting",
-            ),
-            FactItem(
-                id="fact_menu",
-                category="services",
-                field="signature_dishes",
-                label="Spécialités phares",
-                value="Linguine à la langouste du golfe, loup grillé au fenouil sauvage, fiadone au brocciu AOP",
-                source="Menu PDF + Avis clients",
-                confidence=0.95,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_booking",
-                category="services",
-                field="reservation_mode",
-                label="Réservation",
-                value="Réservation par téléphone ou formulaire en ligne (terrasse port très demandée)",
-                source="Site officiel",
-                confidence=0.90,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_instagram",
-                category="communication",
-                field="social_instagram",
-                label="Instagram",
-                value="@acantinadiuportu (4 200 abonnés, publications pêche du jour)",
-                source="Instagram public",
-                confidence=0.91,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_brand_color",
-                category="media",
-                field="brand_color_primary",
-                label="Couleur dominante actuelle",
-                value="#58B7DD",
-                source="Analyse CSS du site officiel",
-                confidence=0.85,
-                origin="collected",
-                status="verified",
-            ),
-        ],
-        reviews=[
-            SourceSnippet(
-                source_name="Google Reviews",
-                url="https://maps.google.com/?q=A+Cantina+di+u+Portu+Ajaccio",
-                snippet="Vue imprenable sur le port Tino Rossi et poisson ultra frais. Par contre difficile de savoir si la terrasse est ouverte le lundi soir et le menu change selon la pêche.",
-                fetched_at=now,
-                rating=4.7,
-            ),
-            SourceSnippet(
-                source_name="TripAdvisor",
-                url="https://tripadvisor.fr/a-cantina-di-u-portu",
-                snippet="Excellent fiadone et service chaleureux. En plein mois d'août, impossible d'avoir une table sans réserver 48h à l'avance.",
-                fetched_at=now,
-                rating=4.6,
-            ),
-            SourceSnippet(
-                source_name="Google Reviews",
-                url="https://maps.google.com/?q=A+Cantina+di+u+Portu+Ajaccio",
-                snippet="Le réseau 4G passe mal dans la salle voûtée en pierre, ce serait top d'avoir la carte consultable même sans connexion.",
-                fetched_at=now,
-                rating=4.5,
-            ),
-        ],
-        open_data_corsica=[
-            OpenDataItem(
-                dataset="data.corsica — Fréquentation portuaire & croisières Ajaccio",
-                title="Pic d'affluence escales croisières (Mai–Octobre)",
-                insight="+62% de flux piéton sur le Quai Napoléon entre 11h30 et 14h00 les jours d'escale au Port d'Ajaccio.",
-                source_url="https://data.corsica/explore/dataset/frequentation-ports-corse",
-            ),
-            OpenDataItem(
-                dataset="data.corsica — Labels & Produits AOP/IGP Corse",
-                title="Valorisation circuits courts & Brocciu AOP",
-                insight="Ajaccio concentre 18 producteurs labellisés Vin d'Ajaccio AOP & Brocciu AOP dans un rayon de 25 km.",
-                source_url="https://data.corsica/explore/dataset/produits-terroir-corse",
-            ),
-        ],
-        competitors=[
-            CompetitorItem(
-                name="U Marinaghju",
-                distance_km=0.3,
-                rating=4.4,
-                has_app=False,
-                strengths=["Terrasse sur le port", "Menu traduit en anglais/italien"],
-                gap_opportunity="Aucune app mobile ni alerte pêche du jour en temps réel.",
-            ),
-            CompetitorItem(
-                name="La Table du Golfe",
-                distance_km=0.6,
-                rating=4.6,
-                has_app=False,
-                strengths=["Carte des vins corses primée", "Réservation TheFork"],
-                gap_opportunity="Dépendance aux commissions TheFork, pas de fidélité directe.",
-            ),
-        ],
-        raw_notes="Client souhaite réduire la dépendance aux plateformes tierces et fidéliser les locaux hors saison.",
-        prompt_injection_flags=[],
-    )
-
-
-def _build_corti_boulangerie_bundle() -> OsintBundle:
-    now = _now_iso()
-    return OsintBundle(
-        bundle_id="osint_corti_forno_02",
-        business_name="Forno di a Piazzetta",
-        sector_hint="artisan_commerce",
-        city="Corte",
-        department="2B",
-        website_url=None,
-        siret="79145281900024",
-        has_online_presence=False,
-        facts=[
-            FactItem(
-                id="fact_name",
-                category="identity",
-                field="business_name",
-                label="Nom de l'établissement",
-                value="Forno di a Piazzetta",
-                source="INSEE SIRENE (API Recherche Entreprises)",
-                confidence=0.99,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_naf",
-                category="identity",
-                field="activity_naf",
-                label="Activité officielle",
-                value="Boulangerie et boulangerie-pâtisserie artisanale (NAF 10.71C)",
-                source="INSEE SIRENE",
-                confidence=0.99,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_address",
-                category="contact",
-                field="address",
-                label="Adresse",
-                value="6 Place Paoli, 20250 Corte",
-                source="INSEE SIRENE + Base Adresse Nationale",
-                confidence=0.97,
-                origin="collected",
-                status="verified",
-            ),
-            FactItem(
-                id="fact_hours",
-                category="contact",
-                field="opening_hours",
-                label="Horaires d'ouverture",
-                value="06h30–19h30 (donnée partielle, à confirmer)",
-                source="Fiche annuaire PagesJaunes",
-                confidence=0.62,
-                origin="collected",
-                status="missing",
-            ),
-            FactItem(
-                id="fact_specialties",
-                category="services",
-                field="signature_products",
-                label="Produits repérés",
-                value="Canistrelli à la châtaigne AOP, migliacci, pain au levain cuit au feu de bois",
-                source="Avis clients locaux",
-                confidence=0.88,
-                origin="collected",
-                status="verified",
-            ),
-        ],
-        reviews=[
-            SourceSnippet(
-                source_name="Google Reviews",
-                url=None,
-                snippet="Meilleurs migliacci de Corte ! Par contre ils sont souvent en rupture dès 11h le samedi et on ne sait pas quand sort la prochaine fournée.",
-                fetched_at=now,
-                rating=4.9,
-            ),
-            SourceSnippet(
-                source_name="Google Reviews",
-                url=None,
-                snippet="Super accueil pour les étudiants de l'Université de Corse, des formules midi rapides seraient géniales en précommande.",
-                fetched_at=now,
-                rating=4.8,
-            ),
-        ],
-        open_data_corsica=[
-            OpenDataItem(
-                dataset="data.corsica — Effectifs étudiants Université de Corse Pasquale Paoli",
-                title="Bassin de 5 200 étudiants à Corte (Sept–Mai)",
-                insight="Forte saisonnalité inversée : flux massif étudiant de septembre à mai + randonneurs GR20 / Restonica de juin à septembre.",
-                source_url="https://data.corsica/explore/dataset/effectifs-universite-corse",
-            ),
-            OpenDataItem(
-                dataset="data.corsica — Sentiers & Randonnées Centre Corse",
-                title="Départ Vallée de la Restonica & GR20",
-                insight="Pic de départs matinaux entre 06h30 et 08h30 : forte demande de paniers pique-nique corses à emporter.",
-                source_url="https://data.corsica/explore/dataset/sentiers-randonnee-corse",
-            ),
-        ],
-        competitors=[
-            CompetitorItem(
-                name="Boulangerie du Cours Paoli",
-                distance_km=0.2,
-                rating=4.3,
-                has_app=False,
-                strengths=["Emplacement central", "Large amplitude horaire"],
-                gap_opportunity="Pas de précommande click & collect ni de carte fidélité étudiante.",
-            ),
-        ],
-        raw_notes="Artisan sans site web ni réseaux actifs. Souhaite une app simple pour annoncer les fournées et proposer la précommande.",
-        prompt_injection_flags=[],
-    )
 
 
 def _infer_sector_from_text(text: str) -> SectorType:
@@ -392,6 +72,63 @@ async def lookup_insee_fallback(query: str) -> dict[str, Any] | None:
         return None
 
 
+def _norm_name(text: str) -> str:
+    import unicodedata
+
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", plain).strip()
+
+
+async def find_homonyms(query: str) -> list[CompanyCandidate]:
+    """Active companies sharing the top match's name in different towns; [] when the query is not ambiguous.
+
+    The query already naming one of their towns or postal codes settles it (e.g. "SD Bois Chevilly")."""
+    words = re.split(r"[,(]", query)[0].split()
+    # "SD Bois bois de chauffage" matches no registered name: the first words usually are the name.
+    attempts = list(dict.fromkeys([query.strip(), " ".join(words[:2])] if len(words) > 2 else [query.strip()]))
+    try:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            for q in attempts:
+                resp = await client.get("https://recherche-entreprises.api.gouv.fr/search", params={"q": q, "per_page": 10})
+                results = resp.json().get("results") or [] if resp.status_code == 200 else []
+                if cands := homonyms_from_results(results, query):
+                    return cands
+    except Exception:  # noqa: BLE001 - no registry: no question, the OSINT decides
+        return []
+    return []
+
+
+def homonyms_from_results(results: list[dict[str, Any]], query: str) -> list[CompanyCandidate]:
+    if not results:
+        return []
+    top = _norm_name(str(results[0].get("nom_complet") or ""))
+    found: dict[str, CompanyCandidate] = {}
+    for r in results:
+        siege = r.get("siege") or {}
+        city = str(siege.get("libelle_commune") or "").strip()
+        if r.get("etat_administratif") != "A" or not city or _norm_name(str(r.get("nom_complet") or "")) != top:
+            continue
+        found.setdefault(city, CompanyCandidate(
+            name=str(r.get("nom_complet") or "").strip(),
+            city=city.title(),
+            postal_code=str(siege.get("code_postal") or ""),
+            siren=str(r.get("siren") or ""),
+        ))
+    cands = list(found.values())[:5]
+    q = f" {_norm_name(query)} "
+    if any(f" {_norm_name(c.city)} " in q or (c.postal_code and c.postal_code in query) for c in cands):
+        return []
+    if len(cands) == 1:
+        # One match: confirm it only when it really is the typed name ("sdbois" = "SDBOIS"), not a loose hit.
+        squash = lambda t: _norm_name(t).replace(" ", "")  # noqa: E731
+        return cands if squash(cands[0].name) in squash(query) else []
+    return cands
+
+
+def candidate_query(c: CompanyCandidate) -> str:
+    return f"{c.name}, {c.city} ({c.postal_code})" if c.postal_code else f"{c.name}, {c.city}"
+
+
 async def build_bundle_from_query(
     query: str | None = None,
     url: str | None = None,
@@ -406,10 +143,10 @@ async def build_bundle_from_query(
     insee = await lookup_insee_fallback(clean_query) if clean_query else None
 
     business_name = label
-    city = "Ajaccio"
-    department = "2A"
+    city = _city_from_text(clean_query)
+    department = ""
     siret: str | None = None
-    address = "Corse, France"
+    address = f"{city}, France" if city else ""
 
     if insee:
         business_name = insee.get("nom_complet") or business_name
@@ -501,6 +238,7 @@ async def build_bundle_from_query(
     )
 
 
+UNKNOWN_BUSINESS = "Entreprise Locale"
 _POSTAL_CITY_RE = re.compile(r"\b(\d{5})\s+([A-Za-zÀ-ÖØ-öø-ÿ' -]{2,40})")
 _HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -518,9 +256,23 @@ def is_brandkit_payload(payload: dict[str, Any]) -> bool:
     return any(k in candidate for k in markers)
 
 
+_CITY_AFTER_A_RE = re.compile(r"\bà\s+([A-ZÀ-Ý][\wÀ-ÿ'’]+(?:-[\wÀ-ÿ'’]+)*)")
+
+
+def _city_from_text(text: str | None) -> str:
+    """City named in free text ("… 45520 Chevilly", "… à Chevilly"), "" when none: never a default town."""
+    if not text:
+        return ""
+    m = _POSTAL_CITY_RE.search(text)
+    if m:
+        return m.group(2).strip(" ,")
+    m = _CITY_AFTER_A_RE.search(text)
+    return m.group(1) if m else ""
+
+
 def _infer_city_and_dept_from_address(address: str | None) -> tuple[str, str]:
     if not address:
-        return "Ajaccio", "2A"
+        return "", ""
     m = _POSTAL_CITY_RE.search(address)
     if m:
         postal, city = m.group(1), m.group(2).strip(" ,")
@@ -532,7 +284,56 @@ def _infer_city_and_dept_from_address(address: str | None) -> tuple[str, str]:
     lower = address.lower()
     if any(k in lower for k in ("bastia", "corte", "calvi", "ile-rousse", "île-rousse", "patrimonio")):
         return address.split(",")[-1].strip() or "Corte", "2B"
-    return "Ajaccio", "2A"
+    return _city_from_text(address), ""
+
+
+def _v6_extras(kit: dict[str, Any]) -> dict[str, Any]:
+    """OSINT v6 sections (presence, trust_signals, brand_voice, contact_journey…) mapped to OsintBundle fields."""
+
+    def d(key: str) -> dict[str, Any]:
+        return kit.get(key) if isinstance(kit.get(key), dict) else {}
+
+    def strs(values: Any, limit: int = 8) -> list[str]:
+        out = [str(v).strip() for v in (values if isinstance(values, list) else []) if v and str(v).strip()]
+        return list(dict.fromkeys(out))[:limit]
+
+    ratings = []
+    for listing in d("presence").get("listings") or []:
+        if isinstance(listing, dict) and isinstance(listing.get("rating"), (int, float)):
+            ratings.append(
+                OsintRating(
+                    platform=str(listing.get("platform") or "Avis"),
+                    rating=float(listing["rating"]),
+                    count=listing.get("rating_count") if isinstance(listing.get("rating_count"), int) else None,
+                    url=listing.get("url") if str(listing.get("url") or "").startswith("https://") else None,
+                )
+            )
+    ratings.sort(key=lambda r: r.count or 0, reverse=True)
+    trust = [
+        f"{t['label']}{' : ' + t['detail'] if t.get('detail') and t['detail'] != t['label'] else ''}"
+        for t in (kit.get("trust_signals") if isinstance(kit.get("trust_signals"), list) else [])
+        if isinstance(t, dict) and t.get("label")
+    ]
+    voice = d("brand_voice")
+    voice_text = " ; ".join(
+        p for p in [", ".join(strs(voice.get("tone"))), f"on dit « {voice['address_form']} »" if voice.get("address_form") else "", str(voice.get("style_notes") or "").strip()] if p
+    )
+    phrases = [str(x.get("text") or "").strip() for key in ("taglines", "signature_phrases") for x in (voice.get(key) or []) if isinstance(x, dict)]
+    journey = d("contact_journey")
+    hashtags = [h for s in (kit.get("social_activity") if isinstance(kit.get("social_activity"), list) else []) if isinstance(s, dict) for h in strs(s.get("hashtags"), 20)]
+    langs = d("languages_clientele")
+    return {
+        "ratings": ratings[:4],
+        "trust_signals": list(dict.fromkeys(trust))[:6],
+        "brand_voice": voice_text or None,
+        "signature_phrases": strs(phrases, 4),
+        "booking_links": [u for u in strs(journey.get("booking_links")) if u.startswith("https://")],
+        "cta_texts": strs(journey.get("cta_texts"), 6),
+        "languages_offered": strs(langs.get("languages_offered")),
+        "mission": str(d("about").get("mission") or "").strip() or None,
+        "hashtags": list(dict.fromkeys(hashtags))[:10],
+        "site_nav": strs(d("existing_site").get("nav"), 12),
+    }
 
 
 def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
@@ -549,13 +350,14 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
 
     business_name = (
         str(identity.get("name") or identity.get("company") or "").strip()
-        or "Entreprise Locale"
+        or UNKNOWN_BUSINESS
     )
     address = str(contact.get("address") or "").strip() or None
     city, department = _infer_city_and_dept_from_address(address)
     website_url = str(contact.get("website") or "").strip() or None
     tagline = str(identity.get("tagline") or "").strip() or None
     description = str(identity.get("description") or "").strip() or None
+    city = city or _city_from_text(description)
 
     services_raw = kit.get("services") if isinstance(kit.get("services"), list) else []
     services_text_parts: list[str] = []
@@ -847,7 +649,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
             field="business_name",
             label="Nom de l'établissement",
             value=business_name,
-            source="OSINT BrandKit",
+            source="Recherche publique",
             confidence=0.96,
             origin="collected",
             status="verified",
@@ -861,7 +663,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="tagline",
                 label="Positionnement",
                 value=tagline,
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.92,
                 origin="collected",
                 status="verified",
@@ -875,7 +677,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="description",
                 label="Présentation",
                 value=description,
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.90,
                 origin="collected",
                 status="verified",
@@ -889,7 +691,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="address",
                 label="Adresse",
                 value=address,
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.95,
                 origin="collected",
                 status="verified",
@@ -903,7 +705,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="phone",
                 label="Téléphone",
                 value=str(contact["phone"]).strip(),
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.95,
                 origin="collected",
                 status="verified",
@@ -917,7 +719,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="email",
                 label="Email",
                 value=str(contact["email"]).strip(),
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.93,
                 origin="collected",
                 status="verified",
@@ -931,7 +733,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="website_url",
                 label="Site web",
                 value=website_url,
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.96,
                 origin="collected",
                 status="verified",
@@ -959,7 +761,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="opening_hours",
                 label="Horaires d'ouverture",
                 value=" · ".join(hour_parts),
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.92,
                 origin="collected",
                 status="verified",
@@ -974,7 +776,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="signature_products",
                 label="Offre & Spécialités",
                 value=", ".join(services_text_parts[:10]),
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.92,
                 origin="collected",
                 status="verified",
@@ -1066,7 +868,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                 field="social_instagram",
                 label="Réseaux sociaux",
                 value=" · ".join(social_summary[:4]),
-                source="OSINT BrandKit",
+                source="Recherche publique",
                 confidence=0.90,
                 origin="collected",
                 status="verified",
@@ -1080,11 +882,12 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
         if isinstance(r, dict) and r.get("text"):
             reviews.append(
                 SourceSnippet(
-                    source_name=str(r.get("source") or r.get("author") or "Avis OSINT"),
-                    url=None,
+                    source_name=str(r.get("source") or r.get("author") or "Avis public"),
+                    url=r["url"] if str(r.get("url") or "").startswith("https://") else None,
                     snippet=str(r["text"]).strip(),
                     fetched_at=now,
                     rating=float(r["rating"]) if isinstance(r.get("rating"), (int, float)) else None,
+                    author=str(r.get("author") or "").strip() or None,
                 )
             )
 
@@ -1110,7 +913,9 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                     )
                 )
 
+    v6 = _v6_extras(kit)
     return OsintBundle(
+        **v6,
         bundle_id=f"osint_bk_{uuid4().hex[:8]}",
         business_name=business_name,
         sector_hint=sector_hint,
@@ -1149,6 +954,31 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
     )
 
 
+DOSSIERS_DIR = Path(__file__).resolve().parents[2] / "dossiers"  # backend/dossiers, mounted in Docker
+
+
+def save_dossier(raw: dict[str, Any], bundle: OsintBundle) -> None:
+    """Keep every research run: it can be replayed later (tests, demos) without spending the OSINT quota."""
+    slug = _norm_name(f"{bundle.business_name} {bundle.city}").replace(" ", "-")[:60] or "dossier"
+    try:
+        DOSSIERS_DIR.mkdir(exist_ok=True)
+        (DOSSIERS_DIR / f"{slug}.json").write_text(json.dumps(raw, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError as exc:
+        logger.warning("Research file not saved: %s", exc)
+
+
+def list_dossiers() -> list[dict[str, str]]:
+    out = []
+    for f in sorted(DOSSIERS_DIR.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True):
+        try:
+            raw = json.loads(f.read_text(encoding="utf-8"))
+            b = OsintBundle.model_validate(raw) if "business_name" in raw else normalize_arbitrary_osint_json(raw)
+        except Exception:  # noqa: BLE001 - a broken file is skipped, not fatal
+            continue
+        out.append({"id": f.stem, "name": b.business_name, "city": b.city or ""})
+    return out
+
+
 async def fetch_osint_brandkit(
     settings: Settings,
     query: str | None = None,
@@ -1174,18 +1004,26 @@ async def fetch_osint_brandkit(
         if media_mime_type:
             body["image_mime"] = media_mime_type
 
+    bundle: OsintBundle | None = None
     try:
         async with httpx.AsyncClient(timeout=300.0) as client:
-            resp = await client.post(f"{base}/api/v1/brandkit", json=body, headers=headers)
-            if resp.status_code != 200:
-                logger.warning("OSINT BrandKit API returned HTTP %s", resp.status_code)
-                return None
-            data = resp.json()
-            if isinstance(data, dict) and is_brandkit_payload(data):
-                return normalize_brandkit_json(data)
+            for _attempt in range(2):  # the OSINT agent sometimes returns a nameless file in seconds: retry once
+                resp = await client.post(f"{base}/api/v1/brandkit", json=body, headers=headers)
+                if resp.status_code != 200:
+                    logger.warning("OSINT BrandKit API returned HTTP %s", resp.status_code)
+                    break
+                data = resp.json()
+                if isinstance(data, dict) and is_brandkit_payload(data):
+                    bundle = normalize_brandkit_json(data)
+                    bundle.city = bundle.city or _city_from_text(text)
+                    if bundle.business_name != UNKNOWN_BUSINESS:
+                        save_dossier(data, bundle)
+                        return bundle
     except Exception as exc:  # noqa: BLE001
         logger.warning("OSINT BrandKit API unreachable (%s): falling back to INSEE", exc)
-    return None
+    if bundle is not None and query:
+        bundle.business_name = re.split(r",| à | - ", query.strip())[0].strip()[:60] or UNKNOWN_BUSINESS
+    return bundle
 
 
 def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
@@ -1214,8 +1052,8 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
         _pick(root, ["business_name", "name", "nom", "title", "company_name", "raison_sociale"])
         or "Entreprise Locale"
     )
-    city = _pick(root, ["city", "ville", "commune", "location", "locality"]) or "Ajaccio"
-    department = _pick(root, ["department", "departement", "dept"]) or ("2B" if "bastia" in city.lower() or "corte" in city.lower() else "2A")
+    city = _pick(root, ["city", "ville", "commune", "location", "locality"]) or ""
+    department = _pick(root, ["department", "departement", "dept"]) or ("2B" if "bastia" in city.lower() or "corte" in city.lower() else "")
     website_url = _pick(root, ["website_url", "website", "url", "site", "site_web"])
     siret = _pick(root, ["siret", "siren"])
     raw_notes = _pick(root, ["raw_notes", "notes", "description", "summary", "about"])
@@ -1242,7 +1080,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
             field="business_name",
             label="Nom de l'établissement",
             value=business_name,
-            source="Import JSON OSINT",
+            source="Dossier importé",
             confidence=0.95,
             origin="collected",
             status="verified",
@@ -1275,7 +1113,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
                     field=field_name,
                     label=label,
                     value=val.strip(),
-                    source="Import JSON OSINT",
+                    source="Dossier importé",
                     confidence=0.90,
                     origin="collected",
                     status="verified",
@@ -1290,7 +1128,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
                 field="website_url",
                 label="Site web",
                 value=website_url,
-                source="Import JSON OSINT",
+                source="Dossier importé",
                 confidence=0.95,
                 origin="collected",
                 status="verified",
@@ -1309,7 +1147,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
                         field=str(item.get("field") or f"custom_{idx}"),
                         label=str(item.get("label") or item.get("field") or f"Fait {idx + 1}"),
                         value=str(item["value"]),
-                        source=str(item.get("source") or "Import JSON OSINT"),
+                        source=str(item.get("source") or "Dossier importé"),
                         confidence=float(item.get("confidence", 0.85)),
                         origin=item.get("origin") if item.get("origin") in {"collected", "generated", "validated"} else "collected",
                         status=item.get("status") if item.get("status") in {"verified", "conflicting", "missing", "draft"} else "verified",
@@ -1341,6 +1179,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
                             snippet=snip,
                             fetched_at=str(r.get("fetched_at") or now),
                             rating=float(r["rating"]) if isinstance(r.get("rating"), (int, float)) else None,
+                            author=str(r.get("author") or r.get("auteur") or "").strip() or None,
                         )
                     )
 

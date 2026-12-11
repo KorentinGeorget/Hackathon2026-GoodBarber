@@ -1,0 +1,1737 @@
+{
+ "status": "ok",
+ "data": {
+  "identity": {
+   "name": "Corsica Ferries",
+   "type": "Transport maritime",
+   "first_name": null,
+   "last_name": null,
+   "job_title": null,
+   "company": "Corsica Ferries SAS",
+   "founder": null,
+   "tagline": "Corse, Sardaigne, Baléares - Comparez, Embarquez !",
+   "description": "Compagnie maritime franco-italienne leader du transport de passagers, de véhicules et de fret en Méditerranée, reliant le continent (France et Italie) à la Corse, la Sardaigne et les Baléares.",
+   "aliases": [
+    "Corsica Ferries - Sardinia Ferries"
+   ]
+  },
+  "branding": {
+   "logo_url": "https://co.corsicaferries.com/html/2017/img/logo/corsica-logo_fr.png",
+   "favicon_url": "https://www.corsica-ferries.fr/favicon.ico",
+   "logo_source": "web",
+   "logo_svg_url": null,
+   "logo_svg": null,
+   "logo_png_url": null,
+   "logo_background_hex": null
+  },
+  "contact": {
+   "address": "Viale Pascal Lota, 20200 Bastia, France",
+   "phone": "04 95 32 14 71",
+   "email": null,
+   "website": "https://www.corsica-ferries.fr/",
+   "maps_url": "https://maps.google.com/?cid=1355590952276519161&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+  },
+  "hours": [
+   {
+    "day": "Monday",
+    "open": "09:00",
+    "close": "19:00"
+   },
+   {
+    "day": "Tuesday",
+    "open": "09:00",
+    "close": "19:00"
+   },
+   {
+    "day": "Wednesday",
+    "open": "09:00",
+    "close": "19:00"
+   },
+   {
+    "day": "Thursday",
+    "open": "09:00",
+    "close": "19:00"
+   },
+   {
+    "day": "Friday",
+    "open": "09:00",
+    "close": "19:00"
+   },
+   {
+    "day": "Saturday",
+    "open": "09:00",
+    "close": "19:00"
+   },
+   {
+    "day": "Sunday",
+    "open": "09:00",
+    "close": "13:00"
+   }
+  ],
+  "services": [
+   {
+    "title": "Transport maritime passagers & véhicules",
+    "description": "Transport de passagers, véhicules de tourisme, motos, camping-cars et fret maritime."
+   },
+   {
+    "title": "Services à bord",
+    "description": "Restauration à bord, bars, salons, cabines confort, connexion Wi-Fi, boutiques."
+   }
+  ],
+  "reviews": [
+   {
+    "author": "Leo DECOSSE MARTIN",
+    "rating": 5.0,
+    "text": "Très bonne expérience à bord du Mega Victoria pour une traversée Toulon - Bastia de nuit (19H00 - 6H30) à 4 ! Le navire était grand, propre et agréable...",
+    "source": "Google",
+    "date": "récent",
+    "url": "https://maps.google.com/?cid=1355590952276519161"
+   },
+   {
+    "author": "Audric Bertolotto",
+    "rating": 5.0,
+    "text": "Première expérience en bateau pour moi avec Corsica Ferries, et franchement une très bonne surprise ! Traversée de jour et de nuit très agréables.",
+    "source": "Google",
+    "date": "récent",
+    "url": "https://maps.google.com/?cid=1355590952276519161"
+   }
+  ],
+  "media": {
+   "photos": [
+    {
+     "url": "https://co.corsicaferries.com/html/2018/img/illustration/sliderTopLanding/Slider_ME_Bastia.jpg",
+     "description": "Navire Corsica Ferries en Méditerranée / Bastia",
+     "kind": "hero",
+     "source_url": "https://www.corsica-ferries.fr/"
+    }
+   ],
+   "videos": [
+    {
+     "url": "https://www.youtube.com/channel/UC5FfdNy8BbU0D3a1cX46Xbw",
+     "title": "Corsica Ferries officiel",
+     "thumbnail": "https://i.ytimg.com/vi/placeholder/hqdefault.jpg",
+     "description": null
+    }
+   ]
+  },
+  "social": [
+   {
+    "network": "Facebook",
+    "url": "https://www.facebook.com/CorsicaFerries.officiel/",
+    "handle": "CorsicaFerries.officiel",
+    "found_via": "site officiel"
+   },
+   {
+    "network": "Instagram",
+    "url": "https://www.instagram.com/corsicaferries_officiel/",
+    "handle": "corsicaferries_officiel",
+    "found_via": "site officiel"
+   },
+   {
+    "network": "X",
+    "url": "https://x.com/Corsicaferries",
+    "handle": "Corsicaferries",
+    "found_via": "site officiel"
+   },
+   {
+    "network": "YouTube",
+    "url": "https://www.youtube.com/channel/UC5FfdNy8Bagger",
+    "handle": "UC5FfdNy8BbU0D3a1cX46Xbw",
+    "found_via": "site officiel"
+   },
+   {
+    "network": "TikTok",
+    "url": "https://www.tiktok.com/@corsicaferries.officiel",
+    "handle": "corsicaferries.officiel",
+    "found_via": "site officiel"
+   },
+   {
+    "network": "LinkedIn",
+    "url": "https://www.linkedin.com/company/corsica-ferries",
+    "handle": "corsica-ferries",
+    "found_via": "recherche"
+   },
+   {
+    "network": "Pinterest",
+    "url": "https://www.pinterest.com/richardebben",
+    "handle": "richardebben",
+    "found_via": "recherche"
+   }
+  ],
+  "source_image": null,
+  "brand_guidelines": {
+   "source": "website",
+   "source_url": "https://www.corsica-ferries.fr/",
+   "method": "rendered_page",
+   "colors": [
+    {
+     "hex": "#FFFFFF",
+     "share": 0.528,
+     "role": "neutral"
+    },
+    {
+     "hex": "#252B6A",
+     "share": 0.348,
+     "role": "primary"
+    },
+    {
+     "hex": "#FFED00",
+     "share": 0.067,
+     "role": "secondary"
+    },
+    {
+     "hex": "#000000",
+     "share": 0.039,
+     "role": "neutral"
+    },
+    {
+     "hex": "#00206E",
+     "share": 0.018,
+     "role": "accent"
+    }
+   ],
+   "fonts": [
+    "Montserrat",
+    "Market Pro"
+   ]
+  },
+  "audience": {
+   "target": [
+    "Grand public",
+    "Touristes",
+    "Professionnels (fret)"
+   ],
+   "service_area": [
+    "Méditerranée (France, Italie, Corse, Sardaigne, Baléares)"
+   ],
+   "languages": [
+    "Français",
+    "Italien",
+    "Anglais",
+    "Allemand",
+    "Néerlandais",
+    "Espagnol"
+   ],
+   "notes": "Voyageurs individuels, familles, professionnels et transport de fret se rendant en Corse, en Sardaigne et aux Baléares."
+  },
+  "offers": [
+   {
+    "title": "Traversées maritimes & Billets de ferry",
+    "price": "À partir de 42€ TTC / pers (selon saison et offre)",
+    "details": "Offres de traversées maritimes vers la Corse, la Sardaigne, l'Italie et les Baléares pour passagers, véhicules et cabines.",
+    "source_url": "https://www.corsica-ferries.fr/"
+   }
+  ],
+  "portfolio": [],
+  "news": {
+   "articles": [
+    {
+     "title": "Des scientifiques embarquent sur les navires de la Corsica Ferries pour observer les cétacés",
+     "url": "https://www.corsenetinfos.corsica/Des-scientifiques-embarquent-sur-les-navires-de-la-Corsica-Ferries-pour-observer-les-cetaces_a91711.html",
+     "source": "corsenetinfos.corsica",
+     "date": "15 juil. 2026",
+     "summary": "Des scientifiques embarquent à bord des navires de la compagnie pour observer les cétacés."
+    },
+    {
+     "title": "Colère des pêcheurs : nouveaux blocages de ports dans l'Hérault et à Nice, un bateau de la Corsica Ferries dérouté vers l’Italie",
+     "url": "https://www.corsenetinfos.corsica/Colere-des-pecheurs-nouveaux-blocages-de-ports-dans-l-Herault-et-a-Nice-un-bateau-de-la-Corsica-Ferries-deroute-vers-l_a92676.html",
+     "source": "corsenetinfos.corsica",
+     "date": "17 sept. 2026",
+     "summary": "Suite à des blocages de ports par des pêcheurs, un bateau de Corsica Ferries a dû être dérouté vers l'Italie."
+    },
+    {
+     "title": "Crise du maritime : le SAMMM retarde l’appareillage des navires de la Corsica Ferries à Ajaccio et Bastia",
+     "url": "https://www.corsenetinfos.corsica/Crise-du-maritime-le-SAMMM-retarde-l-appareillage-des-navires-de-la-Corsica-Ferries-a-Ajaccio-et-Bastia_a89068.html",
+     "source": "corsenetinfos.corsica",
+     "date": "4 févr. 2026",
+     "summary": "En raison d'une crise du maritime, le SAMMM a retardé l'appareillage des navires de la compagnie à Ajaccio et Bastia."
+    },
+    {
+     "title": "Tempête, mal de mer continu, véhicules endommagés",
+     "url": "https://www.corsematin.com/article/faits-diversjustice/61032789891838/tempete-mal-de-mer-continu-vehicules-endommages-la-traversee-eprouvante-des-passagers-dun-navire-corsica-ferries",
+     "source": "corsematin.com",
+     "date": "19 mai 2026",
+     "summary": "Le navire Mega Express Three a affronté de fortes tempêtes lors d'une traversée entre la Sardaigne et Toulon, entraînant des dégâts matériels à bord."
+    },
+    {
+     "title": "Les bateaux jaunes de Corsica Ferries accosteront à ...",
+     "url": "https://www.corsematin.com/article/mediterranee/1067730917950415/les-bateaux-jaunes-de-corsica-ferries-accosteront-a-propriano-des-le-7-novembre",
+     "source": "corsematin.com",
+     "date": "2 nov. 2025",
+     "summary": "Le port de Propriano accueille pour la première fois les bateaux de Corsica Ferries dans le cadre d'une nouvelle ligne vers Toulon."
+    },
+    {
+     "title": "Corsica Ferries renforce son offre depuis Sète",
+     "url": "https://www.corsenetinfos.corsica/Corsica-Ferries-renforce-son-offre-depuis-Sete-nouvelles-lignes-vers-la-Corse-et-la-Sardaigne_a90414.html",
+     "source": "corsenetinfos.corsica",
+     "date": "6 mai 2026",
+     "summary": "La compagnie renforce son offre depuis le port de Sète avec deux nouvelles liaisons vers Ajaccio et Porto Torres."
+    },
+    {
+     "title": "les navires de la Corsica Ferries déroutés vers Propriano ...",
+     "url": "https://www.corsenetinfos.corsica/Crise-dans-les-transports-maritimes-les-navires-de-la-Corsica-Ferries-deroutes-vers-Propriano-et-Ile-Rousse_a89073.html",
+     "source": "corsenetinfos.corsica",
+     "date": "5 févr. 2026",
+     "summary": "Des perturbations dans les transports maritimes ont conduit à dérouter les navires vers Propriano et l'Île-Rousse."
+    },
+    {
+     "title": "Début d'incendie à bord d'un ferry Corsica Ferries",
+     "url": "https://www.corsenetinfos.corsica/Debut-d-incendie-a-bord-d-un-ferry-Corsica-Ferries-274-passagers-evacues-en-urgence-a-Piombino_a79835.html",
+     "source": "corsenetinfos.corsica",
+     "date": "21 août 2024",
+     "summary": "Un début d'incendie s'est déclaré à bord d'un ferry de la compagnie à Piombino, nécessitant l'évacuation en urgence de 274 passagers."
+    },
+    {
+     "title": "un navire Corsica Ferries pris dans la tempête entre la ...",
+     "url": "https://france3-regions.franceinfo.fr/corse/haute-corse/ils-ont-dit-a-tout-le-monde-de-s-allonger-par-terre-un-navire-corsica-ferries-pris-dans-la-tempete-entre-la-sardaigne-et-toulon-3353149.html",
+     "source": "france3-regions.franceinfo.fr",
+     "date": "19 mai 2026",
+     "summary": "Un navire a été pris dans une violente tempête, la compagnie assurant que la sécurité des passagers n'a pas été compromise malgré des dégâts matériels."
+    },
+    {
+     "title": "Une nouvelle ligne Corsica Ferries entre Propriano et ...",
+     "url": "https://france3-regions.franceinfo.fr/corse/corse-du-sud/une-nouvelle-ligne-corsica-ferries-entre-propriano-et-toulon-3234785.html",
+     "source": "france3-regions.franceinfo.fr",
+     "date": "16 oct. 2025",
+     "summary": "L'ouverture d'une nouvelle ligne a entraîné un réajustement des liaisons entre Toulon et Porto-Vecchio."
+    },
+    {
+     "title": "les navires Corsica Ferries déroutés vers d'autres ports ce ...",
+     "url": "https://france3-regions.franceinfo.fr/corse/greve-dans-les-transports-maritimes-les-navires-corsica-ferries-deroutes-vers-d-autres-ports-ce-jeudi-3294177.html",
+     "source": "france3-regions.franceinfo.fr",
+     "date": "5 févr. 2026",
+     "summary": "Des mouvements sociaux ont provoqué le déroutement de navires Corsica Ferries vers d'autres ports corses."
+    }
+   ],
+   "seasonality": [],
+   "events": [
+    "Ouverture d'une nouvelle liaison vers Propriano",
+    "Lancement de nouvelles liaisons au départ de Sète vers Ajaccio et Porto Torres"
+   ],
+   "notes": "Presse locale consultée : corsematin.com, corsenetinfos.corsica, fr.wikinews.org, france3-regions.franceinfo.fr."
+  },
+  "visual_style": {
+   "photo_style": "Photographies de navires en mer, destinations ensoleillées, intérieurs de cabines et services à bord.",
+   "mood": "Maritime, chaleureux, évasion, voyage, professionnel",
+   "graphic_elements": [],
+   "typography_notes": null
+  },
+  "review_analysis": {
+   "merits": [
+    "Navires grands, propres et agréables",
+    "Traversées de jour et de nuit très agréables",
+    "Bonne organisation à bord"
+   ],
+   "weaknesses": [],
+   "themes": [
+    "Propreté des navires",
+    "Confort des traversées de nuit",
+    "Qualité de l'expérience à bord"
+   ],
+   "best_quotes": [
+    {
+     "author": "Leo DECOSSE MARTIN",
+     "rating": 5.0,
+     "text": "Très bonne expérience à bord du Mega Victoria pour une traversée Toulon - Bastia de nuit (19H00 - 6H30) à 4 ! Le navire était grand, propre et agréable...",
+     "source": "Google",
+     "date": null,
+     "url": "https://maps.google.com/?cid=1355590952276519161"
+    },
+    {
+     "author": "Audric Bertolotto",
+     "rating": 5.0,
+     "text": "Première expérience en bateau pour moi avec Corsica Ferries, et franchement une très bonne surprise ! Traversée de jour et de nuit très agréables.",
+     "source": "Google",
+     "date": null,
+     "url": "https://maps.google.com/?cid=1355590952276519161"
+    }
+   ],
+   "expected_features": [
+    "Informations claires sur les horaires et le déroulement des traversées de nuit",
+    "Réservation simple et rapide pour passagers et véhicules"
+   ],
+   "notes": "Analyse basée sur les avis Google vérifiés disponibles."
+  },
+  "trust_signals": [
+   {
+    "label": "Tarif standard à partir de 42€",
+    "kind": "chiffre clé",
+    "detail": "Tarif standard traversée Corse/Sardaigne/Baléares dès 42€ TTC/pers",
+    "quote": "à partir de 42 € TTC/pers.",
+    "source_url": "https://www.corsica-ferries.fr/"
+   },
+   {
+    "label": "48h pour changer d'avis",
+    "kind": "garantie",
+    "detail": "Option Time to Think pour changer d'avis sous 48h",
+    "quote": "48h pour changer d'avis",
+    "source_url": "https://www.corsica-ferries.fr/"
+   }
+  ],
+  "contact_journey": {
+   "channels": [
+    "formulaire de contact"
+   ],
+   "phones": [],
+   "emails": [],
+   "booking_links": [],
+   "forms": [
+    "formulaire (segm, name) sur /",
+    "formulaire (segm, name) sur /corsica-club/faq/",
+    "formulaire (segm, name) sur /faq/corse-sardaigne.html",
+    "formulaire (segm, name) sur /promo/tarifs.html",
+    "formulaire (segm, name) sur /promo/resident-corse.html"
+   ],
+   "cta_texts": [
+    "Réservation fret",
+    "Réserver mon ferry",
+    "Conditions de réservation",
+    "Facebook",
+    "contacter nos services",
+    "nous contacter",
+    "contactez nos services",
+    "Ouverture Réservations Été 2027"
+   ],
+   "response_time_claims": [
+    "48h pour changer d'avis",
+    "- 50 % de 7 jours jusqu'à 48 heures avant le départ",
+    "- aucun remboursement pour les billets annulés à moins de 48 heures du départ",
+    "- 80 % jusqu'à 48 heures avant le départ,",
+    "billets réservés en Tarif Résident sont modifiables jusqu'à 24 h avant le départ et à condition que le nouveau dossier soit"
+   ],
+   "notes": null
+  },
+  "how_it_works": null,
+  "about": null,
+  "brand_voice": {
+   "tone": [
+    "invitant",
+    "enthousiaste",
+    "commercial"
+   ],
+   "address_form": "nous",
+   "style_notes": "Phrases courtes, ton accrocheur, mise en avant des offres promotionnelles.",
+   "taglines": [
+    {
+     "text": "Faites un Ferry good trip !",
+     "source_url": "https://www.corsica-ferries.fr/"
+    }
+   ],
+   "signature_phrases": []
+  },
+  "social_activity": [
+   {
+    "network": "Facebook",
+    "url": "https://www.facebook.com/CorsicaFerries.officiel/",
+    "followers": "176292 followers",
+    "last_post_date": null,
+    "posting_frequency": null,
+    "content_types": [
+     "photos",
+     "reels"
+    ],
+    "themes": [
+     "Corsica Ferries",
+     "boat/ferry company"
+    ],
+    "hashtags": [],
+    "accessible": true,
+    "notes": null
+   },
+   {
+    "network": "Instagram",
+    "url": "https://www.instagram.com/corsicaferries_officiel/",
+    "followers": "62K followers",
+    "last_post_date": "August 27, 2025",
+    "posting_frequency": null,
+    "content_types": [
+     "photos",
+     "vidéos"
+    ],
+    "themes": [
+     "Corse",
+     "Continent",
+     "Sardaigne",
+     "Baléares",
+     "#corsicaferries"
+    ],
+    "hashtags": [
+     "#corsicaferries",
+     "#destinationmenorca",
+     "#nexttimecorsica"
+    ],
+    "accessible": true,
+    "notes": null
+   },
+   {
+    "network": "X",
+    "url": "https://x.com/Corsicaferries",
+    "followers": "7,709 Followers",
+    "last_post_date": "Apr 13, 2023",
+    "posting_frequency": null,
+    "content_types": [
+     "Communiqué de presse"
+    ],
+    "themes": [
+     "Corsica Ferries",
+     "Compagnie Maritime Corse",
+     "transport"
+    ],
+    "hashtags": [],
+    "accessible": true,
+    "notes": null
+   },
+   {
+    "network": "YouTube",
+    "url": "https://www.youtube.com/channel/UC5FfdNy8Bagger",
+    "followers": null,
+    "last_post_date": null,
+    "posting_frequency": null,
+    "content_types": [],
+    "themes": [],
+    "hashtags": [],
+    "accessible": true,
+    "notes": null
+   },
+   {
+    "network": "TikTok",
+    "url": "https://www.tiktok.com/@corsicaferries.officiel",
+    "followers": "103.2K j'aime",
+    "last_post_date": null,
+    "posting_frequency": null,
+    "content_types": [
+     "short guide"
+    ],
+    "themes": [
+     "Corse",
+     "Sardaigne",
+     "Baléares",
+     "#CorsicaFerries"
+    ],
+    "hashtags": [
+     "#CorsicaFerries"
+    ],
+    "accessible": true,
+    "notes": null
+   },
+   {
+    "network": "LinkedIn",
+    "url": "https://www.linkedin.com/company/corsica-ferries",
+    "followers": "13,037 followers",
+    "last_post_date": "1w",
+    "posting_frequency": null,
+    "content_types": [
+     "repost"
+    ],
+    "themes": [
+     "Maritime Transportation",
+     "Corse",
+     "Sardaigne",
+     "Baléares"
+    ],
+    "hashtags": [
+     "#main",
+     "#Eductour",
+     "#CorsicaFerries",
+     "#Corse"
+    ],
+    "accessible": true,
+    "notes": null
+   }
+  ],
+  "presence": {
+   "listings": [
+    {
+     "platform": "Google Maps",
+     "url": "https://maps.google.com/?cid=1355590952276519161&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+     "rating": 3.7,
+     "rating_count": 5453,
+     "phone_seen": "04 95 32 14 71",
+     "phone_matches": null,
+     "address_matches": null
+    },
+    {
+     "platform": "Tripadvisor",
+     "url": "https://www.tripadvisor.fr/Attraction_Review-g187141-d8492578-Reviews-Corsica_Ferries-Bastia_Haute_Corse_Corsica.html",
+     "rating": null,
+     "rating_count": null,
+     "phone_seen": null,
+     "phone_matches": null,
+     "address_matches": false
+    },
+    {
+     "platform": "Trustpilot",
+     "url": "https://fr.trustpilot.com/review/corsica-ferries.fr",
+     "rating": 2.7,
+     "rating_count": 252,
+     "phone_seen": "5561860001786",
+     "phone_matches": false,
+     "address_matches": false
+    },
+    {
+     "platform": "PagesJaunes",
+     "url": "https://www.pagesjaunes.fr/pros/00311627",
+     "rating": 2.0,
+     "rating_count": 21,
+     "phone_seen": "0323100004541",
+     "phone_matches": false,
+     "address_matches": true
+    },
+    {
+     "platform": "Yelp",
+     "url": "https://m.yelp.com/biz/corsica-ferries-ajaccio",
+     "rating": null,
+     "rating_count": null,
+     "phone_seen": "0495507882",
+     "phone_matches": false,
+     "address_matches": false
+    },
+    {
+     "platform": "Mappy",
+     "url": "https://fr.mappy.com/poi/5beae4a60351d130e655f625",
+     "rating": 3.0,
+     "rating_count": 20,
+     "phone_seen": "202612011624",
+     "phone_matches": false,
+     "address_matches": true
+    }
+   ],
+   "nap_notes": [
+    "Adresse absente ou différente sur Tripadvisor.",
+    "Téléphone différent sur Trustpilot (5561860001786) de celui retenu (04 95 32 14 71).",
+    "Adresse absente ou différente sur Trustpilot.",
+    "Téléphone différent sur PagesJaunes (0323100004541) de celui retenu (04 95 32 14 71).",
+    "Téléphone différent sur Yelp (0495507882) de celui retenu (04 95 32 14 71).",
+    "Adresse absente ou différente sur Yelp.",
+    "Téléphone différent sur Mappy (202612011624) de celui retenu (04 95 32 14 71)."
+   ],
+   "not_found_on": [
+    "Cylex",
+    "118 712"
+   ]
+  },
+  "languages_clientele": {
+   "site_languages": [
+    "co",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "nl"
+   ],
+   "languages_offered": [
+    "Français",
+    "Italien",
+    "Allemand",
+    "Anglais",
+    "Corse",
+    "Néerlandais",
+    "Espagnol"
+   ],
+   "clientele": [
+    "particuliers",
+    "familles",
+    "propriétaires d'animaux"
+   ],
+   "evidence": [
+    "Voyagez en famille pour les enfants de 4 à 11 ans",
+    "Voyagez bien accompagné la traversée pour votre chien"
+   ]
+  },
+  "existing_site": {
+   "url": "https://www.corsica-ferries.fr/",
+   "reachable": true,
+   "https": true,
+   "response_ms": 529,
+   "page_weight_kb": 64,
+   "mobile_viewport": true,
+   "language": "fr",
+   "cms": null,
+   "analytics": [
+    "Google Tag Manager"
+   ],
+   "structured_data": [
+    "Answer",
+    "FAQPage",
+    "ImageObject",
+    "Offer",
+    "Organization",
+    "Person",
+    "PostalAddress",
+    "Question",
+    "Searchaction",
+    "WebPage",
+    "WebSite"
+   ],
+   "has_sitemap": true,
+   "cookie_banner": false,
+   "copyright_year": 2026,
+   "nav": [
+    "M'enregistrer",
+    "Mes billets et points",
+    "Mes informations",
+    "Modifier mon mot de passe",
+    "Mes avantages",
+    "Foire aux questions",
+    "Réserver mon ferry",
+    "Comparer les destinations",
+    "Mes billets",
+    "Mes recherches",
+    "Mon compte",
+    "Aide",
+    "IT",
+    "DE",
+    "EN",
+    "CO",
+    "NL",
+    "ES",
+    "Tarifs standard / flex",
+    "Tarif résident Corse"
+   ],
+   "pages": [
+    {
+     "url": "https://www.corsica-ferries.fr/",
+     "title": "Corsica Ferries - Réservez votre ferry Corse, bateau corse",
+     "h1": "Réserver mon ferry",
+     "meta_description": "Réservez votre ferry pour la Corse, la Sardaigne et les Baléares avec Corsica Ferries, compagnie maritime de transport de passagers, véhicules & fret.",
+     "words": 915
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/corsica-club/faq/",
+     "title": "Foire aux questions",
+     "h1": "Foire aux questions",
+     "meta_description": "Foire aux questions: comment pouvons-nous vous aider ? Toutes les questions les plus fréquentes et les réponses",
+     "words": 1731
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/faq/corse-sardaigne.html",
+     "title": "Questions fréquentes & réponses - Aide & Contact Corsica Ferries",
+     "h1": "Comment pouvons-nous vous aider ?",
+     "meta_description": "Gagnez du temps ! Accédez aux réponses aux questions les plus fréquemment posées sans avoir à nous contacter.",
+     "words": 1106
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/tarifs.html",
+     "title": "Billets de ferry Corse, Sardaigne, Baléares : tarifs Standard et Flex",
+     "h1": "Quel est le tarif d'une traversée pour la Corse, la Sardaigne ou les Baléares ?",
+     "meta_description": "Bénéficiez de tarifs attractifs et d'une grande flexibilité pour organiser votre voyage. Partez à la découverte des îles avec Corsica Ferries",
+     "words": 993
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/resident-corse.html",
+     "title": "Offre résident Corse : Traversées en Ferry à Prix Réduits",
+     "h1": "Offres et Tarifs pour les résidents corses",
+     "meta_description": "Découvrez toutes nos offres sur mesure pour les résidents : billets modifiables, séjours prolongés et réductions jusqu'à -30%.",
+     "words": 1438
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/offres-enfants.html",
+     "title": "Voyage en Ferry avec Enfants : Promos Corse Sardaigne",
+     "h1": "Offres pour les enfants",
+     "meta_description": "La Corse, la Sardaigne ou les Baléares en famille, c'est facile avec Corsica Ferries ! Découvrez nos offres spéciales et nos services pour les enfants à bord.",
+     "words": 941
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/offres-chiens.html",
+     "title": "Voyager avec son Chien : Promos Ferry Corse Sardaigne",
+     "h1": "Voyager avec votre chien !",
+     "meta_description": "Préparez votre voyage en ferry avec votre chien vers la Corse, la Sardaigne ou les Baléares. Informations pratiques et réservation facile.",
+     "words": 1086
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/offre-corse.html",
+     "title": "Promo Ferry Corse 2027 | Offres Officielles – Corsica Ferries",
+     "h1": "Ferry Corse promo : les meilleures offres pour partir au meilleur prix",
+     "meta_description": "Promos ferry Corse en direct : Bastia, Ajaccio, Île-Rousse, Porto-Vecchio. Réservez au meilleur prix sans intermédiaire avec Corsica Ferries.",
+     "words": 716
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/offre-sardaigne.html",
+     "title": "Offres Ferry Sardaigne: Promotions et Bons Plans",
+     "h1": "La Sardaigne au meilleur prix",
+     "meta_description": "Voyagez en ferry vers la Sardaigne avec Corsica Ferries et profitez de nos offres spéciales. Confort et tarifs attractifs pour des vacances réussies.",
+     "words": 829
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/offre-baleares.html",
+     "title": "Promos Baléares : Réservez votre traversée en ferry",
+     "h1": "Nos offres pour les Baléares, Majorque & Minorque",
+     "meta_description": "Voyagez vers les Baléares avec Corsica Ferries et bénéficiez de tarifs spéciaux. Réservez votre ferry et découvrez les îles en toute liberté.",
+     "words": 758
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/escapades/offres.html",
+     "title": "Escapades en Ferry : courts séjours tout compris",
+     "h1": "Nos offres Escapades & Réveillon",
+     "meta_description": "Profitez d'une escapade le temps d'un week-end et découvrez Rome, Cinque Terre, Naples, Palerme, ou encore Ajaccio, Palma de Majorque.",
+     "words": 9272
+    },
+    {
+     "url": "https://www.corsica-ferries.fr/promo/offre-moto.html",
+     "title": "Offres spéciales ferry pour découvrir la Corse à Moto",
+     "h1": "Découvrez les îles à moto !",
+     "meta_description": "Partez à l'aventure en moto et explorez les magnifiques paysages de Corse, Sardaigne et Majorque. Réservez votre ferry dès maintenant.",
+     "words": 1132
+    }
+   ],
+   "images_total": 412,
+   "images_without_alt": 51,
+   "broken_links": [],
+   "strengths": [
+    "Site en HTTPS",
+    "Balise viewport présente (adapté au mobile)",
+    "Données structurées : Answer, FAQPage, ImageObject, Offer, Organization"
+   ],
+   "issues": [
+    "Pas de numéro de téléphone cliquable (tel:)"
+   ],
+   "javascript_rendered": false,
+   "notes": "12 page(s) lue(s) sur le site."
+  },
+  "seo": {
+   "primary_keywords": [
+    "Corsica Ferries",
+    "ferry Corse",
+    "billet ferry Méditerranée"
+   ],
+   "local_keywords": [
+    "ferry Corse Bastia Toulon",
+    "traversée maritime Sardaigne Baléares"
+   ],
+   "long_tail": [
+    "réserver billet ferry Toulon Bastia de nuit",
+    "comparer traversée maritime Corse Sardaigne"
+   ],
+   "questions": [
+    "Comment réserver une traversée en ferry vers la Corse ?",
+    "Quels sont les horaires des ferries pour la Sardaigne et les Baléares ?"
+   ],
+   "competitor_keywords": [
+    "ferry Méditerranée",
+    "ferry Corse",
+    "ferry Sardaigne",
+    "Marseille Corse",
+    "GNV ferries",
+    "Baleària"
+   ],
+   "suggested_title": "Corsica Ferries : Billets de ferry Corse, Sardaigne, Baléares",
+   "suggested_meta_description": "Réservez votre traversée en ferry avec Corsica Ferries vers la Corse, la Sardaigne et les Baléares. Comparez les offres et embarquez dès 42€ !",
+   "notes": "Les volumes de recherche ne sont pas mesurés dans cette analyse."
+  },
+  "inspiration": {
+   "country": "France",
+   "competition": {
+    "area": "Méditerranée occidentale (France, Italie, Corse, Sardaigne)",
+    "criteria": "Classés par proximité géographique et popularité (note x nombre d'avis), les concurrents directs passant avant les services proches.",
+    "competitors": [
+     {
+      "name": "La Méridionale",
+      "website": null,
+      "address": "Marseille, France",
+      "match": "direct",
+      "services": [
+       "Transport de passagers",
+       "Transport de véhicules",
+       "Fret maritime",
+       "Restauration et cabines à bord"
+      ],
+      "positioning": "Compagnie maritime axée sur la convivialité, le confort de voyage et l'authenticité de l'expérience à bord.",
+      "strengths": [
+       "Service client attentionné",
+       "Traversées axées sur la détente et le repos"
+      ],
+      "weaknesses": [
+       "Desserve principalement le sud de la Corse depuis Marseille"
+      ],
+      "price_level": "€€",
+      "tone": "Accueillant, authentique et professionnel.",
+      "site_features": [
+       "Réservation en ligne",
+       "FAQ",
+       "Informations pratiques de voyage",
+       "Espace fret"
+      ],
+      "standout": [
+       "Ambiance chaleureuse typique et gastronomie corse à bord"
+      ],
+      "target_audience": "Voyageurs en quête d'authenticité, familles et chauffeurs routiers.",
+      "service_area": "Marseille vers la Corse (Ajaccio, Porto-Vecchio) et Tanger (Maroc).",
+      "offers": [
+       {
+        "title": "Voyages en ferry et transport de fret",
+        "price": null,
+        "details": "Traversées maritimes de nuit et de jour entre Marseille et la Corse du Sud (Ajaccio, Porto-Vecchio) ainsi que le Maroc.",
+        "source_url": null
+       }
+      ],
+      "portfolio_examples": [],
+      "trust_signals": [
+       "Ancienneté et ancrage historique dans le transport maritime vers la Corse"
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Formulaire de contact",
+       "FAQ en ligne"
+      ],
+      "photo_style": "Photographies maritimes de nuit et de jour, ambiance de croisière authentique et calme à bord.",
+      "typography_notes": "Typographie claire et institutionnelle.",
+      "page_title": "La Méridionale | Ferry en Méditerranée",
+      "meta_description": null,
+      "keywords_seen": [
+       "La Méridionale",
+       "ferry Méditerranée",
+       "fret maritime Corse",
+       "Marseille Corse"
+      ],
+      "social": [],
+      "sources": [
+       "https://www.lameridionale.fr/fr/destinations",
+       "https://www.lameridionale.fr/fr/faq"
+      ],
+      "reviews": [],
+      "rank": 1,
+      "distance_km": null,
+      "rating": null,
+      "rating_count": null,
+      "popularity_score": null,
+      "proximity_score": null,
+      "rank_score": 0.305,
+      "maps_url": null,
+      "colors": [],
+      "fonts": []
+     },
+     {
+      "name": "Moby Lines",
+      "website": null,
+      "address": "Naples, Italie",
+      "match": "direct",
+      "services": [
+       "Transport passagers et véhicules",
+       "Offres spéciales et promotions traversées",
+       "Restauration et loisirs à bord"
+      ],
+      "positioning": "Compagnie maritime familiale italienne particulièrement adaptée aux familles avec enfants grâce à son univers visuel ludique.",
+      "strengths": [
+       "Très forte présence sur les lignes Italie-Sardaigne-Corse",
+       "Offres promotionnelles fréquentes"
+      ],
+      "weaknesses": [
+       "Expérience à bord parfois jugée moins haut de gamme sur les navires plus anciens"
+      ],
+      "price_level": "€€",
+      "tone": "Ludique, dynamique et commercial.",
+      "site_features": [
+       "Réservation en ligne",
+       "Espace offres et promotions",
+       "Centre d'assistance"
+      ],
+      "standout": [
+       "Flotte aux décors uniques inspirés des Looney Tunes"
+      ],
+      "target_audience": "Familles, touristes estivaux et vacanciers motorisés.",
+      "service_area": "Italie et France (Nice, Toulon) vers la Corse, la Sardaigne et l'île d'Elbe.",
+      "offers": [
+       {
+        "title": "Liaisons maritimes passagers et véhicules",
+        "price": null,
+        "details": "Traversées en ferry avec une flotte thématisée (Looney Tunes) reliant l'Italie continentale et la France à la Corse et la Sardaigne.",
+        "source_url": null
+       }
+      ],
+      "portfolio_examples": [],
+      "trust_signals": [
+       "Plus d'un siècle d'histoire maritime familiale"
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Centre de réservation",
+       "Formulaire de contact"
+      ],
+      "photo_style": "Visuels colorés, ludiques, présence des personnages de cartoons sur les coques des navires.",
+      "typography_notes": "Polices rondes, colorées et dynamiques.",
+      "page_title": "Moby : votre voyage commence en ligne! Réservez votre ferry",
+      "meta_description": null,
+      "keywords_seen": [
+       "Moby",
+       "ferry Sardaigne",
+       "ferry Corse",
+       "voitures et passagers"
+      ],
+      "social": [],
+      "sources": [
+       "https://www.mobylines.fr/",
+       "https://www.mobylines.fr/traversees/"
+      ],
+      "reviews": [],
+      "rank": 2,
+      "distance_km": null,
+      "rating": null,
+      "rating_count": null,
+      "popularity_score": null,
+      "proximity_score": null,
+      "rank_score": 0.305,
+      "maps_url": null,
+      "colors": [],
+      "fonts": []
+     },
+     {
+      "name": "Grandi Navi Veloci (GNV)",
+      "website": null,
+      "address": "Gênes, Italie",
+      "match": "similar",
+      "services": [
+       "Transport passagers et véhicules",
+       "Fret",
+       "Services MICE / événements d'entreprise à bord"
+      ],
+      "positioning": "Acteur majeur du transport maritime en Méditerranée proposant des prestations proches des navires de croisière.",
+      "strengths": [
+       "Réseau étendu à l'échelle de la Méditerranée",
+       "Capacité d'accueil importante"
+      ],
+      "weaknesses": [
+       "Ne dessert pas spécifiquement les liaisons courtes vers la Corse au départ de la France"
+      ],
+      "price_level": "€€",
+      "tone": "Moderne, institutionnel et grand public.",
+      "site_features": [
+       "Réservation en ligne",
+       "Programme de fidélité",
+       "Espace groupes et MICE",
+       "FAQ"
+      ],
+      "standout": [
+       "Proposition de services MICE et privatisation partielle de navires pour entreprises"
+      ],
+      "target_audience": "Voyageurs au long cours, touristes, diasporas et entreprises pour des événements.",
+      "service_area": "Méditerranée (Italie, France, Espagne, Maroc, Tunisie, Albanie, Algérie).",
+      "offers": [
+       {
+        "title": "Traversées en ferry en Méditerranée",
+        "price": null,
+        "details": "Transport maritime de passagers et de véhicules, organisation d'événements professionnels à bord (MICE).",
+        "source_url": null
+       }
+      ],
+      "portfolio_examples": [],
+      "trust_signals": [
+       "Compagnie établie avec un large réseau de lignes internationales"
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Espace client",
+       "Formulaire en ligne"
+      ],
+      "photo_style": "Visuels lumineux de grands navires de croisière, intérieurs confortables.",
+      "typography_notes": "Typographie sans-serif épurée et contemporaine.",
+      "page_title": "GNV - Ferries Sicile, Sardaigne, Maroc, Tunisie, Espagne ...",
+      "meta_description": null,
+      "keywords_seen": [
+       "GNV",
+       "Grandi Navi Veloci",
+       "ferries Sicile Sardaigne Maroc"
+      ],
+      "social": [],
+      "sources": [
+       "https://www.gnv.it/fr",
+       "https://www.gnv.it/fr/mice"
+      ],
+      "reviews": [],
+      "rank": 3,
+      "distance_km": null,
+      "rating": null,
+      "rating_count": null,
+      "popularity_score": null,
+      "proximity_score": null,
+      "rank_score": 0.213,
+      "maps_url": null,
+      "colors": [],
+      "fonts": []
+     }
+    ],
+    "insights": {
+     "summary": "Les concurrents directs et similaires misent fortement sur la réservation en ligne fluide, des programmes de fidélité attractifs et des services à bord thématiques (familles, fret, MICE).",
+     "common_services": [
+      "Transport maritime de passagers",
+      "Transport de véhicules (voitures, motos, camping-cars)",
+      "Transport de fret et marchandises",
+      "Hébergement en cabines et fauteuils",
+      "Restauration à bord"
+     ],
+     "services_missing_for_client": [],
+     "typical_site_sections": [
+      "Moteur de réservation",
+      "Destinations / Lignes",
+      "Offres spéciales",
+      "Programme de fidélité",
+      "FAQ / Aide"
+     ],
+     "tone_of_voice": "Professionnel, informatif, accueillant, commercial",
+     "price_positioning": "Variables selon la saison, les destinations (Corse, Sardaigne, Baléares, Maroc) et les types de cabines ou véhicules.",
+     "design_trends": [
+      "Photographies grand format de navires en mer",
+      "Mise en avant des innovations écoresponsables (GNL)",
+      "Interfaces de réservation rapides et fluides"
+     ],
+     "photo_style_trends": [
+      "Ambiance lumineuse et ensoleillée",
+      "Visuels léchés des ponts extérieurs et des espaces de détente",
+      "Mise en scène chaleureuse des familles et des voyageurs"
+     ],
+     "differentiators": [
+      "Univers ludique familial (Moby Lines), prestations de croisière (GNV), authenticité et convivialité (La Méridionale)"
+     ],
+     "gaps_opportunities": [
+      "Intégration d'un club de fidélité avancé (comme Baleària Club) ou d'offres MICE spécifiques (comme GNV)"
+     ],
+     "recommendations": [
+      "Renforcer la communication sur l'expérience de voyage (confort, détente) pour rivaliser avec les prestations de type croisière de GNV."
+     ],
+     "color_trends": [],
+     "font_trends": [],
+     "client_color_position": null
+    }
+   },
+   "best_in_sector": {
+    "criteria": "Benchmarking de compagnies maritimes de référence en Méditerranée (transport de passagers, véhicules, fret, parcours client digital et services à bord).",
+    "companies": [
+     {
+      "name": "Baleària",
+      "website": "https://www.balearia.com/fr",
+      "address": "Estación Marítima, 03700 Dénia, Alicante, Espagne",
+      "match": "similar",
+      "services": [
+       "Transport maritime passagers et véhicules",
+       "Fast-ferries (navires à grande vitesse)",
+       "Transport de fret",
+       "Programme de fidélité et CLUB"
+      ],
+      "positioning": "Leader du transport maritime innovant, axé sur la digitalisation, la rapidité et la fidélisation client.",
+      "strengths": [
+       "Innovation technologique et flotte moderne de navires rapides",
+       "Large réseau de destinations en Méditerranée occidentale"
+      ],
+      "weaknesses": [],
+      "price_level": "€€",
+      "tone": "Dynamique, moderne, incitatif et axé sur l'expérience de voyage.",
+      "site_features": [
+       "Moteur de réservation ultra-rapide",
+       "Programme de fidélité (Baleària Club)",
+       "Horaires et routes interactifs",
+       "Gestion de compte client en ligne",
+       "Informations sur la flotte high-tech"
+      ],
+      "standout": [
+       "Programme de fidélité très développé (« Baleària Club ») favorisant la récurrence d'achat.",
+       "Présentation moderne et interactive des routes et des types de navires (dont les fast-ferries)."
+      ],
+      "target_audience": "Touristes, résidents des îles, vacanciers et professionnels du transport.",
+      "service_area": "Espagne, Îles Baléares, Algérie, Maroc",
+      "offers": [
+       {
+        "title": "Baleària Club",
+        "price": "Gratuit",
+        "details": "Programme de fidélité Baleària Club avec points et avantages exclusifs",
+        "source_url": "https://www.balearia.com/fr"
+       }
+      ],
+      "portfolio_examples": [],
+      "trust_signals": [
+       "Acteur majeur reconnu en Europe, labels de qualité et de durabilité (Green Deal)."
+      ],
+      "contact_channels": [
+       "Téléphone",
+       "Chat / Centre d'aide en ligne",
+       "Espace client (Baleària Club)"
+      ],
+      "photo_style": "Photos dynamiques de navires rapides (fast-ferries), illustrations ensoleillées des destinations balnéaires et des intérieurs modernes.",
+      "typography_notes": "Typographie grasse, punchy et résolument moderne.",
+      "page_title": "Baleària | Réservez votre voyage en ferry",
+      "meta_description": "Réservez vos ferries avec Baleària : liaisons Baléares, Espagne continentale ...",
+      "keywords_seen": [
+       "Baleària",
+       "Ferries",
+       "Voyage",
+       "Baléares",
+       "Espagne"
+      ],
+      "social": [],
+      "sources": [
+       "https://www.balearia.com/fr",
+       "https://www.balearia.com/fr/routes-horaires"
+      ],
+      "reviews": [],
+      "rank": 1,
+      "distance_km": null,
+      "rating": null,
+      "rating_count": null,
+      "popularity_score": null,
+      "proximity_score": null,
+      "rank_score": 0.213,
+      "maps_url": null,
+      "colors": [
+       {
+        "hex": "#FFFFFF",
+        "share": 0.648,
+        "role": "neutral"
+       },
+       {
+        "hex": "#FFA745",
+        "share": 0.093,
+        "role": "primary"
+       },
+       {
+        "hex": "#008193",
+        "share": 0.057,
+        "role": "secondary"
+       },
+       {
+        "hex": "#333333",
+        "share": 0.056,
+        "role": "neutral"
+       },
+       {
+        "hex": "#000000",
+        "share": 0.049,
+        "role": "neutral"
+       },
+       {
+        "hex": "#05687B",
+        "share": 0.038,
+        "role": "accent"
+       }
+      ],
+      "fonts": [
+       "Lato",
+       "Arial",
+       "Montserrat"
+      ]
+     }
+    ],
+    "insights": {
+     "summary": "Corsica Ferries est un acteur leader incontournable en Méditerranée pour le transport de passagers, de véhicules et de fret, face à des concurrents comme La Méridionale, Moby Lines et GNV.",
+     "common_services": [
+      "Transport maritime de passagers et véhicules",
+      "Fret et transport de marchandises",
+      "Cabines, restauration et services connectés à bord"
+     ],
+     "services_missing_for_client": [
+      "Divertissement numérique embarqué centralisé sur une application dédiée"
+     ],
+     "typical_site_sections": [
+      "Réservation en ligne",
+      "Offres et promotions",
+      "Horaires et lignes",
+      "Informations pratiques",
+      "Espace client"
+     ],
+     "tone_of_voice": "Accueillant, professionnel, orienté voyage et évasion",
+     "price_positioning": "Compétitif, à partir de 42€ TTC / pers selon saison et offre",
+     "design_trends": [
+      "Design épuré et moderne aux tons maritimes (bleu, blanc, turquoise)",
+      "Mise en avant visuelle de la flotte et du confort à bord"
+     ],
+     "photo_style_trends": [
+      "Photographies lumineuses et ensoleillées des destinations (mer, îles, ponts de navires)",
+      "Visuels chaleureux des espaces intérieurs, cabines et services de restauration"
+     ],
+     "differentiators": [
+      "Flotte variée et grande capacité (ex. Mega Victoria)",
+      "Large couverture géographique reliant la France et l'Italie vers la Corse, la Sardaigne et les Baléares"
+     ],
+     "gaps_opportunities": [
+      "Développer un programme de fidélité renforcé ou une application mobile très intuitive (inspiré de Baleària ou GNV)"
+     ],
+     "recommendations": [
+      "Mettre en avant les avis positifs sur le confort des cabines et des navires sur le site web",
+      "Optimiser le moteur de réservation en ligne pour fluidifier l'expérience utilisateur (UX)"
+     ],
+     "color_trends": [
+      {
+       "family": "orange",
+       "typical_hex": "#FFA745",
+       "used_by": 1,
+       "out_of": 1
+      },
+      {
+       "family": "turquoise",
+       "typical_hex": "#008193",
+       "used_by": 1,
+       "out_of": 1
+      }
+     ],
+     "font_trends": [
+      "Arial (1/1)",
+      "Montserrat (1/1)",
+      "Lato (1/1)"
+     ],
+     "client_color_position": "La couleur principale du client (bleu) n'est utilisée par aucune des entreprises analysées (la plus courante : orange, 1/1) : forte différenciation, à assumer ou à rapprocher des codes du secteur."
+    }
+   },
+   "advantages": {
+    "unique_services": [
+     "Liaisons multiples vers la Corse, la Sardaigne et les Baléares depuis la France et l'Italie"
+    ],
+    "better_than_competitors": [
+     {
+      "topic": "Confort et propreté à bord",
+      "evidence": "Les avis clients soulignent la propreté, la taille et le confort des navires (ex. Mega Victoria), ainsi que la qualité des traversées de jour comme de nuit.",
+      "sources": [
+       "Google Reviews"
+      ]
+     }
+    ],
+    "competitors_stronger": [],
+    "to_highlight": [
+     "Traversées maritimes confortables de jour comme de nuit",
+     "Navires grands, propres et agréables (ex. Mega Victoria)"
+    ]
+   },
+   "expected_features": [
+    {
+     "feature": "Moteur de réservation en ligne de billets de ferry",
+     "why": "Présent sur l'ensemble des sites concurrents et indispensable pour la vente de billets de transport maritime.",
+     "evidence": [
+      "Site internet du client (Corsica Ferries)",
+      "Sites des concurrents (La Méridionale, Moby Lines, GNV, Baleària)"
+     ],
+     "priority": "essentiel"
+    },
+    {
+     "feature": "Espace client / Compte personnel et gestion des réservations",
+     "why": "Permet aux voyageurs de gérer leurs traversées et leurs données personnelles facilement.",
+     "evidence": [
+      "Sites de GNV, Baleària et La Méridionale"
+     ],
+     "priority": "essentiel"
+    },
+    {
+     "feature": "Informations détaillées sur les cabines, fauteuils et services à bord",
+     "why": "Attendu par les passagers souhaitant planifier leur confort lors des traversées de nuit ou de jour.",
+     "evidence": [
+      "Avis clients (Leo DECOSSE MARTIN, Audric Bertolotto) mentionnant la qualité des traversées de nuit et des cabines"
+     ],
+     "priority": "essentiel"
+    },
+    {
+     "feature": "Rubrique offres spéciales et promotions",
+     "why": "Permet de mettre en avant les tarifs attractifs (à partir de 42€) et de stimuler les réservations.",
+     "evidence": [
+      "Sites de Moby Lines et GNV"
+     ],
+     "priority": "utile"
+    },
+    {
+     "feature": "Programme de fidélité / Club client",
+     "why": "Fidélise la clientèle régulière voyageant souvent vers la Corse, la Sardaigne ou les Baléares.",
+     "evidence": [
+      "Sites de Baleària et GNV"
+     ],
+     "priority": "utile"
+    },
+    {
+     "feature": "FAQ et informations pratiques (formalités, embarquement, animaux)",
+     "why": "Rassure les voyageurs avant le départ et réduit les sollicitations du service client.",
+     "evidence": [
+      "Tous les concurrents disposent d'une FAQ / Centre d'aide"
+     ],
+     "priority": "essentiel"
+    }
+   ],
+   "notes": "Recherche concurrentielle réalisée pour Corsica Ferries dans le secteur du transport maritime en Méditerranée. Analyse des acteurs majeurs du transport maritime de passagers et de fret en Méditerranée (Corse, Sardaigne, Baléares, Espagne, France)."
+  },
+  "meta": {
+   "confidence": 0.95,
+   "conflicts": [],
+   "sources": [
+    "https://www.corsica-ferries.fr/",
+    "https://www.visit-corsica.com/",
+    "Google Places"
+   ],
+   "notes": "Compagnie maritime majeure dont le siège et les activités principales sont ancrés à Bastia."
+  }
+ },
+ "logo": {
+  "found_online": true,
+  "source": "web",
+  "url": "https://co.corsicaferries.com/html/2017/img/logo/corsica-logo_fr.png",
+  "svg": null,
+  "svg_url": null,
+  "png_url": null,
+  "png_base64": null,
+  "background_hex": null
+ },
+ "events": [
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "Corsica Ferries Bastia site officiel"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2426 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "scrape_page",
+   "args": {
+    "url": "https://www.corsica-ferries.fr/"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "scrape_page",
+   "summary": "7000 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "places_lookup",
+   "args": {
+    "query": "Corsica Ferries Bastia"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "places_lookup",
+   "summary": "2881 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "Corsica Ferries Bastia services lignes"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2607 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "extract_brand_colors",
+   "args": {
+    "url": "https://www.corsica-ferries.fr/"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "extract_brand_colors",
+   "summary": "5 couleurs (page rendue)"
+  },
+  {
+   "type": "info",
+   "msg": "Phase « inspiration » : recherche des concurrents et des meilleures entreprises du secteur (France)…"
+  },
+  {
+   "type": "info",
+   "msg": "Inspiration · concurrents…"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "compagnie maritime ferry corse concurrents corsica lineas moby lines tirrenia"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3071 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "site:corsicalinea.com"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2976 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:corsicalinea.com accueil",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2867 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:mobylines.fr",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3051 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:lameridionale.fr",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3047 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:gnv.it/fr",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3019 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:tirrenia.it",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2575 caractères reçus"
+  },
+  {
+   "type": "info",
+   "msg": "Inspiration · meilleures entreprises du secteur…"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "compagnie maritime ferry corse sardaigne concurrence mobylines latributfaro sncm cmc",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3315 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "compagnies maritimes ferry france mediterranean la meridionale cmn tirrenia moby lines"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2663 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:lameridionale.fr",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3086 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "site:mobylines.fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3057 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:gnv.it",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "1920 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "site:corsica-linea.fr",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "111 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"corsica linea\" site officiel transport maritime corse",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2132 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "language": "fr",
+    "query": "site:corsicalinea.com"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "3137 caractères reçus"
+  },
+  {
+   "type": "tool_call",
+   "tool": "search_web",
+   "args": {
+    "query": "\"balearia\" site officiel transport maritime espagne baleines",
+    "language": "fr"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "search_web",
+   "summary": "2525 caractères reçus"
+  },
+  {
+   "type": "info",
+   "msg": "Mesures : notes, avis, distances et couleurs de 5 sites…"
+  },
+  {
+   "type": "info",
+   "msg": "Écartés (hors du pays du client) : Tirrenia"
+  },
+  {
+   "type": "info",
+   "msg": "Synthèse : avantages, fonctionnalités attendues, avis et mots-clés…"
+  },
+  {
+   "type": "info",
+   "msg": "Inspiration : 3 concurrent(s), 1 entreprise(s) de référence."
+  },
+  {
+   "type": "tool_call",
+   "tool": "site_audit",
+   "args": {
+    "url": "https://www.corsica-ferries.fr/"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "site_audit",
+   "summary": "12 page(s) lue(s), 1 point(s) à corriger, 1 moyen(s) de contact"
+  },
+  {
+   "type": "tool_call",
+   "tool": "social_finder",
+   "args": {
+    "query": "Corsica Ferries"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "social_finder",
+   "summary": "7 profil(s) confirmé(s) (Instagram, Facebook, YouTube, TikTok, LinkedIn, X, Pinterest) ; nouveaux : TikTok, LinkedIn, Pinterest"
+  },
+  {
+   "type": "tool_call",
+   "tool": "directory_presence",
+   "args": {
+    "query": "Corsica Ferries"
+   }
+  },
+  {
+   "type": "tool_call",
+   "tool": "social_activity",
+   "args": {
+    "url": "7 profil(s)"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "directory_presence",
+   "summary": "6 fiche(s) trouvée(s) ; 7 incohérence(s) nom/adresse/téléphone"
+  },
+  {
+   "type": "tool_result",
+   "tool": "social_activity",
+   "summary": "6/6 profil(s) lisible(s) publiquement"
+  },
+  {
+   "type": "tool_call",
+   "tool": "extract_profile",
+   "args": {
+    "url": "13 page(s) de texte"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "extract_profile",
+   "summary": "2 élément(s) de confiance vérifiés ; 0 affirmation(s) non retrouvée(s) dans les textes écartée(s)"
+  },
+  {
+   "type": "tool_call",
+   "tool": "local_news",
+   "args": {
+    "query": "Corsica Ferries Bastia"
+   }
+  },
+  {
+   "type": "tool_result",
+   "tool": "local_news",
+   "summary": "11 article(s) ; presse locale : corsematin.com, corsenetinfos.corsica, fr.wikinews.org, france3-regions.franceinfo.fr"
+  }
+ ]
+}

@@ -27,8 +27,12 @@ Remplissez ensuite les champs essentiels dans `.env` :
 | `OSINT_MODEL` | Modèle utilisé par l'agent OSINT (`gemini-3.8-flash` en payant, `gemini-3.6-flash` en gratuit). |
 | `GOODBARBER_WEBZINE_ID` | Id de l'app GoodBarber sur laquelle l'agent travaille. |
 | `GOODBARBER_API_KEY` | Clé Builder API (`myapp_<id>_...`) pour afficher le titre et le type de l'app. |
+| `SERPER_API_KEY` | *(Recommandé)* Moteur de recherche web principal pour le module OSINT v6. |
+| `BRAVE_API_KEY` | *(Facultatif)* Moteur de recherche secondaire pour le module OSINT v6. |
 | `GOOGLE_PLACES_API_KEY` | *(Facultatif)* Enrichit les fiches lieux/horaires/avis dans l'OSINT. |
 | `JINA_API_KEY` | *(Facultatif)* Améliore la lecture de pages web dans l'OSINT. |
+| `ENABLE_GEMINI_GROUNDING` | `true`/`false` — active la recherche web complémentaire Google Search (`research.py`). |
+| `ENABLE_IMAGE_GENERATION` | `false` par défaut (banque stock libre + scraping officiel) ; `true` pour `gemini-3.1-flash-image`. |
 
 > **Clé Gemini gratuite vs Pay-as-you-go :** en offre gratuite, `gemini-3.8-flash` est limité à 20 req/jour et la génération d'images (`gemini-3.1-flash-image`) a un quota à 0 (le backend bascule automatiquement sur `gemini-3.6-flash` + photos Wikimedia Commons). Avec une clé Pay-as-you-go (Tier 1), une app complète avec images coûte environ **0,15 € à 0,45 €**.
 
@@ -69,7 +73,7 @@ uv run uvicorn app.main:app --reload --port 8000
 # 2. Frontend (port 3000)
 cd frontend && npm install && npm run dev
 
-# 3. Module OSINT (facultatif, port 8001 — sinon repli auto sur INSEE + démos)
+# 3. Module OSINT (facultatif, port 8001 — sinon repli auto sur INSEE)
 cd osint/infra && docker compose up -d          # SearXNG (:8080)
 cd osint && ./install.sh
 cd osint/backend && ../.venv/bin/uvicorn main:app --port 8001
@@ -96,23 +100,31 @@ docker compose config -q
 goodBarber2026/
 ├── .env.example                 # Configuration UNIQUE (Gemini, GoodBarber, OSINT, Frontend)
 ├── docker-compose.yml           # Orchestration des 4 services (frontend, backend, osint, searxng)
+├── docs/
+│   ├── SYNTHESE.md              # Synthèse écrite (sources, résultats, limites, temps & coût)
+│   └── goodbarber_mcp_best_practices.md  # Playbook UI/UX & règles MCP vérifiées
 ├── PROJECT_SYNC.md              # Mémoire partagée Claude ↔ Gemini
-├── osint/                       # Service BrandKit OSINT (port 8001) + SearXNG (port 8080)
+├── osint/                       # Service BrandKit OSINT v6 (port 8001) + SearXNG (port 8080)
 │   ├── Dockerfile
-│   └── backend/                 # Agent OSINT, extraction charte/logo SVG, POST /api/v1/brandkit
+│   └── backend/                 # Agent OSINT v6, extraction charte/logo SVG, POST /api/v1/brandkit
 ├── backend/                     # FastAPI + Gemini + MCP GoodBarber (port 8000)
-│   ├── Dockerfile
+│   ├── Dockerfile               # Inclut Chromium headless pour les captures d'aperçu
+│   ├── dossiers/                # Dossiers de recherche enregistrés et rejouables sans quota OSINT
 │   ├── scripts/gb_mcp_login.py  # Connexion OAuth MCP (local ou Docker)
 │   ├── app/
-│   │   ├── main.py              # API REST + SSE (sessions, resolve, build, chat, ingest/osint)
-│   │   ├── schemas/             # OsintBundle, AppBlueprint, SessionState (snake_case)
+│   │   ├── main.py              # API REST + SSE (sessions, choose, resolve, build, chat, dossiers, ingest/osint)
+│   │   ├── schemas/             # OsintBundle, AppBlueprint, SessionState (snake_case strict)
 │   │   └── services/
-│   │       ├── goodbarber_mcp.py     # Client MCP OAuth 2.1 (backend/.mcp/)
-│   │       ├── goodbarber_agent.py   # Pipeline 4 phases (reset, médias, DA/nav, contenu, Home/QA)
-│   │       ├── media_service.py      # Photos OSINT + Gemini Image (img://) + repli Wikimedia
-│   │       ├── osint_provider.py     # Adaptateur BrandKit + connecteur HTTP + fallback INSEE
-│   │       └── …                     # intake multimodal, WCAG 2.1, architect, telemetry
-│   └── tests/test_pipeline.py
+│   │       ├── goodbarber_mcp.py     # Client MCP OAuth 2.1 + refresh proactif (backend/.mcp/)
+│   │       ├── goodbarber_agent.py   # Moteur hybride : reset, médias, DA/menu/Settings, contenu, Home, finition libre
+│   │       ├── goodbarber_design_playbook.py  # 8 archétypes (dont Collectivité/Mairie), lois UX, build_spec
+│   │       ├── media_service.py      # Site officiel + stock libre anti-concurrents + Pillow + Gemini Image
+│   │       ├── osint_provider.py     # Adaptateur BrandKit v6 + détection homonymes + fallback INSEE
+│   │       ├── public_open_data.py   # Open Data officiel collectivités (geo.api.gouv.fr, service-public.fr)
+│   │       ├── preview_shots.py      # Captures Chromium parallèles de chaque page du menu
+│   │       ├── research.py           # Recherches web complémentaires sourcées (Google Search grounding)
+│   │       └── …                     # approach, intake multimodal, WCAG 2.1, architect, telemetry
+│   └── tests/test_pipeline.py   # 39 tests pytest isolés du réseau
 └── frontend/                    # Next.js 15 + React 19 + Tailwind v4 + Framer Motion (port 3000)
     ├── Dockerfile
     └── src/
@@ -121,6 +133,15 @@ goodBarber2026/
         ├── lib/api.ts           # Client HTTP + SSE
         └── types/studio.ts      # Miroir TypeScript des schémas Pydantic
 ```
+
+---
+
+## 6. Choix techniques clés & documentation complémentaire
+
+- **Moteur hybride déterministe + agentique** : la palette 20 couleurs WCAG 2.1, l'en-tête compact, le menu (logo + copyright + icônes `v2:*`), les réglages `Settings` et les blocs natifs sont appliqués de manière déterministe en Python ; Gemini rédige l'Approche, le plan de structure/contenu et réalise une passe de finition libre bornée (sans suppression, avec nettoyage des blocs vides).
+- **Dossiers rejouables (`backend/dossiers/`)** : chaque recherche OSINT réussie est sauvegardée localement et rejouable depuis l'accueil (« Rejouer un dossier enregistré ») sans consommer de quota OSINT — idéal pour les tests et en Plan B de démonstration.
+- **Synthèse complète** (sources, résultats, limites, estimation temps/coût) : voir [`docs/SYNTHESE.md`](./docs/SYNTHESE.md).
+- **Playbook GoodBarber MCP** : voir [`docs/goodbarber_mcp_best_practices.md`](./docs/goodbarber_mcp_best_practices.md).
 
 ---
 

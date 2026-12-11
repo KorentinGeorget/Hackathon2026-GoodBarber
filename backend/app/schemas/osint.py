@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 FactOrigin = Literal["collected", "generated", "validated"]
 FactStatus = Literal["verified", "conflicting", "missing", "draft"]
 FactCategory = Literal["identity", "contact", "services", "communication", "media"]
-SessionPhase = Literal["idle", "analyzing", "awaiting_validation", "studio", "deployed"]
+SessionPhase = Literal["idle", "analyzing", "awaiting_choice", "awaiting_validation", "studio", "deployed"]
 SectorType = Literal[
     "restaurant",
     "artisan_commerce",
@@ -38,6 +38,7 @@ class SourceSnippet(BaseModel):
     snippet: str
     fetched_at: str
     rating: float | None = None
+    author: str | None = None
 
 
 class ContradictionOption(BaseModel):
@@ -107,6 +108,24 @@ class OsintExpectedFeature(BaseModel):
     feature: str
     why: str | None = None
     priority: str | None = None
+
+
+class CompanyCandidate(BaseModel):
+    """One registered company matching the typed name (homonyms are offered before the OSINT runs)."""
+
+    name: str
+    city: str
+    postal_code: str = ""
+    siren: str = ""
+
+
+class OsintRating(BaseModel):
+    """Public rating on a listing (Google Maps, Tripadvisor…), as measured by the OSINT."""
+
+    platform: str
+    rating: float | None = None
+    count: int | None = None
+    url: str | None = None
 
 
 class OsintPortfolioItem(BaseModel):
@@ -209,3 +228,14 @@ class OsintBundle(BaseModel):
     seo_keywords: list[str] = Field(default_factory=list)
     faq_questions: list[str] = Field(default_factory=list)
     inspiration: OsintInspiration | None = None
+    # OSINT v6: proof, voice and conversion data
+    ratings: list[OsintRating] = Field(default_factory=list)
+    trust_signals: list[str] = Field(default_factory=list)
+    brand_voice: str | None = None
+    signature_phrases: list[str] = Field(default_factory=list)
+    booking_links: list[str] = Field(default_factory=list)
+    cta_texts: list[str] = Field(default_factory=list)
+    languages_offered: list[str] = Field(default_factory=list)
+    mission: str | None = None
+    hashtags: list[str] = Field(default_factory=list)
+    site_nav: list[str] = Field(default_factory=list)

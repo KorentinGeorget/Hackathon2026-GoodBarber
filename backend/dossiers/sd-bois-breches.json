@@ -1,0 +1,507 @@
+{
+ "bundle_id": "osint_bk_b900b55d",
+ "business_name": "SD Bois",
+ "sector_hint": "local_service",
+ "city": "Brèches",
+ "department": "37",
+ "website_url": "https://www.sd-bois.fr/",
+ "siret": null,
+ "has_online_presence": true,
+ "facts": [
+  {
+   "id": "fact_name",
+   "category": "identity",
+   "field": "business_name",
+   "label": "Nom de l'établissement",
+   "value": "SD Bois",
+   "source": "Recherche publique",
+   "confidence": 0.96,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_tagline",
+   "category": "identity",
+   "field": "tagline",
+   "label": "Positionnement",
+   "value": "Fait pousser vos projets",
+   "source": "Recherche publique",
+   "confidence": 0.92,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_description",
+   "category": "identity",
+   "field": "description",
+   "label": "Présentation",
+   "value": "Entreprise spécialisée en construction bois, ossature bois, charpente et aménagement extérieur en Indre-et-Loire (37). Plus de 16 ans d'expérience.",
+   "source": "Recherche publique",
+   "confidence": 0.9,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_address",
+   "category": "contact",
+   "field": "address",
+   "label": "Adresse",
+   "value": "2 route de Château-la-Vallière, Le Jauneau, 37330 Brèches, France",
+   "source": "Recherche publique",
+   "confidence": 0.95,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_phone",
+   "category": "contact",
+   "field": "phone",
+   "label": "Téléphone",
+   "value": "+33672853492",
+   "source": "Recherche publique",
+   "confidence": 0.95,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_website",
+   "category": "communication",
+   "field": "website_url",
+   "label": "Site web",
+   "value": "https://www.sd-bois.fr/",
+   "source": "Recherche publique",
+   "confidence": 0.96,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_services",
+   "category": "services",
+   "field": "signature_products",
+   "label": "Offre & Spécialités",
+   "value": "Ossature bois (Conception, fabrication et montage de structures à ossature bois, extensions et surélévations.), Charpente (Pose et fabrication de charpentes traditionnelles en bois massif ou lamellé-collé.), Bardage (Habillage de façades et amélioration de l'isolation par l'extérieur en bois.), Terrasse bois (Création de terrasses en bois robustes et esthétiques.), Aménagement extérieur (Conception sur mesure de carports, pergolas, abris et cabanes de jardin.)",
+   "source": "Recherche publique",
+   "confidence": 0.92,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_brand_color",
+   "category": "media",
+   "field": "brand_color_primary",
+   "label": "Couleur dominante détectée",
+   "value": "#BE7A50",
+   "source": "Charte mesurée (website)",
+   "confidence": 0.92,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_social",
+   "category": "communication",
+   "field": "social_instagram",
+   "label": "Réseaux sociaux",
+   "value": "Facebook: 61577049744260 · Instagram: sdbois12 · TikTok: sd.bois",
+   "source": "Recherche publique",
+   "confidence": 0.9,
+   "origin": "collected",
+   "status": "verified"
+  },
+  {
+   "id": "fact_iq_iq_hours",
+   "category": "contact",
+   "field": "opening_hours",
+   "label": "Quels sont vos horaires exacts d'ouverture (sema",
+   "value": "7j/7 : 07h00–20h00",
+   "source": "Interview express client",
+   "confidence": 1.0,
+   "origin": "validated",
+   "status": "verified"
+  }
+ ],
+ "reviews": [],
+ "open_data_corsica": [],
+ "competitors": [
+  {
+   "name": "Sennegon Charpente Couverture",
+   "distance_km": 1.0,
+   "rating": 4.2,
+   "has_app": false,
+   "strengths": [
+    "Forte notoriété locale",
+    "Expérience de plus de 40 ans",
+    "Avis clients mis en avant"
+   ],
+   "gap_opportunity": "Pas de grille tarifaire publique",
+   "website": "https://www.sennegon.fr/",
+   "match": "direct",
+   "positioning": "Spécialiste reconnu de la charpente, couverture et ossature bois avec plus de 30/40 ans d'expérience dans le département",
+   "weaknesses": [
+    "Pas de grille tarifaire publique"
+   ],
+   "price_level": "non communiqué",
+   "tone": "Expert, sérieux, qualitatif et orienté satisfaction client",
+   "site_features": [
+    "Avis clients",
+    "Demande de devis en ligne",
+    "Galerie de réalisations",
+    "Présentation des services détaillée"
+   ],
+   "standout": [
+    "Offre très complète incluant l'isolation extérieure et l'aménagement extérieur bois (carport, terrasse)"
+   ],
+   "rating_count": null
+  },
+  {
+   "name": "Charpente Raguin (Raguin Bois Concept)",
+   "distance_km": 34.2,
+   "rating": 4.8,
+   "has_app": false,
+   "strengths": [
+    "Plus de 35 ans d'expérience",
+    "Diversification pertinente vers l'écoconstruction et l'énergie solaire",
+    "Ancrage fort près de Tours"
+   ],
+   "gap_opportunity": "Navigation site un peu dense",
+   "website": "https://www.charpente-raguin.com/",
+   "match": "direct",
+   "positioning": "Artisan charpentier-couvreur tourangeau innovant alliant bois et énergies renouvelables",
+   "weaknesses": [
+    "Navigation site un peu dense"
+   ],
+   "price_level": "non communiqué",
+   "tone": "Dynamique, professionnel et engagé pour l'habitat durable",
+   "site_features": [
+    "Présentation de l'entreprise",
+    "Galerie photos",
+    "Formulaire de contact",
+    "Actualités / recrutements"
+   ],
+   "standout": [
+    "Double compétence en charpente/ossature bois et pose de panneaux photovoltaïques"
+   ],
+   "rating_count": 5
+  },
+  {
+   "name": "Thibault Frères",
+   "distance_km": 51.5,
+   "rating": 4.7,
+   "has_app": false,
+   "strengths": [
+    "Savoir-faire artisanal solide",
+    "Large palette de services (charpente, couverture, ossature bois)",
+    "Proximité géographique"
+   ],
+   "gap_opportunity": "Peu d'indications tarifaires publiques en ligne",
+   "website": "https://www.thibault-bois.com/",
+   "match": "direct",
+   "positioning": "Entreprise artisanale de charpente, couverture et ossature bois ancrée localement avec bureau d'études intégré",
+   "weaknesses": [
+    "Peu d'indications tarifaires publiques en ligne"
+   ],
+   "price_level": "non communiqué",
+   "tone": "Professionnel, artisanal, rassurant et technique",
+   "site_features": [
+    "Galerie de réalisations",
+    "Présentation du bureau d'études",
+    "Page contact"
+   ],
+   "standout": [
+    "Bureau d'études intégré et utilisation de prises de vue par drone pour les chantiers"
+   ],
+   "rating_count": 10
+  },
+  {
+   "name": "SAS Raimbault",
+   "distance_km": 35.9,
+   "rating": 5.0,
+   "has_app": false,
+   "strengths": [
+    "Expertise reconnue en toiture et charpente",
+    "Implantation en zone d'activités facilitant la logistique"
+   ],
+   "gap_opportunity": "Peu de détails sur les réalisations d'ossature bois sur la page d'accueil principale",
+   "website": "https://www.raimbault37.fr/",
+   "match": "similar",
+   "positioning": "Entreprise spécialisée en charpente, couverture et ossature bois basée dans la zone industrielle de Château-Renault",
+   "weaknesses": [
+    "Peu de détails sur les réalisations d'ossature bois sur la page d'accueil principale"
+   ],
+   "price_level": "non communiqué",
+   "tone": "Professionnel, rigoureux et de proximité",
+   "site_features": [
+    "Rubrique actualités",
+    "Espace avis clients",
+    "Formulaire de contact et devis",
+    "Newsletter"
+   ],
+   "standout": [
+    "Présence d'une rubrique dédiée aux actualités et aux avis clients vérifiés"
+   ],
+   "rating_count": 3
+  }
+ ],
+ "raw_notes": "Entreprise spécialisée en construction bois, ossature bois, charpente et aménagement extérieur en Indre-et-Loire (37). Plus de 16 ans d'expérience.",
+ "prompt_injection_flags": [],
+ "logo_url": "https://www.sd-bois.fr/oktThemes/ra165-s/images/head-logo.png",
+ "logo_background_hex": null,
+ "brand_colors": [
+  "#BE7A50",
+  "#FFFFFF",
+  "#3F3F3F",
+  "#212121"
+ ],
+ "brand_fonts": [
+  "Poppins",
+  "Playfair Display",
+  "Arial"
+ ],
+ "media_photos": [],
+ "media_videos": [],
+ "social_links": [
+  {
+   "network": "Facebook",
+   "url": "https://www.facebook.com/profile.php?id=61577049744260",
+   "handle": "61577049744260"
+  },
+  {
+   "network": "Instagram",
+   "url": "https://www.instagram.com/sdbois12",
+   "handle": "sdbois12"
+  },
+  {
+   "network": "TikTok",
+   "url": "https://www.tiktok.com/@sd.bois",
+   "handle": "sd.bois"
+  }
+ ],
+ "services_detail": [
+  {
+   "title": "Ossature bois",
+   "description": "Conception, fabrication et montage de structures à ossature bois, extensions et surélévations.",
+   "price": null
+  },
+  {
+   "title": "Charpente",
+   "description": "Pose et fabrication de charpentes traditionnelles en bois massif ou lamellé-collé.",
+   "price": null
+  },
+  {
+   "title": "Bardage",
+   "description": "Habillage de façades et amélioration de l'isolation par l'extérieur en bois.",
+   "price": null
+  },
+  {
+   "title": "Terrasse bois",
+   "description": "Création de terrasses en bois robustes et esthétiques.",
+   "price": null
+  },
+  {
+   "title": "Aménagement extérieur",
+   "description": "Conception sur mesure de carports, pergolas, abris et cabanes de jardin.",
+   "price": null
+  }
+ ],
+ "scraped_articles": [],
+ "portfolio_items": [],
+ "osint_events": [],
+ "seasonality": [],
+ "audience_targets": [
+  "Particuliers et professionnels"
+ ],
+ "service_area": [
+  "Indre-et-Loire (37) et environs"
+ ],
+ "visual_mood": null,
+ "photo_style": null,
+ "review_merits": [
+  "Professionnalisme",
+  "Disponibilité et écoute",
+  "Respect des délais et des plannings",
+  "Propreté et soin des chantiers"
+ ],
+ "best_quotes": [],
+ "seo_keywords": [
+  "construction bois",
+  "ossature bois",
+  "charpente",
+  "aménagement extérieur",
+  "construction bois Indre-et-Loire",
+  "ossature bois 37",
+  "charpentier Brèches",
+  "aménagement extérieur Tours"
+ ],
+ "faq_questions": [
+  "Comment construire une maison à ossature bois en Indre-et-Loire ?",
+  "Quel est le prix d'une extension bois ?",
+  "Qui contacter pour un projet de charpente ou bardage en Indre-et-Loire ?"
+ ],
+ "inspiration": {
+  "area": "Indre-et-Loire (37) et alentours",
+  "summary": "La concurrence en Indre-et-Loire est portée par des entreprises artisanales solidement implantées qui valorisent leur expérience, la propreté de leurs chantiers et la sérénité apportée aux clients. Les acteurs de la construction et de la charpente bois en Indre-et-Loire misent fortement sur la confiance, le professionnalisme, la propreté des chantiers et le respect des plannings. Les sites concurrents intègrent systématiquement des galeries de réalisations et des formulaires de devis pour capter la clientèle.",
+  "tone_of_voice": "Professionnel, rassurant, artisanal et à l'écoute.",
+  "price_positioning": "Positionnement milieu/haut de gamme justifié par la noblesse des matériaux et la conformité aux exigences thermiques actuelles.",
+  "client_color_position": "La couleur principale du client (orange) est aussi utilisée par 1/4 entreprises : elle reste peu courante : un point de différenciation.",
+  "common_services": [
+   "Ossature bois (4/4)",
+   "Charpente (4/4)",
+   "Couverture (4/4)",
+   "Zinguerie (2/4)",
+   "Isolation extérieure (2/4)",
+   "Ossature bois",
+   "Charpente",
+   "Extension bois"
+  ],
+  "services_missing_for_client": [
+   "Couverture (4 entreprises)",
+   "Zinguerie (2 entreprises)",
+   "Isolation extérieure (2 entreprises)",
+   "Configurateur de terrasse en ligne",
+   "Visite virtuelle 360° de réalisations bois"
+  ],
+  "typical_site_sections": [
+   "Accueil",
+   "Services / Prestations (Ossature bois, Charpente, Couverture)",
+   "Galerie de réalisations",
+   "Avis clients",
+   "Contact / Demande de devis"
+  ],
+  "design_trends": [
+   "Mise en valeur de la naturalité du bois brut associé à des teintes contemporaines (zinc, enduit clair, grandes baies vitrées)",
+   "Design épuré et professionnel mettant en avant la qualité d'assemblage"
+  ],
+  "differentiators": [
+   "Positionnement centré sur l'artisanat local, la qualité de service et la réactivité.",
+   "Ancrage local fort en Indre-et-Loire (Brèches) avec une expertise de plus de 16 ans spécifiquement centrée sur le bois et l'aménagement extérieur."
+  ],
+  "gaps_opportunities": [
+   "Ajouter une section dédiée aux avis clients et un outil de demande de devis en ligne structuré.",
+   "Intégrer des avis clients vérifiés et une galerie de réalisations détaillée sur le site web pour rassurer les prospects, à l'instar des principaux concurrents locaux."
+  ],
+  "recommendations": [
+   "Mettre en avant les projets phares (ossature bois, extensions, terrasses) avec des photos avant/après ou des témoignages clients.",
+   "Faciliter la prise de contact via un formulaire de devis en ligne optimisé.",
+   "Développer une communication visuelle forte autour des réalisations bois (maisons, extensions, terrasses)."
+  ],
+  "font_trends": [],
+  "best_in_sector": [
+   {
+    "name": "De Lavigerie Charpente",
+    "website": "https://delavigerie-charpente.fr/",
+    "positioning": "Artisan charpentier spécialisé dans la technicité du bois, l'extension et la valorisation du patrimoine tourangeau.",
+    "tone": "Artisanal, engagé et qualitatif.",
+    "rating": 4.8,
+    "standout": [
+     "Ciblage géographique précis par commune dans les titres et méta-descriptions (SEO local ultra-performant sur l'agglomération de Tours).",
+     "Valorisation de la double compétence : neuf (extension) et ancien (restauration de patrimoine / combles)."
+    ],
+    "site_features": [
+     "Galerie réalisations",
+     "Appel direct mobile",
+     "Formulaire de contact"
+    ]
+   },
+   {
+    "name": "SARL Sennegon et Fils",
+    "website": "https://www.sennegon-charpente-couverture.fr/",
+    "positioning": "Artisan charpentier-constructeur établi de longue date (depuis 1959) en Indre-et-Loire, gage de robustesse et de savoir-faire traditionnel allié aux normes modernes.",
+    "tone": "Professionnel, rassurant, patrimonial et technique.",
+    "rating": null,
+    "standout": [
+     "Mise en avant des avis clients contrôlés (label Plus que PRO) pour rassurer immédiatement.",
+     "Ancienneté forte mise en avant (depuis 1959) comme preuve de fiabilité locale.",
+     "Présentation claire des applications du bois : maisons neuves, extensions, garages et bâtiments pros."
+    ],
+    "site_features": [
+     "Galerie réalisations",
+     "Avis clients (Plus que PRO)",
+     "Formulaire de devis",
+     "Actualités"
+    ]
+   },
+   {
+    "name": "Natilia Tours (Constructions Idéale Demeure)",
+    "website": "https://maison-natilia.fr/agences/centre-val-de-loire/indre-et-loire/",
+    "positioning": "Le constructeur innovant de maisons à ossature bois alliant rapidité de chantier, performance thermique et design contemporain.",
+    "tone": "Moderne, rassurant, orienté solution et performance.",
+    "rating": null,
+    "standout": [
+     "Communication axée sur l'innovation, la rapidité d'exécution et la performance énergétique (RE2020).",
+     "Appui sur une marque nationale reconnue tout en conservant une implantation locale forte à Tours."
+    ],
+    "site_features": [
+     "Recherche de modèles de maisons",
+     "Formulaire de contact",
+     "Coordonnées des agences locales",
+     "Actualités / Blog"
+    ]
+   }
+  ],
+  "unique_services": [
+   "Aménagement extérieur et bardage (complétant l'ossature bois et la charpente)"
+  ],
+  "advantages_to_highlight": [
+   "Plus de 16 ans d'expérience dans la construction bois, ossature bois et charpente en Indre-et-Loire",
+   "Savoir-faire artisanal local et accompagnement sur-mesure"
+  ],
+  "expected_features": [
+   {
+    "feature": "Formulaire de devis en ligne / Demande de contact rapide",
+    "why": "Présent chez la quasi-totalité des concurrents pour faciliter la conversion des prospects.",
+    "priority": "essentiel"
+   },
+   {
+    "feature": "Galerie de réalisations / Portfolio de chantiers",
+    "why": "Permet d'illustrer le savoir-faire en ossature bois, charpente et aménagement extérieur.",
+    "priority": "essentiel"
+   },
+   {
+    "feature": "Témoignages et avis clients vérifiés",
+    "why": "Renforce la confiance des particuliers et professionnels dans le secteur du bâtiment.",
+    "priority": "essentiel"
+   },
+   {
+    "feature": "Pages de services détaillées (Ossature bois, Charpente, Bardage, Terrasse)",
+    "why": "Améliore la lisibilité des offres et le référencement local.",
+    "priority": "utile"
+   }
+  ],
+  "notes": "Recherche sur les acteurs de la construction bois et charpente en Indre-et-Loire (37) finalisée avec succès."
+ },
+ "ratings": [],
+ "trust_signals": [
+  "Plus de 16 ans d'expérience : Plus de 16 ans d'expérience dans le domaine de l'ossature bois et de la charpente",
+  "Diplômés du Titre Professionnel de Bâtisseur en Ossature Bois"
+ ],
+ "brand_voice": "Professionnel, Chaleureux, Artisanal ; on dit « nous » ; Ton professionnel, chaleureux et orienté artisanat. Emploi d'émojis dans les publications de chantier, phrases courtes et percutantes.",
+ "signature_phrases": [
+  "Fait pousser vos projets",
+  "SD BOIS Fait pousser vos projets"
+ ],
+ "booking_links": [],
+ "cta_texts": [
+  "Contact",
+  "Voir sur Facebook",
+  "DEVIS GRATUIT",
+  "Contactez-nous"
+ ],
+ "languages_offered": [
+  "Français"
+ ],
+ "mission": "Mettre son savoir-faire artisanal au service de vos projets bois et de constructions durables et esthétiques.",
+ "hashtags": [],
+ "site_nav": [
+  "Accueil",
+  "Nos Prestations",
+  "Ossature bois",
+  "Charpente",
+  "Bardage",
+  "Terrasse bois",
+  "Aménagement extérieur",
+  "Nos réalisations",
+  "Actualités",
+  "Contact",
+  "Données personnelles",
+  "Mentions légales"
+ ]
+}

@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #FAF6F1; color: #1C2A39;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.035em; }
+  #stage {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    perspective: 1600px;
+  }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* Subtle studio grid */
+  #grid {
+    background-image:
+      linear-gradient(to right, rgba(28,42,57,0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28,42,57,0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+  #orb1, #orb2 {
+    position: absolute; border-radius: 9999px; filter: blur(130px); will-change: transform, opacity;
+  }
+  /* Diagonal volumetric light sweep (dark mode @whizz_xD style) */
+  #sweep {
+    position: absolute; width: 1400px; height: 420px; left: -200px; top: 180px;
+    background: linear-gradient(90deg, transparent, rgba(254,108,117,0.22), rgba(255,237,0,0.08), transparent);
+    transform: rotate(-22deg); filter: blur(70px); opacity: 0;
+  }
+
+  /* ACT 0: Kinetic Editorial Hook */
+  #act0 { opacity: 0; }
+  .kicker-pill {
+    display: inline-flex; align-items: center; gap: 18px;
+    padding: 14px 30px; border-radius: 999px;
+    background: rgba(255,255,255,0.88); border: 1px solid rgba(254,108,117,0.35);
+    box-shadow: 0 18px 50px rgba(28,42,57,0.08);
+    font-size: 26px; font-weight: 700; color: #E8505A;
+    margin-bottom: 34px;
+  }
+  .hero-h1 {
+    font-size: 112px; font-weight: 800; line-height: 1.03; text-align: center;
+    max-width: 1520px; color: #1C2A39;
+  }
+  .accent { color: #E8505A; }
+  .accent-light { color: #FE6C75; }
+
+  /* ACT 1: 3D Frosted Multimodal Composer (@amnxnet + @ZAKEditing style) */
+  #act1 { opacity: 0; }
+  #composer-rig {
+    width: 1160px; border-radius: 40px;
+    background: rgba(255,255,255,0.92);
+    border: 2px solid rgba(254,108,117,0.28);
+    box-shadow: 0 50px 120px rgba(28,42,57,0.16), 0 0 80px rgba(254,108,117,0.14);
+    padding: 44px 48px;
+    transform-style: preserve-3d;
+  }
+  .comp-top {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px;
+  }
+  .comp-input {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #FAF6F1; border: 2px solid #E9E2D9; border-radius: 26px;
+    padding: 24px 30px; margin-bottom: 26px;
+  }
+  .typed-text { font-size: 38px; font-weight: 700; color: #1C2A39; }
+  .caret {
+    display: inline-block; width: 4px; height: 42px; background: #FE6C75;
+    margin-left: 4px; vertical-align: middle; border-radius: 2px;
+  }
+  .cta-pill {
+    background: #FE6C75; color: #1C2A39; font-weight: 800; font-size: 26px;
+    padding: 18px 34px; border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(254,108,117,0.42);
+    transform-origin: center;
+  }
+  .chips-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .chip {
+    background: #FFFFFF; border: 1.5px solid #E9E2D9; border-radius: 20px;
+    padding: 20px 22px; font-size: 22px; font-weight: 700; color: #1C2A39;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 10px 24px rgba(28,42,57,0.06);
+  }
+  .chip-dot { width: 14px; height: 14px; border-radius: 999px; background: #FE6C75; flex-shrink: 0; }
+  #dropped-card {
+    position: absolute; left: 56px; top: -72px; width: 320px; height: 196px;
+    border-radius: 22px; overflow: hidden; border: 3px solid #FFFFFF;
+    box-shadow: 0 32px 70px rgba(28,42,57,0.28);
+  }
+  #dropped-card img { width: 100%; height: 100%; object-fit: cover; }
+  #scan-laser {
+    position: absolute; left: 0; right: 0; height: 5px;
+    background: #FE6C75; box-shadow: 0 0 24px 6px #FE6C75;
+  }
+  #cursor {
+    position: absolute; width: 44px; height: 44px; z-index: 40;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+  }
+
+  /* ACT 2: Obsidian Polarity Flip + Animated Bezier Node Graph (@OpenDesignHQ + @whizz_xD #5) */
+  #act2 { opacity: 0; color: #FFFFFF; }
+  .glass-node {
+    position: absolute; width: 340px; padding: 26px 30px; border-radius: 26px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(254,108,117,0.45);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.16);
+    backdrop-filter: blur(16px);
+  }
+  .node-k { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.16em; color: #FE6C75; margin-bottom: 8px; }
+  .node-t { font-size: 28px; font-weight: 800; color: #FFFFFF; }
+  #hub-node {
+    position: absolute; left: 710px; top: 445px; width: 500px; padding: 34px 38px;
+    border-radius: 34px; background: #FFFFFF; color: #1C2A39;
+    box-shadow: 0 30px 100px rgba(254,108,117,0.35);
+    text-align: center;
+  }
+
+  /* ACT 3: THE DROP — Macro Real Studio UI + 2.5D Phones (@whizz_xD #2 + @gvofeyii + @ZAKEditing #4) */
+  #act3 { opacity: 0; }
+  #ui-stage {
+    position: absolute; left: 160px; top: 140px; width: 1600px; height: 800px;
+    transform-style: preserve-3d;
+  }
+  .ui-frame {
+    position: absolute; inset: 0; border-radius: 34px; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.18);
+    box-shadow: 0 50px 130px rgba(0,0,0,0.55);
+    background: #141E2B;
+  }
+  .ui-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .floating-badge {
+    position: absolute; padding: 18px 28px; border-radius: 22px;
+    background: rgba(20,30,43,0.92); border: 1.5px solid rgba(254,108,117,0.5);
+    color: #FFFFFF; font-size: 24px; font-weight: 800;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  #phones-stage {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 90px;
+    opacity: 0;
+  }
+  .phone-3d {
+    width: 340px; border-radius: 52px; background: #0B1220; padding: 14px;
+    border: 2px solid rgba(255,255,255,0.22);
+    box-shadow: 0 55px 110px rgba(0,0,0,0.6), 0 0 70px rgba(254,108,117,0.2);
+  }
+  .phone-screen { width: 100%; aspect-ratio: 9 / 19; border-radius: 40px; overflow: hidden; background: #FFF; }
+  .phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone-tag {
+    margin-top: 22px; text-align: center; font-size: 24px; font-weight: 800; color: #FFFFFF;
+  }
+
+  /* ACT 4: Clean Creeping GoodBarber End Lockup */
+  #act4 { opacity: 0; color: #FFFFFF; }
+  .logo-card {
+    background: #FFFFFF; border-radius: 38px; padding: 34px 68px;
+    box-shadow: 0 35px 110px rgba(0,0,0,0.45), 0 0 90px rgba(254,108,117,0.25);
+    margin-bottom: 44px;
+  }
+  .logo-card img { height: 76px; width: auto; display: block; }
+  .end-line { font-size: 64px; font-weight: 800; text-align: center; color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-layer" class="layer"></div>
+  <div id="grid" class="layer"></div>
+  <div id="orb1"></div>
+  <div id="orb2"></div>
+  <div id="sweep"></div>
+
+  <!-- ACT 0: Hook -->
+  <div id="act0" class="layer center">
+    <div id="a0-kicker" class="kicker-pill">
+      <span>Artisan</span><span>·</span><span>Commerçant</span><span>·</span><span>Mairie</span><span>·</span><span>Grande marque</span>
+    </div>
+    <h1 id="a0-h1" class="display hero-h1">Votre présence existe déjà.</h1>
+  </div>
+
+  <!-- ACT 1: Multimodal Composer + Card Drop -->
+  <div id="act1" class="layer center">
+    <div id="composer-rig" style="position: relative;">
+      <div id="dropped-card">
+        <img id="img-card" src="" alt="" />
+        <div id="scan-laser"></div>
+      </div>
+      <div class="comp-top">
+        <img id="img-logo-1" src="" style="height: 36px;" alt="" />
+        <span style="font-size: 22px; font-weight: 700; color: #556476;">Zéro formulaire · Entrée libre</span>
+      </div>
+      <div class="comp-input">
+        <div>
+          <span id="typed-span" class="typed-text"></span><span id="caret" class="caret"></span>
+        </div>
+        <div id="cta-btn" class="cta-pill">Créer mon app →</div>
+      </div>
+      <div class="chips-row">
+        <div id="chip0" class="chip"><span class="chip-dot"></span>Carte de visite</div>
+        <div id="chip1" class="chip"><span class="chip-dot"></span>Photo vitrine</div>
+        <div id="chip2" class="chip"><span class="chip-dot"></span>Menu PDF</div>
+        <div id="chip3" class="chip"><span class="chip-dot"></span>Dictée vocale</div>
+      </div>
+      <svg id="cursor" viewBox="0 0 24 24" fill="#FE6C75" stroke="#1C2A39" stroke-width="1.5">
+        <path d="M4 2l15 9-7 2-3 7L4 2z" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- ACT 2: Obsidian Node Graph (Collecte publique & Veille concurrentielle) -->
+  <div id="act2" class="layer">
+    <div id="a2-title" class="display" style="position:absolute; top:76px; left:0; right:0; text-align:center; font-size:74px; font-weight:800;">
+      Collecte publique &amp; <span class="accent-light">veille concurrentielle</span>.
+    </div>
+    <svg class="layer" viewBox="0 0 1920 1080" fill="none">
+      <path id="w0" d="M 480 355 C 620 355, 650 510, 710 540" stroke="#FE6C75" stroke-width="4" stroke-linecap="round" />
+      <path id="w1" d="M 1440 355 C 1300 355, 1270 510, 1210 540" stroke="#FE6C75" stroke-width="4" stroke-linecap="round" />
+      <path id="w2" d="M 480 795 C 620 795, 650 610, 710 570" stroke="#FE6C75" stroke-width="4" stroke-linecap="round" />
+      <path id="w3" d="M 1440 795 C 1300 795, 1270 610, 1210 570" stroke="#FE6C75" stroke-width="4" stroke-linecap="round" />
+    </svg>
+    <div id="n0" class="glass-node" style="left:140px; top:280px;"><div class="node-k">Sources</div><div class="node-t">Site officiel &amp; médias</div></div>
+    <div id="n1" class="glass-node" style="right:140px; top:280px;"><div class="node-k">Preuve sociale</div><div class="node-t">Avis clients vérifiés</div></div>
+    <div id="n2" class="glass-node" style="left:140px; top:720px;"><div class="node-k">Benchmark</div><div class="node-t">Concurrents locaux</div></div>
+    <div id="n3" class="glass-node" style="right:140px; top:720px;"><div class="node-k">Territoire</div><div class="node-t">Données Open Data</div></div>
+    <div id="hub-node">
+      <div style="font-size:16px; font-weight:800; letter-spacing:0.18em; text-transform:uppercase; color:#E8505A;">Dossier vérifié</div>
+      <div class="display" style="font-size:34px; font-weight:800; margin-top:8px;">Identité · Charte AAA · Rubriques</div>
+    </div>
+  </div>
+
+  <!-- ACT 3: Real Studio UI + Live Chat + Real 2.5D Apps -->
+  <div id="act3" class="layer">
+    <div id="ui-stage">
+      <div id="ui-approach" class="ui-frame">
+        <img id="img-approach" src="" alt="" />
+        <div id="badge-palette" class="floating-badge" style="left:48px; bottom:48px;">Charte WCAG AAA · Contraste garanti</div>
+      </div>
+      <div id="ui-chat" class="ui-frame" style="opacity:0;">
+        <img id="img-chat" src="" alt="" />
+        <div id="badge-chat" class="floating-badge" style="right:48px; bottom:48px; border-color:#22C55E;">✓ Modifié en direct dans GoodBarber</div>
+      </div>
+    </div>
+    <div id="phones-stage">
+      <div id="phone-left">
+        <div class="phone-3d"><div class="phone-screen"><img id="img-gh" src="" alt="" /></div></div>
+        <div class="phone-tag">GH Maçonnerie · Artisan BTP</div>
+      </div>
+      <div id="phone-right">
+        <div class="phone-3d" style="border-color: rgba(255,237,0,0.55);"><div class="phone-screen"><img id="img-cf" src="" alt="" /></div></div>
+        <div class="phone-tag">Corsica Ferries · Grande marque</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACT 4: Clean End Lockup -->
+  <div id="act4" class="layer center">
+    <div id="end-wrap" class="center">
+      <div class="logo-card"><img id="img-logo-end" src="" alt="GoodBarber" /></div>
+      <div class="display end-line">De votre présence à votre <span class="accent-light">app mobile</span>.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FPS = 30;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, t0, t1) => clamp((t - t0) / Math.max(0.001, t1 - t0));
+const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+window.setAssets = (assets) => {
+  document.getElementById('img-card').src = assets.card;
+  document.getElementById('img-logo-1').src = assets.logo;
+  document.getElementById('img-logo-end').src = assets.logo;
+  document.getElementById('img-approach').src = assets.approach;
+  document.getElementById('img-chat').src = assets.chat;
+  document.getElementById('img-gh').src = assets.gh;
+  document.getElementById('img-cf').src = assets.cf;
+};
+
+const $ = (id) => document.getElementById(id);
+
+window.renderFrame = (frame) => {
+  const t = frame / FPS;
+
+  // Polarity: light cream (0..9.2s), obsidian dark (9.2..25.0s)
+  const dark = t >= 9.2;
+  $('bg-layer').style.background = dark
+    ? 'radial-gradient(circle at 50% 45%, #1E2E42 0%, #141E2B 70%)'
+    : 'radial-gradient(circle at 50% 40%, #FFFFFF 0%, #FAF6F1 72%)';
+  $('grid').style.opacity = dark ? '0.07' : '0.45';
+  $('grid').style.filter = dark ? 'invert(1)' : 'none';
+
+  // Ambient studio orbs
+  const orb1 = $('orb1');
+  orb1.style.width = '760px'; orb1.style.height = '760px';
+  orb1.style.left = `${lerp(200, 920, (t % 12) / 12)}px`;
+  orb1.style.top = `${lerp(-120, 260, Math.sin(t * 0.5) * 0.5 + 0.5)}px`;
+  orb1.style.background = dark ? 'rgba(254,108,117,0.22)' : 'rgba(254,108,117,0.16)';
+
+  const orb2 = $('orb2');
+  orb2.style.width = '640px'; orb2.style.height = '640px';
+  orb2.style.right = '140px'; orb2.style.bottom = '-120px';
+  orb2.style.background = dark ? 'rgba(37,43,106,0.35)' : 'rgba(255,210,190,0.25)';
+
+  $('sweep').style.opacity = dark ? `${0.35 + 0.25 * Math.sin(t * 1.4)}` : '0';
+  $('sweep').style.transform = `translateX(${lerp(-180, 420, prog(t, 9.2, 25.0))}px) rotate(-22deg)`;
+
+  // Reset all acts
+  ['act0', 'act1', 'act2', 'act3', 'act4'].forEach((id) => { $(id).style.opacity = '0'; });
+
+  // === ACT 0: 0.0 - 4.2s ===
+  if (t < 4.2) {
+    const a0 = $('act0');
+    const inP = easeOutExpo(prog(t, 0.0, 0.7));
+    const outP = easeInOutCubic(prog(t, 3.85, 4.2));
+    a0.style.opacity = `${(1 - outP) * inP}`;
+    const sc = lerp(1.18, 1.0, inP) * lerp(1.0, 1.25, outP);
+    const bl = lerp(14, 0, inP) + lerp(0, 16, outP);
+    a0.style.transform = `scale(${sc})`;
+    a0.style.filter = bl > 0.2 ? `blur(${bl}px)` : 'none';
+
+    const swap = t >= 2.1;
+    const swP = easeOutExpo(prog(t, 2.1, 2.55));
+    $('a0-h1').innerHTML = swap
+      ? 'Pas encore dans <span class="accent">la poche</span> de vos clients.'
+      : 'Votre présence <span class="accent">existe déjà</span>.';
+    if (swap) {
+      $('a0-h1').style.transform = `translateY(${lerp(28, 0, swP)}px)`;
+      $('a0-h1').style.opacity = `${swP}`;
+    } else {
+      $('a0-h1').style.transform = 'none';
+      $('a0-h1').style.opacity = '1';
+    }
+  }
+
+  // === ACT 1: 4.2 - 9.2s ===
+  if (t >= 4.2 && t < 9.2) {
+    const a1 = $('act1');
+    const inP = easeOutExpo(prog(t, 4.2, 4.85));
+    const outP = easeInOutCubic(prog(t, 8.85, 9.2));
+    a1.style.opacity = `${inP * (1 - outP)}`;
+    const rig = $('composer-rig');
+    const rotY = lerp(-14, 4, easeInOutCubic(prog(t, 4.2, 8.8)));
+    const rotX = lerp(9, 2, inP);
+    const sc = lerp(0.86, 1.02, inP) * lerp(1.0, 1.22, outP);
+    rig.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${sc})`;
+    rig.style.filter = outP > 0.05 ? `blur(${outP * 14}px)` : 'none';
+
+    // Typing "GH Maçonnerie"
+    const phrase = 'GH Maçonnerie · Belgodère';
+    const chars = Math.floor(phrase.length * prog(t, 4.6, 6.2));
+    $('typed-span').textContent = phrase.slice(0, chars);
+    $('caret').style.opacity = Math.floor(t * 4) % 2 === 0 ? '1' : '0.15';
+
+    // Business card drop + laser scan
+    const dropP = easeOutExpo(prog(t, 5.4, 6.2));
+    const card = $('dropped-card');
+    card.style.opacity = `${dropP}`;
+    card.style.transform = `translate(${lerp(-140, 0, dropP)}px, ${lerp(-110, 0, dropP)}px) rotate(${lerp(-14, -3, dropP)}deg)`;
+    const scanY = (Math.sin(t * 5) * 0.5 + 0.5) * 188;
+    $('scan-laser').style.top = `${scanY}px`;
+    $('scan-laser').style.opacity = t >= 6.1 ? '1' : '0';
+
+    // Staggered multimodal chips
+    for (let i = 0; i < 4; i++) {
+      const cp = easeOutExpo(prog(t, 6.3 + i * 0.16, 6.75 + i * 0.16));
+      const el = $(`chip${i}`);
+      el.style.opacity = `${cp}`;
+      el.style.transform = `translateY(${lerp(24, 0, cp)}px)`;
+    }
+
+    // Cursor swoops to CTA and clicks at t = 8.1s
+    const curP = easeInOutCubic(prog(t, 6.8, 8.0));
+    const cur = $('cursor');
+    cur.style.left = `${lerp(220, 960, curP)}px`;
+    cur.style.top = `${lerp(240, 150, curP)}px`;
+    cur.style.opacity = `${prog(t, 6.6, 6.9)}`;
+    const clickP = t >= 8.05 && t <= 8.35 ? 1 - Math.abs((t - 8.2) / 0.15) : 0;
+    $('cta-btn').style.transform = `scale(${1 - clickP * 0.09})`;
+  }
+
+  // === ACT 2: 9.2 - 14.4s (Obsidian Node Graph) ===
+  if (t >= 9.2 && t < 14.4) {
+    const a2 = $('act2');
+    const inP = easeOutExpo(prog(t, 9.2, 9.8));
+    const pushOut = easeInOutCubic(prog(t, 13.7, 14.4));
+    a2.style.opacity = `${inP * (1 - pushOut * 0.85)}`;
+    a2.style.transform = `scale(${lerp(0.94, 1.0, inP) * lerp(1.0, 1.35, pushOut)})`;
+    a2.style.filter = pushOut > 0.1 ? `blur(${pushOut * 16}px)` : 'none';
+
+    for (let i = 0; i < 4; i++) {
+      const np = easeOutExpo(prog(t, 9.5 + i * 0.22, 10.1 + i * 0.22));
+      const n = $(`n${i}`);
+      n.style.opacity = `${np}`;
+      n.style.transform = `translateY(${lerp(30, 0, np)}px)`;
+      const w = $(`w${i}`);
+      const wp = easeOutCubic(prog(t, 10.2 + i * 0.18, 11.4 + i * 0.18));
+      const len = 460;
+      w.style.strokeDasharray = `${len}`;
+      w.style.strokeDashoffset = `${len * (1 - wp)}`;
+    }
+    const hubP = easeOutExpo(prog(t, 11.3, 12.1));
+    $('hub-node').style.opacity = `${hubP}`;
+    $('hub-node').style.transform = `scale(${lerp(0.84, 1.0, hubP)})`;
+  }
+
+  // === ACT 3: 14.4 - 20.6s (THE DROP — Real Studio UI + 2.5D Phones) ===
+  if (t >= 14.4 && t < 20.6) {
+    const a3 = $('act3');
+    a3.style.opacity = '1';
+    const uiStage = $('ui-stage');
+    const phonesStage = $('phones-stage');
+
+    if (t < 17.6) {
+      // Real Studio UI macro 3D sweep (Approach -> Chat)
+      const p1 = easeOutExpo(prog(t, 14.4, 15.1));
+      const toChat = easeInOutCubic(prog(t, 15.9, 16.35));
+      const outUi = easeInOutCubic(prog(t, 17.25, 17.6));
+      uiStage.style.opacity = `${p1 * (1 - outUi)}`;
+      uiStage.style.transform = `rotateY(${lerp(-10, 8, prog(t, 14.4, 17.6))}deg) rotateX(${lerp(6, 2, p1)}deg) scale(${lerp(1.16, 0.98, p1) * lerp(1, 0.85, outUi)})`;
+      $('ui-approach').style.opacity = `${1 - toChat}`;
+      $('ui-chat').style.opacity = `${toChat}`;
+      phonesStage.style.opacity = '0';
+    } else {
+      // Match-cut into 2 real 2.5D levitating GoodBarber phones
+      uiStage.style.opacity = '0';
+      const pp = easeOutExpo(prog(t, 17.6, 18.3));
+      const outP = easeInOutCubic(prog(t, 20.2, 20.6));
+      phonesStage.style.opacity = `${pp * (1 - outP)}`;
+      $('phone-left').style.transform = `translateY(${lerp(70, 0, pp)}px) rotateY(12deg) rotateZ(-3deg) scale(${lerp(0.88, 1.0, pp)})`;
+      $('phone-right').style.transform = `translateY(${lerp(90, -14, pp)}px) rotateY(-12deg) rotateZ(3deg) scale(${lerp(0.88, 1.03, pp)})`;
+    }
+  }
+
+  // === ACT 4: 20.6 - 25.0s (Clean Creeping End Lockup) ===
+  if (t >= 20.6) {
+    const a4 = $('act4');
+    const inP = easeOutExpo(prog(t, 20.6, 21.4));
+    const creep = lerp(0.96, 1.03, prog(t, 20.6, 25.0));
+    a4.style.opacity = `${inP}`;
+    $('end-wrap').style.transform = `scale(${creep})`;
+  }
+};
+</script>
+</body>
+</html>

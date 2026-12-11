@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  Code2,
   Gift,
   Home,
   Images,
@@ -29,8 +28,9 @@ import type {
   AppSection,
   ColorPalette6,
   CompletenessScore,
-  SeasonMode,
+  PreviewShot,
 } from "@/types/studio";
+import { API_BASE_URL } from "@/lib/api";
 
 interface LivingPhoneStageProps {
   step: number;
@@ -38,11 +38,15 @@ interface LivingPhoneStageProps {
   updateTick?: number;
   blueprint: AppBlueprint | null;
   completeness: CompletenessScore | null;
-  activeSeason: SeasonMode;
   businessName?: string;
+  /** First real photo of the business: the home banner, as in the built app. */
+  coverUrl?: string | null;
   logoUrl?: string | null;
   previewUrl?: string | null;
   onRefreshPreview?: () => void;
+  /** Real screenshots of the built app, one per page: they replace the mock screen. */
+  shots?: PreviewShot[];
+  shotsUpdating?: boolean;
 }
 
 // Header 104px + small gaps + one caption row: as tall as the screen allows, never under the header.
@@ -140,12 +144,17 @@ export function LivingPhoneStage({
   step,
   updateTick = 0,
   blueprint,
-  activeSeason,
   businessName,
+  coverUrl,
   logoUrl,
   previewUrl,
   onRefreshPreview,
+  shots = [],
+  shotsUpdating = false,
 }: LivingPhoneStageProps) {
+  const [shotIndex, setShotIndex] = useState(0);
+  const shot = shots.length ? shots[Math.min(shotIndex, shots.length - 1)] : null;
+  const stepShot = (delta: number) => setShotIndex((i) => (i + delta + shots.length) % shots.length);
   const [showQr, setShowQr] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -194,21 +203,17 @@ export function LivingPhoneStage({
   });
 
   const sections = blueprint?.sections ?? [];
-  const seasonal = blueprint?.seasonal_copy?.[activeSeason];
   const selected = sections.find((s) => s.id === activeTab) ?? null;
   const ready = step >= 2 && Boolean(blueprint);
   const appName = blueprint?.app_name || businessName || "Votre app";
   const muted = "#59677E";
 
-  const headerTitle =
-    activeTab === "home"
-      ? appName
-      : activeTab === "custom"
-        ? blueprint?.custom_code_title || "Module"
-        : selected?.title || appName;
+  const headerTitle = activeTab === "home" ? appName : selected?.title || appName;
+  const [coverFailed, setCoverFailed] = useState(false);
+  useEffect(() => setCoverFailed(false), [coverUrl]);
 
-  // Tab bar: Accueil + up to 3 sections + the custom module (GoodBarber shows 5 tabs max)
-  const tabs = sections.slice(0, 3);
+  // Tab bar: Accueil + up to 4 sections (beyond, the build switches to a side menu)
+  const tabs = sections.slice(0, 4);
 
   return (
     <div className="flex flex-col items-center gap-2.5">
@@ -241,6 +246,21 @@ export function LivingPhoneStage({
               animate={{ top: "100%", opacity: [0, 1, 1, 0] }}
               transition={{ duration: 1.1, ease: [0.45, 0, 0.25, 1] }}
             />
+          )}
+          {shot && (
+            <a
+              href={previewUrl || undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Ouvrir l'aperçu interactif GoodBarber"
+              className="absolute inset-0 z-[15] bg-white"
+            >
+              <img
+                src={`${API_BASE_URL}${shot.image_url}`}
+                alt={`Page « ${shot.title} » de l'app réelle`}
+                className="h-full w-full object-cover object-top"
+              />
+            </a>
           )}
           {/* Status bar + GoodBarber navigation bar, both in header.background_color */}
           <div style={{ backgroundColor: navBase }} className="relative text-white">
@@ -308,23 +328,30 @@ export function LivingPhoneStage({
 
             {ready && activeTab === "home" && (
               <div className="space-y-5 pb-4">
-                <div className="px-4 pt-4">
-                  <p className="text-[13px] leading-snug" style={{ color: muted }}>
-                    <Live value={blueprint?.tagline ?? ""} />
-                  </p>
-                  {seasonal?.banner_cta && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const id = seasonal.highlighted_section_ids?.[0] || sections[0]?.id;
-                        if (id) setActiveTab(id);
-                      }}
-                      className="mt-3 w-full rounded-xl py-2.5 text-[13px] font-semibold text-white"
-                      style={{ backgroundColor: palette.primary, ...colorDelay(0) }}
-                    >
-                      {seasonal.banner_cta}
-                    </button>
+                {/* Home banner: real photo when there is one, else the brand colours */}
+                <div
+                  className="relative mx-4 mt-4 h-40 overflow-hidden rounded-2xl"
+                  style={{ background: `linear-gradient(135deg, ${palette.primary}, ${palette.primary_dark})`, ...colorDelay(0) }}
+                >
+                  {coverUrl && !coverFailed && (
+                    <img
+                      src={coverUrl}
+                      alt=""
+                      onError={() => setCoverFailed(true)}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
+                    <p className="font-heading text-[18px] leading-tight font-bold">
+                      <Live value={appName} />
+                    </p>
+                    {blueprint?.tagline && (
+                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-white/90">
+                        <Live value={blueprint.tagline} />
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <AnimatePresence initial={false}>
@@ -370,14 +397,6 @@ export function LivingPhoneStage({
               </div>
             )}
 
-            {ready && activeTab === "custom" && blueprint && (
-              <iframe
-                title={blueprint.custom_code_title || "Module"}
-                sandbox="allow-scripts"
-                srcDoc={blueprint.custom_code_html}
-                className="h-full w-full bg-white"
-              />
-            )}
           </motion.div>
 
           {/* GoodBarber tab bar */}
@@ -389,7 +408,6 @@ export function LivingPhoneStage({
               {[
                 { id: "home", label: "Accueil", Icon: Home },
                 ...tabs.map((s) => ({ id: s.id, label: shortLabel(s.title), Icon: iconFor(s) })),
-                { id: "custom", label: "Module", Icon: Code2 },
               ].map(({ id, label, Icon }) => (
                 <button
                   key={id}
@@ -466,21 +484,38 @@ export function LivingPhoneStage({
       {/* Container query: the caption only shows when the phone is wide enough for both */}
       <div className="@container h-6" style={{ width: PHONE_W }}>
       <div className="flex h-full items-center justify-center gap-3 @[300px]:justify-between">
+        {shot ? (
+          <div className="flex min-w-0 items-center gap-1 text-sm font-semibold text-gb-ink" aria-live="polite">
+            <button type="button" onClick={() => stepShot(-1)} aria-label="Page précédente" className="rounded-full p-0.5 hover:bg-gb-peach-card">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span className="truncate">
+              {shotsUpdating ? "Mise à jour…" : shot.title}
+              <span className="ml-1 font-normal text-[#9AA3B2] tabular-nums">
+                {Math.min(shotIndex, shots.length - 1) + 1}/{shots.length}
+              </span>
+            </span>
+            <button type="button" onClick={() => stepShot(1)} aria-label="Page suivante" className="rounded-full p-0.5 hover:bg-gb-peach-card">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
         <p className="hidden text-sm whitespace-nowrap @[300px]:block" aria-live="polite">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={justUpdated ? "upd" : "live"}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-              className={`inline-flex items-center gap-1.5 ${justUpdated ? "font-semibold text-gb-coral-text" : "text-[#9AA3B2]"}`}
-            >
-              {justUpdated && <Check className="h-4 w-4" strokeWidth={3} />}
-              {justUpdated ? "Aperçu mis à jour" : "Aperçu en direct"}
-            </motion.span>
+          <AnimatePresence initial={false}>
+            {justUpdated && (
+              <motion.span
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="inline-flex items-center gap-1.5 font-semibold text-gb-coral-text"
+              >
+                <Check className="h-4 w-4" strokeWidth={3} /> Mis à jour
+              </motion.span>
+            )}
           </AnimatePresence>
         </p>
+        )}
         {canTestOnMobile && (
           <button
             type="button"
