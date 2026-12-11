@@ -348,10 +348,10 @@ def _record_one(
     page.locator("#style-title").wait_for(state="visible", timeout=30000)
     page.wait_for_timeout(2000)
     if click_hours_option:
-        page.wait_for_timeout(2500)
+        page.wait_for_timeout(1200)
         for card in page.locator("[role='radio']").all()[:3]:  # walk over each proposed palette
             card.hover()
-            page.wait_for_timeout(1400)
+            page.wait_for_timeout(700)
         page.screenshot(path=str(MEDIA_DIR / "studio-approach.png"))
         print("  [UI SHOT] studio-approach.png", flush=True)
         # Demonstrate live palette switching + AI palette regeneration!
@@ -365,7 +365,7 @@ def _record_one(
                 # The form empties the field, so the button stays disabled: the end of isBusy is the input re-enabling.
                 page.wait_for_timeout(600)
                 page.locator("#color-idea:enabled").wait_for(state="visible", timeout=90000)
-                page.wait_for_timeout(3000)
+                page.wait_for_timeout(1800)
                 print("  [INTERACTION] AI palettes regenerated!", flush=True)
         except Exception as exc:
             print(f"  [REGEN SKIP] {exc}", flush=True)
@@ -381,11 +381,11 @@ def _record_one(
         page.wait_for_timeout(1500)
         # The build brief: readable, and the user may rewrite it (the agent follows this text).
         page.evaluate("document.querySelector('#approach')?.scrollIntoView({behavior: 'smooth', block: 'center'})")
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(2500)
         brief = page.locator("#approach")
         for top in (220, 440):
             brief.evaluate("(el, y) => el.scrollTo({top: y, behavior: 'smooth'})", top)
-            page.wait_for_timeout(2200)
+            page.wait_for_timeout(1500)
         brief.click()
         page.keyboard.press("Control+End")
         page.keyboard.type("\nMettre en avant l'intervention rapide en Balagne.", delay=55)
@@ -449,8 +449,12 @@ def _record_one(
 
     b_dur = max(1.0, marks["build_done"] - marks["build_start"])
     b_spd = max(4.0, min(14.0, b_dur / 7.5))
+    a_start, a_end = marks["dossier_clicked"] + 1.5, marks["step_analysis_done"]
+    a_spd = max(1.0, min(6.0, (a_end - a_start) / 4.0))  # the analysis wait has little to say: ~4 s on screen
     segs: list[tuple[float, float, float]] = [
-        (0.0, marks["build_start"], 1.0),
+        (0.0, a_start, 1.0),
+        (a_start, a_end, a_spd),
+        (a_end, marks["build_start"], 1.0),
         (marks["build_start"], marks["build_done"], b_spd),
     ]
     if do_chat_edit and "chat_start" in marks and "chat_done" in marks:
@@ -499,7 +503,8 @@ def main() -> None:
             gh_prev_mp4,
             MEDIA_DIR / "preview-gh.png",
             click_hours_option=True,
-            do_chat_edit="Ajoute sur l'accueil : Intervention rapide en Balagne et Haute-Corse.",
+            # Balagne is already typed into the brief: the chat shows another kind of change (tested live, 15 s).
+            do_chat_edit="Sur l'accueil, renomme le bouton « Demander un devis » en « Devis gratuit sous 48 h ».",
             append_preview_to_demo=True,
             upload_file=MEDIA_DIR / "carte-visite-gh.jpg",
         )
