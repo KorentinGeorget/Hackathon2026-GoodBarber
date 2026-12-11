@@ -236,6 +236,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 | 2026-12-11 | Claude Code | Fin du deck façon keynote : « En bref » (1 indice → ≈ 6 min → < 1 $) puis « Et ce n'est que le début » (18 idées qui tombent, 3 en rouge à citer), puis QR. | deck `tsc` + `vite build` 0 err, captures 1920×1080. |
 | 2026-12-11 | Claude Code | Idées de la slide perspectives revues pour rester crédibles (extensions via MCP, formulaires en code personnalisé, IA locale en rouge ; retrait création de zéro, fidélité, boutique, hors ligne). | deck `tsc` + `vite build` 0 err. |
 | 2026-12-11 | Claude Code | Kit de secours : `npm run build:secours` produit `pitch-deck/secours/` (s'ouvre en double-clic, file://, script classique), plus un PDF des slides ; chemins d'images relatifs dans le deck. | ouverture file:// vérifiée (vidéos lues, 0 erreur console). |
+| 2026-12-11 | Claude Code | Démo GH ré-enregistrée plus posée (Informations ~25 s : choix des horaires, champ modifié au clavier, défilement des infos ; Approche ~50 s : palettes survolées, régénération, approche lue et complétée au clavier). « En bref » : ≈ 3 min = construction (cohérent avec le trailer ; ~4 min de recherche en amont). Titre d'accueil GH plus coupé. Kit de secours régénéré. | deck `tsc` + `vite build` 0 err. |
 
 
 ---

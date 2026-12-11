@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 /** Three numbers, keynote style: what you give, how long it takes, what it costs (measured, docs/COUTS.md). */
 const METRICS = [
   { value: "1 indice", label: "un nom, un lien ou une photo suffit" },
-  { value: "≈ 6 min", label: "de la carte de visite à l'app" },
+  { value: "≈ 3 min", label: "pour construire l'app dans GoodBarber" },
   { value: "< 1 $", label: "par application" },
 ];
 

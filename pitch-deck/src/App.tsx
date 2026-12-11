@@ -84,7 +84,7 @@ const SLIDES: SlideMeta[] = [
     budget: "4:15 – 4:35",
     bg: "#FFFFFF",
     orbColor: "rgba(254,108,117,0.10)",
-    notes: "3 chiffres, un par un : 1 indice, ≈ 6 min, < 1 $ (mesuré, docs/COUTS.md).",
+    notes: "3 chiffres, un par un : 1 indice, ≈ 3 min de construction (+ ~4 min de recherche en amont, à dire si on demande), < 1 $ (mesuré, docs/COUTS.md).",
   },
   {
     id: "perspectives",

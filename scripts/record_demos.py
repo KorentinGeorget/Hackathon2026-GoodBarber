@@ -46,7 +46,7 @@ def _ffprobe_duration(path: pathlib.Path) -> float:
     return float(out)
 
 
-def _smooth_scroll(page, offsets: list[int]) -> None:
+def _smooth_scroll(page, offsets: list[int], pause: int = 1100) -> None:
     """Scroll the studio's left scrollable panel smoothly so the speaker can comment on every detail."""
     for target in offsets:
         page.evaluate(
@@ -56,7 +56,7 @@ def _smooth_scroll(page, offsets: list[int]) -> None:
             }""",
             target,
         )
-        page.wait_for_timeout(1100)
+        page.wait_for_timeout(pause)
 
 
 def _speed_badge(spd: float) -> str:
@@ -311,14 +311,18 @@ def _record_one(
     next_btn.click()
     page.wait_for_timeout(2000)
     mark("step_info")
+    if click_hours_option:
+        page.wait_for_timeout(3500)  # speaker: "everything we found, sourced, before anything is built"
 
     # Click the real interactive hours choice + live info edit if present (human-in-the-loop!)
     if click_hours_option:
         try:
             opt = page.locator("button", has_text="Lun–Sam").first
             if opt.is_visible(timeout=3000):
+                opt.hover()
+                page.wait_for_timeout(1500)  # the sources disagree: the user picks, the AI never guesses
                 opt.click()
-                page.wait_for_timeout(1800)
+                page.wait_for_timeout(3000)
                 print("  [INTERACTION] Clicked hours option: Lun–Sam", flush=True)
         except Exception as exc:
             print(f"  [INTERACTION SKIP] {exc}", flush=True)
@@ -328,20 +332,26 @@ def _record_one(
             if tagline_input.is_visible(timeout=2000):
                 cur = tagline_input.input_value()
                 if cur and "Balagne" not in cur:
-                    tagline_input.fill(f"{cur.rstrip('.')} · Balagne")
-                    page.wait_for_timeout(1600)
+                    tagline_input.click()
+                    page.keyboard.press("End")
+                    page.keyboard.type(" · Balagne", delay=110)  # typed, so the audience sees it is editable
+                    page.wait_for_timeout(3000)
                     print("  [INTERACTION] Live edited info field", flush=True)
         except Exception as exc:
             print(f"  [EDIT SKIP] {exc}", flush=True)
 
     # Smoothly scroll through Informations to show all collected facts & logo
-    _smooth_scroll(page, [280, 560, 0])
+    _smooth_scroll(page, [260, 520, 780, 1040, 0], pause=2200 if click_hours_option else 1100)
 
     # Step 2 -> Step 3 (Approche)
     page.locator("button.gb-btn-next:enabled").first.click()
     page.locator("#style-title").wait_for(state="visible", timeout=30000)
     page.wait_for_timeout(2000)
     if click_hours_option:
+        page.wait_for_timeout(2500)
+        for card in page.locator("[role='radio']").all()[:3]:  # walk over each proposed palette
+            card.hover()
+            page.wait_for_timeout(1400)
         page.screenshot(path=str(MEDIA_DIR / "studio-approach.png"))
         print("  [UI SHOT] studio-approach.png", flush=True)
         # Demonstrate live palette switching + AI palette regeneration!
@@ -355,7 +365,7 @@ def _record_one(
                 # The form empties the field, so the button stays disabled: the end of isBusy is the input re-enabling.
                 page.wait_for_timeout(600)
                 page.locator("#color-idea:enabled").wait_for(state="visible", timeout=90000)
-                page.wait_for_timeout(1800)
+                page.wait_for_timeout(3000)
                 print("  [INTERACTION] AI palettes regenerated!", flush=True)
         except Exception as exc:
             print(f"  [REGEN SKIP] {exc}", flush=True)
@@ -368,7 +378,23 @@ def _record_one(
             page.locator("[role='radio'][aria-checked='true']", has_text="Charte officielle").wait_for(timeout=30000)
             page.wait_for_timeout(1500)
         print("  [INTERACTION] Charte officielle (#8C2F3F) selected", flush=True)
-    _smooth_scroll(page, [360, 720])
+        page.wait_for_timeout(1500)
+        # The build brief: readable, and the user may rewrite it (the agent follows this text).
+        page.evaluate("document.querySelector('#approach')?.scrollIntoView({behavior: 'smooth', block: 'center'})")
+        page.wait_for_timeout(4000)
+        brief = page.locator("#approach")
+        for top in (220, 440):
+            brief.evaluate("(el, y) => el.scrollTo({top: y, behavior: 'smooth'})", top)
+            page.wait_for_timeout(2200)
+        brief.click()
+        page.keyboard.press("Control+End")
+        page.keyboard.type("\nMettre en avant l'intervention rapide en Balagne.", delay=55)
+        page.wait_for_timeout(2500)
+        page.locator("#brief-title").click()  # blur saves the edited brief
+        page.wait_for_timeout(1500)
+        print("  [INTERACTION] Brief read and edited", flush=True)
+    else:
+        _smooth_scroll(page, [360, 720])
     mark("step_approche")
 
     # Step 3 -> Step 4 (Construction)
