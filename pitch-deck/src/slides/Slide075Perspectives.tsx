@@ -32,7 +32,7 @@ export function Slide075Perspectives() {
           Et ce n&apos;est <span className="text-[#FE6C75]">que le début</span>.
         </h2>
         <motion.div layoutId="gb-mark" className="rounded-2xl bg-white/90 px-4 py-2 shadow-sm">
-          <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
+          <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
         </motion.div>
       </div>
 

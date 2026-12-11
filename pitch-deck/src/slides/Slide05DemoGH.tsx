@@ -53,7 +53,7 @@ export function Slide05DemoGH() {
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
           <motion.div layoutId="gb-mark" className="rounded-xl bg-white/90 px-3 py-1.5 shadow-sm border border-[#E9E2D9]">
-            <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-5 w-auto" />
+            <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-5 w-auto" />
           </motion.div>
         </div>
       </div>
@@ -70,8 +70,8 @@ export function Slide05DemoGH() {
           <MacBookFrame accentRing="ring-[#8C2F3F]/45">
             <video
               ref={videoRef}
-              src="/videos/demo-gh-maconnerie.mp4"
-              poster="/media/posters/demo-gh-maconnerie.jpg"
+              src="videos/demo-gh-maconnerie.mp4"
+              poster="media/posters/demo-gh-maconnerie.jpg"
               preload="auto"
               autoPlay
               muted
@@ -90,7 +90,7 @@ export function Slide05DemoGH() {
           className="absolute bottom-3 left-3 w-[176px] rounded-2xl bg-white p-1.5 shadow-xl border border-[#E9E2D9]"
         >
           <img
-            src="/media/carte-visite-gh.jpg"
+            src="media/carte-visite-gh.jpg"
             alt="Carte de visite GH Maçonnerie"
             className="w-full h-[106px] object-cover rounded-xl"
           />

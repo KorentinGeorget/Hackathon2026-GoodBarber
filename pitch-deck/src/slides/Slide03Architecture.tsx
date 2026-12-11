@@ -29,7 +29,7 @@ export function Slide03Architecture({ step }: Props) {
           Comment ça <span className="text-[#E8505A]">fonctionne</span>.
         </h2>
         <motion.div layoutId="gb-mark" className="rounded-2xl bg-white/90 px-4 py-2 shadow-sm border border-[#E9E2D9]">
-          <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
+          <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
         </motion.div>
       </div>
 

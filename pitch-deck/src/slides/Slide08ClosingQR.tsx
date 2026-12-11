@@ -15,7 +15,7 @@ export function Slide08ClosingQR() {
         setUrl(d.preview_url);
       })
       .catch(() =>
-        fetch("/media/live-preview.json")
+        fetch("media/live-preview.json")
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
             const last = d?.gh_maconnerie_url || d?.corsica_ferries_url;
@@ -29,7 +29,7 @@ export function Slide08ClosingQR() {
     <div className="relative h-full w-full text-white px-14 py-12 flex items-center justify-between gap-10 overflow-hidden">
       <div className="max-w-lg space-y-6">
         <motion.div layoutId="gb-mark" className="inline-block rounded-2xl bg-white px-6 py-3 shadow-2xl">
-          <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-8 w-auto" />
+          <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-8 w-auto" />
         </motion.div>
         <h2 className="font-display text-6xl font-extrabold leading-[1.05]">
           Testez-la sur <span className="text-[#FE6C75]">votre téléphone</span>.
@@ -53,7 +53,7 @@ export function Slide08ClosingQR() {
             className="w-[min(13vw,250px)] rounded-[30px] bg-[#0B1220] p-2 shadow-2xl border border-white/15"
           >
             <div className="overflow-hidden rounded-[22px] bg-white aspect-[9/18]">
-              <img src="/media/preview-gh.png" alt="GH Maçonnerie" className="h-full w-full object-cover object-top" />
+              <img src="media/preview-gh.png" alt="GH Maçonnerie" className="h-full w-full object-cover object-top" />
             </div>
           </motion.div>
           <motion.div
@@ -63,7 +63,7 @@ export function Slide08ClosingQR() {
             className="w-[min(13.5vw,260px)] rounded-[32px] bg-[#0B1220] p-2 shadow-2xl border border-[#FFED00]/55"
           >
             <div className="overflow-hidden rounded-[24px] bg-white aspect-[9/18]">
-              <img src="/media/preview-cf.png" alt="Corsica Ferries" className="h-full w-full object-cover object-top" />
+              <img src="media/preview-cf.png" alt="Corsica Ferries" className="h-full w-full object-cover object-top" />
             </div>
           </motion.div>
         </div>

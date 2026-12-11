@@ -235,6 +235,7 @@ cd frontend && npm run lint && npx tsc --noEmit
 | 2026-12-11 | Claude Code | App GH reconstruite + démo GH ré-enregistrée (carte, badge), slide grise corrigée par chat, comparatif sans lorem ipsum, Théo en dernier sur la slide équipe. | `pytest` 45/45, deck `vite build` 0 err. |
 | 2026-12-11 | Claude Code | Fin du deck façon keynote : « En bref » (1 indice → ≈ 6 min → < 1 $) puis « Et ce n'est que le début » (18 idées qui tombent, 3 en rouge à citer), puis QR. | deck `tsc` + `vite build` 0 err, captures 1920×1080. |
 | 2026-12-11 | Claude Code | Idées de la slide perspectives revues pour rester crédibles (extensions via MCP, formulaires en code personnalisé, IA locale en rouge ; retrait création de zéro, fidélité, boutique, hors ligne). | deck `tsc` + `vite build` 0 err. |
+| 2026-12-11 | Claude Code | Kit de secours : `npm run build:secours` produit `pitch-deck/secours/` (s'ouvre en double-clic, file://, script classique), plus un PDF des slides ; chemins d'images relatifs dans le deck. | ouverture file:// vérifiée (vidéos lues, 0 erreur console). |
 
 
 ---

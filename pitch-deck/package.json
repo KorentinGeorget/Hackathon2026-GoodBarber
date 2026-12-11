@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port 4173",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "build:secours": "vite build --mode secours"
   },
   "dependencies": {
     "framer-motion": "^12.6.0",

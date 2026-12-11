@@ -35,7 +35,7 @@ export function Slide02Team({ step }: Props) {
         }}
         transition={MAGIC}
       >
-        <img src="/media/team.jpg" alt="Équipe Hackathon GoodBarber 2026" className="h-full w-full object-cover" />
+        <img src="media/team.jpg" alt="Équipe Hackathon GoodBarber 2026" className="h-full w-full object-cover" />
       </motion.div>
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E2B]/80 via-transparent to-[#141E2B]/30" />
@@ -45,7 +45,7 @@ export function Slide02Team({ step }: Props) {
         layoutId="gb-mark"
         className="absolute top-7 left-10 z-20 rounded-2xl bg-white/95 px-4 py-2 shadow-lg backdrop-blur"
       >
-        <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-5 w-auto" />
+        <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-5 w-auto" />
       </motion.div>
 
       {/* Minimal top-right dots */}

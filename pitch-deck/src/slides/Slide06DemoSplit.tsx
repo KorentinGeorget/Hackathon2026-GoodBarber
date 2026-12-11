@@ -50,7 +50,7 @@ export function Slide06DemoSplit() {
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
           <motion.div layoutId="gb-mark" className="rounded-xl bg-white/90 px-3 py-1.5 shadow-sm border border-[#E9E2D9]">
-            <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-5 w-auto" />
+            <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-5 w-auto" />
           </motion.div>
         </div>
       </div>
@@ -65,8 +65,8 @@ export function Slide06DemoSplit() {
           <div className="rounded-3xl overflow-hidden bg-[#141E2B] shadow-2xl">
             <video
               ref={videoRef}
-              src="/videos/demo-compare-previews.mp4"
-              poster="/media/posters/demo-compare-previews.jpg"
+              src="videos/demo-compare-previews.mp4"
+              poster="media/posters/demo-compare-previews.jpg"
               preload="auto"
               autoPlay
               muted

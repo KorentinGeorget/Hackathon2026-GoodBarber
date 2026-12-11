@@ -57,7 +57,7 @@ export function Slide04Features({ step }: Props) {
           Pensé pour <span className="text-[#E8505A]">l&apos;utilisateur</span>.
         </h2>
         <motion.div layoutId="gb-mark" className="rounded-2xl bg-white/90 px-4 py-2 shadow-sm border border-[#E9E2D9]">
-          <img src="/media/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
+          <img src="media/goodbarber-logo.svg" alt="GoodBarber" className="h-6 w-auto" />
         </motion.div>
       </div>
 
@@ -85,7 +85,7 @@ export function Slide04Features({ step }: Props) {
                     <span className="h-2.5 w-2.5 rounded-full bg-[#E9E2D9]" />
                     <span className="h-2.5 w-2.5 rounded-full bg-[#E9E2D9]" />
                   </div>
-                  <img src="/media/goodbarber-logo.svg" alt="" className="h-3.5 opacity-80" />
+                  <img src="media/goodbarber-logo.svg" alt="" className="h-3.5 opacity-80" />
                   <div className="w-10" />
                 </div>
 
@@ -125,7 +125,7 @@ export function Slide04Features({ step }: Props) {
                       className="flex items-center gap-8 w-full mt-4"
                     >
                       <div className="relative w-[225px] rounded-2xl overflow-hidden shadow-xl border border-[#E9E2D9] shrink-0">
-                        <img src="/media/carte-visite-gh.jpg" alt="" className="w-full h-[148px] object-cover" />
+                        <img src="media/carte-visite-gh.jpg" alt="" className="w-full h-[148px] object-cover" />
                         <motion.div
                           animate={{ y: [0, 144, 0] }}
                           transition={{ duration: 2.0, repeat: Infinity, ease: "easeInOut" }}
@@ -251,7 +251,7 @@ export function Slide04Features({ step }: Props) {
           >
             <div className="overflow-hidden rounded-[26px] bg-white aspect-[9/19] relative">
               <img
-                src={step === 3 ? "/media/preview-cf.png" : "/media/preview-gh.png"}
+                src={step === 3 ? "media/preview-cf.png" : "media/preview-gh.png"}
                 alt="Aperçu synchronisé"
                 className="h-full w-full object-cover object-top"
               />

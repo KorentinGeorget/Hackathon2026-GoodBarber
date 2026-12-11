@@ -76,7 +76,7 @@ export function Slide01Trailer({ onComplete, muted, onToggleMute }: Props) {
     <div className="relative h-full w-full overflow-hidden bg-[#141E2B] flex items-center justify-center">
       <video
         ref={videoRef}
-        src="/videos/trailer-keynote.mp4"
+        src="videos/trailer-keynote.mp4"
         playsInline
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
