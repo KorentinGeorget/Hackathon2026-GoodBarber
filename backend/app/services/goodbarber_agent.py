@@ -31,14 +31,18 @@ from app.schemas.app_blueprint import ColorPalette6, SessionState
 from app.schemas.osint import OsintBundle
 from app.services.goodbarber_design_playbook import (
     GOODBARBER_MCP_UX_RULES,
+    SPEC_DEFAULT_TITLES,
+    SPEC_PAGE_TYPES,
+    _format_author,
     archetype_to_direction_defaults,
+    build_spec,
     dated_events,
     detect_site_archetype,
-    SPEC_PAGE_TYPES,
-    build_spec,
+    extract_playable_video_embed,
     get_archetype_profile,
     recommend_osint_sections,
     review_highlight,
+    social_display_name,
     social_profiles,
 )
 from app.services.goodbarber_mcp import open_mcp_session
@@ -557,7 +561,7 @@ VALID_MENU_TYPES = (
 # A tab bar shows 5 entries (Accueil included); past that GoodBarber folds the rest behind a "Plus" tab.
 TAB_BAR_MAX_PAGES = 4
 VALID_BUTTON_SHAPES = ("Square", "Rounded", "Round")
-VALID_HEADER_LAYOUTS = ("Small", "Medium")
+VALID_HEADER_LAYOUTS = ("Small",)
 VALID_ARTICLES_TEMPLATES = (
     "Visual Card",
     "Immersive",
@@ -686,13 +690,20 @@ def build_goodbarber_palette_changes(
     - main.color_3 : metadata, dates, author, secondary links (harmonized muted ink)
     - main.color_4 : CARD & PAGE BODY BACKGROUND (MUST be #FFFFFF on light theme!)
     """
+    is_light_primary = relative_luminance(palette.primary) > 0.42
+    btn_fg = palette.text_primary if is_light_primary else "#FFFFFF"
+    on_white_accent = (
+        palette.primary_dark
+        if (is_light_primary and relative_luminance(palette.primary_dark) <= 0.35)
+        else (palette.text_primary if is_light_primary else palette.primary)
+    )
     header_bg = "#FFFFFF" if has_light_logo else palette.primary
-    header_fg = palette.text_primary if relative_luminance(header_bg) > 0.5 else "#FFFFFF"
+    header_fg = palette.text_primary if relative_luminance(header_bg) > 0.42 else "#FFFFFF"
     muted_ink = _harmonized_muted_ink(palette.text_primary, palette.background)
     return [
         {"intent": "colors", "item": "header.title", "detail": "color", "value": header_fg},
         {"intent": "colors", "item": "header.background", "detail": "color", "value": header_bg},
-        {"intent": "colors", "item": "main.color_1", "detail": "color", "value": palette.primary},
+        {"intent": "colors", "item": "main.color_1", "detail": "color", "value": on_white_accent},
         {"intent": "colors", "item": "main.color_2", "detail": "color", "value": palette.text_primary},
         {"intent": "colors", "item": "main.color_3", "detail": "color", "value": muted_ink},
         {"intent": "colors", "item": "main.color_4", "detail": "color", "value": "#FFFFFF"},
@@ -700,15 +711,15 @@ def build_goodbarber_palette_changes(
         {"intent": "colors", "item": "basic.color_2", "detail": "color", "value": "#F7F5F2"},
         {"intent": "colors", "item": "app.background", "detail": "color", "value": palette.background},
         {"intent": "colors", "item": "menu.background", "detail": "color", "value": "#FFFFFF"},
-        {"intent": "colors", "item": "menu.enabled", "detail": "color", "value": palette.primary},
+        {"intent": "colors", "item": "menu.enabled", "detail": "color", "value": on_white_accent},
         {"intent": "colors", "item": "menu.disabled", "detail": "color", "value": muted_ink},
         {"intent": "colors", "item": "list.separator", "detail": "color", "value": "#E6E2DC"},
-        {"intent": "colors", "item": "buttons.level1_text", "detail": "color", "value": "#FFFFFF"},
+        {"intent": "colors", "item": "buttons.level1_text", "detail": "color", "value": btn_fg},
         {"intent": "colors", "item": "buttons.level1_background", "detail": "color", "value": palette.primary},
-        {"intent": "colors", "item": "buttons.level2_text", "detail": "color", "value": "#FFFFFF"},
+        {"intent": "colors", "item": "buttons.level2_text", "detail": "color", "value": btn_fg},
         {"intent": "colors", "item": "buttons.level2_background", "detail": "color", "value": palette.primary},
-        {"intent": "colors", "item": "buttons.level3_text", "detail": "color", "value": palette.primary},
-        {"intent": "colors", "item": "button.text", "detail": "color", "value": "#FFFFFF"},
+        {"intent": "colors", "item": "buttons.level3_text", "detail": "color", "value": on_white_accent},
+        {"intent": "colors", "item": "button.text", "detail": "color", "value": btn_fg},
         {"intent": "colors", "item": "button.background", "detail": "color", "value": palette.primary},
     ]
 
@@ -912,10 +923,10 @@ async def _apply_design_system(
         f"Vignettes : {thumb_shape} ({pic_hover})",
     )
 
-    # 4. Header layout + texts + colors + real Logo if available
+    # 4. Header layout (always compact "Small" to avoid 120px empty white band) + texts + colors + real Logo
     header_bg = "#FFFFFF" if has_light_logo else palette.primary
-    header_fg = palette.text_primary if relative_luminance(header_bg) > 0.5 else "#FFFFFF"
-    header_layout = str(design_direction.get("header_layout") or "Small")
+    header_fg = palette.text_primary if relative_luminance(header_bg) > 0.42 else "#FFFFFF"
+    header_layout = "Small"
     await _mcp_call(
         session,
         "myapp_change",
@@ -964,10 +975,16 @@ async def _apply_design_system(
         f"Navigation : {menu_type}",
     )
     # Color addresses differ per menu type (bar.* for tab bars, link_title.* for side menus): read them first.
+    is_light_primary = relative_luminance(palette.primary) > 0.42
+    on_white_accent = (
+        palette.primary_dark
+        if (is_light_primary and relative_luminance(palette.primary_dark) <= 0.35)
+        else (palette.text_primary if is_light_primary else palette.primary)
+    )
     menu_opts, _ = await _mcp_call(
         session, "myapp_get_app", {"target": {"scope": "menu", "part": "menu"}, "intent": "colors"}, on_step, None
     )
-    menu_changes = menu_color_changes(menu_opts.get("options") or [], palette.primary, palette.text_primary, muted_ink)
+    menu_changes = menu_color_changes(menu_opts.get("options") or [], on_white_accent, palette.text_primary, muted_ink)
     if menu_changes:
         await _mcp_call(
             session,
@@ -975,6 +992,119 @@ async def _apply_design_system(
             {"target": {"scope": "menu", "part": "menu"}, "changes": menu_changes},
             on_step,
             "Couleurs de la navigation",
+        )
+
+    # 5B. Clean side-menu header logo & footer copyright so old generations never leak into the drawer
+    hdr_logo_val: Any = media_pack.logo_https_url or None
+    if media_pack.logo_https_url:
+        hdr_read, _ = await _mcp_call(
+            session, "myapp_get_app", {"target": {"scope": "app", "part": "header"}, "intent": "logo"}, on_step, None
+        )
+        hdr_cur = next((o.get("current") for o in (hdr_read.get("options") or []) if isinstance(o, dict) and o.get("item") == "logo"), None)
+        if isinstance(hdr_cur, dict) and hdr_cur.get("url"):
+            hdr_logo_val = hdr_cur
+    menu_state, _ = await _mcp_call(session, "myapp_get_app", {}, on_step, None)
+    menu_zones = (menu_state.get("menu") or {}).get("zones") or {}
+    for hdr_item in menu_zones.get("header") or []:
+        if isinstance(hdr_item, dict) and hdr_item.get("type") == "logo" and hdr_item.get("id"):
+            hid = str(hdr_item["id"])
+            await _mcp_call(
+                session,
+                "myapp_change",
+                {
+                    "target": {"scope": "menu_item", "item": hid, "part": "menu_header"},
+                    "changes": [
+                        {"intent": "texts", "item": "title", "value": bp.app_name[:30]},
+                        {"intent": "colors", "role": "titles", "item": "title", "detail": "color", "value": palette.text_primary},
+                        {"intent": "visibility", "item": "title", "value": not bool(media_pack.logo_https_url)},
+                    ],
+                },
+                on_step,
+                "En-tête du menu latéral",
+            )
+            # Always clear the previous logo first so cached drawer assets from prior runs never linger.
+            await _mcp_call(
+                session,
+                "myapp_change",
+                {
+                    "target": {"scope": "menu_item", "item": hid, "part": "menu_header"},
+                    "changes": [{"intent": "logo", "item": "logo", "value": None}],
+                },
+                on_step,
+                None,
+            )
+            if hdr_logo_val:
+                await _mcp_call(
+                    session,
+                    "myapp_change",
+                    {
+                        "target": {"scope": "menu_item", "item": hid, "part": "menu_header"},
+                        "changes": [{"intent": "logo", "item": "logo", "value": hdr_logo_val}],
+                    },
+                    on_step,
+                    "Logo du menu latéral",
+                )
+    for ftr_item in menu_zones.get("footer") or []:
+        if isinstance(ftr_item, dict) and ftr_item.get("type") == "copyright" and ftr_item.get("id"):
+            await _mcp_call(
+                session,
+                "myapp_change",
+                {
+                    "target": {"scope": "menu_item", "item": str(ftr_item["id"]), "part": "menu_footer"},
+                    "changes": [{"intent": "texts", "item": "copyright", "value": f"© {bp.app_name}"[:30]}],
+                },
+                on_step,
+                "Mention de copyright du menu",
+            )
+
+    # 5C. Settings page: no empty mailto: support link, and clean credits content
+    settings_page = next(
+        (p for p in (root_data.get("pages") or []) if isinstance(p, dict) and str(p.get("type") or "").lower() == "settings" and p.get("id")),
+        None,
+    )
+    if settings_page:
+        sid_page = str(settings_page["id"])
+        email = next((f.value for f in bundle.facts if f.field == "email" and f.value.strip()), None)
+        addr = public_address(bundle)
+        contact_changes: list[dict[str, Any]] = (
+            [
+                {"intent": "visibility", "item": "contact", "value": True},
+                {"intent": "texts", "item": "contact.email", "value": email.strip()},
+            ]
+            if email
+            else [{"intent": "visibility", "item": "contact", "value": False}]
+        )
+        await _mcp_call(
+            session,
+            "myapp_change",
+            {"target": {"scope": "page", "page": sid_page, "part": "list"}, "changes": contact_changes},
+            on_step,
+            "Réglages de contact (Paramètres)",
+        )
+        phone_s = next((f.value.strip() for f in bundle.facts if f.field == "phone" and f.value.strip()), "")
+        credit_lines = [bp.app_name]
+        if bp.tagline:
+            credit_lines.append(bp.tagline[:100])
+        if addr:
+            credit_lines.append(f"Adresse : {addr}")
+        if phone_s:
+            credit_lines.append(f"Téléphone : {phone_s}")
+        if bundle.website_url:
+            credit_lines.append(f"Site officiel : {bundle.website_url}")
+        credit_lines.append(f"© {datetime.now().year} {bp.app_name}")
+        credits_txt = "\n".join(credit_lines)
+        await _mcp_call(
+            session,
+            "myapp_change",
+            {
+                "target": {"scope": "page", "page": sid_page, "part": "list"},
+                "changes": [
+                    {"intent": "visibility", "item": "credits", "value": True},
+                    {"intent": "texts", "item": "credits.content", "value": credits_txt[:500]},
+                ],
+            },
+            on_step,
+            "Crédits de l'application",
         )
 
     # 6. Bold Typography (use real OSINT brand font if available, else Plus Jakarta Sans)
@@ -994,6 +1124,27 @@ async def _apply_design_system(
         on_step,
         f"Typographie : {title_font} Bold / {body_font}",
     )
+
+
+_EN_DAYS = (
+    (r"\bMonday\b", "Lundi"),
+    (r"\bTuesday\b", "Mardi"),
+    (r"\bWednesday\b", "Mercredi"),
+    (r"\bThursday\b", "Jeudi"),
+    (r"\bFriday\b", "Vendredi"),
+    (r"\bSaturday\b", "Samedi"),
+    (r"\bSunday\b", "Dimanche"),
+    (r"\bClosed\b", "Fermé"),
+    (r"\bOpen 24 hours\b", "Ouvert 24h/24"),
+)
+
+
+def _fr_hours(raw: str) -> str:
+    """Translate English weekday labels returned by Google Places into natural French."""
+    out = raw.strip()
+    for pat, repl in _EN_DAYS:
+        out = re.sub(pat, repl, out, flags=re.IGNORECASE)
+    return out
 
 
 def public_address(bundle: OsintBundle) -> str:
@@ -1083,7 +1234,9 @@ async def _generate_content_plan(
             "(`<p><strong>Question ?</strong><br>Réponse.</p>`) uniquement avec des faits du dossier ; saute toute question sans réponse dans le dossier, "
             "jamais de question sans sa réponse.\n"
             + UX_RULES
-            + "- Le HTML (`html_body`) utilise uniquement `<p>`, `<h3>`, `<strong>`, `<ul><li>` et `<a href>` vers une source réelle (jamais de puces `·` manuelles).\n\n"
+            + "- Le HTML (`html_body`) utilise uniquement `<p>`, `<h3>`, `<strong>`, `<ul><li>` et `<a href>` vers une source réelle (jamais de puces `·` manuelles, jamais de balise vide `<h3></h3>`).\n"
+            + "- Chaque article (`articles_section.items` et `more_articles`) DOIT contenir un texte éditorial riche et concret de 2 à 3 paragraphes + un intertitre `<h3>` ou une liste `<ul><li>` (60 à 140 mots) basé uniquement sur les faits du dossier — jamais une fiche d'une seule phrase. Pour `more_articles.news` (Actualités), cite la source et la date réelles issues de `articles_site` et ajoute un lien `<a href=\"...\">Lire l'article source</a>` vers l'URL réelle.\n"
+            + "- La rubrique `form` (Réserver / Devis / Signaler) est une page d'informations pratiques avec coordonnées directes et lien de réservation en ligne si disponible : ne promets JAMAIS dans la FAQ un « moteur de réservation intégré » inexistant.\n\n"
             "STRUCTURE DE L'APP (c'est TOI qui la décides, d'après le cahier des charges et les données) :\n"
             "- `pages` : les rubriques du menu, dans l'ordre (2 à 7). Clés possibles, avec les données réelles derrière : "
             f"{json.dumps(available_pages or {}, ensure_ascii=False)}. "
@@ -1232,7 +1385,7 @@ async def _polish_navigation_icons(
             page_role_by_id[str(pg["id"])] = "home"
 
     all_items: list[tuple[str, dict[str, Any]]] = []
-    for zone_name, part_name in (("main", "menu_main"), ("other", "menu_other")):
+    for zone_name, part_name in (("main", "menu_main"), ("body", "menu_body"), ("other", "menu_other")):
         for item in menu_zones.get(zone_name) or []:
             if isinstance(item, dict) and item.get("id"):
                 all_items.append((part_name, item))
@@ -1268,7 +1421,23 @@ async def _polish_navigation_icons(
             )
             continue
 
-        query = str(icon_kw.get(role) or (icon_kw.get("articles") if role == "portfolio" else "") or "").strip()
+        default_role_icons = {
+            "home": "house",
+            "articles": "newspaper",
+            "portfolio": "briefcase",
+            "news": "newspaper",
+            "gallery": "camera",
+            "events": "calendar",
+            "videos": "video",
+            "form": "calendar",
+            "map": "location",
+            "about": "info",
+        }
+        query = str(
+            icon_kw.get(role)
+            or (icon_kw.get("articles") if role == "portfolio" else "")
+            or default_role_icons.get(role, "")
+        ).strip()
         if not query:
             continue
         res_ic, failed_ic = await _mcp_call(
@@ -1457,7 +1626,7 @@ async def _apply_content_and_home(
         for idx, item in enumerate([x for x in items if isinstance(x, dict)][:5]):
             title = str(item.get("title") or f"Article {idx + 1}")[:200]
             summary_txt = str(item.get("summary") or "")[:240]
-            html_body = str(item.get("html_body") or f"<p>{summary_txt or title}</p>")
+            html_body = re.sub(r"<h3>\s*</h3>", "", str(item.get("html_body") or f"<p>{summary_txt or title}</p>"), flags=re.IGNORECASE)
             pub_date = (now - timedelta(days=idx * 2)).strftime("%Y-%m-%dT10:00:00+01:00")
             img_val = _resolve(item.get("image_key"), allow_fallback=True)
             blocks: list[dict[str, Any]] = []
@@ -1604,12 +1773,21 @@ async def _apply_content_and_home(
         map_img = _resolve(map_sec.get("image_key"), allow_fallback=True)
         if map_img:
             map_blocks.append({"kind": "photo", "image": map_img, "is_thumbnail": True, "alt_text": bp.app_name})
-        map_blocks.append({"kind": "text", "text": str(map_sec.get("html_body") or f"<p>{bp.tagline}</p>")})
+        map_html = re.sub(r"<h3>\s*</h3>", "", str(map_sec.get("html_body") or f"<p>{bp.tagline}</p>"), flags=re.IGNORECASE)
+        hours_fr = _fr_hours(next((f.value for f in bundle.facts if f.field == "opening_hours" and f.value.strip()), ""))
+        if hours_fr and "horaire" not in map_html.lower():
+            map_html += f"<p><strong>Horaires :</strong> {html.escape(hours_fr)}</p>"
+        if phone and phone not in map_html:
+            map_html += f'<p><strong>Téléphone :</strong> <a href="tel:{re.sub(r"[^0-9+]", "", phone)}">{html.escape(phone)}</a></p>'
+        map_blocks.append({"kind": "text", "text": map_html})
+        map_summary = _fr_hours(str(map_sec.get("summary") or address))
+        if phone and phone not in map_summary:
+            map_summary = f"{map_summary} · {phone}"
         map_payload: dict[str, Any] = {
             "type": "map",
             "title": str(map_sec.get("title") or bp.app_name)[:120],
             "category_ids": [map_cat_id],
-            "summary": str(map_sec.get("summary") or address)[:200],
+            "summary": map_summary[:200],
             "address": address,
             "latitude": lat,
             "longitude": lon,
@@ -1622,32 +1800,57 @@ async def _apply_content_and_home(
             map_payload["email"] = email
         await _mcp_call(session, "content_add", map_payload, on_step, f"Ajout du lieu « {bp.app_name} »")
 
-    # Publish About page (using the real numeric about_page_id + OSINT advantages/FAQ/quote!)
+    # Publish About page (using the real numeric about_page_id + OSINT advantages/FAQ/explicit reviews/socials)
     if about_page_id.isdigit():
         about_blocks: list[dict[str, Any]] = []
         about_img = _resolve(about_sec.get("image_key"), allow_fallback=True)
         if about_img:
             about_blocks.append({"kind": "photo", "image": about_img, "is_thumbnail": True, "alt_text": bp.app_name})
-        about_html = str(about_sec.get("html_body") or f"<p>{bp.summary}</p>")
+        about_html = re.sub(r"<h3>\s*</h3>", "", str(about_sec.get("html_body") or f"<p>{bp.summary}</p>"), flags=re.IGNORECASE)
         merits = (
             (bundle.inspiration.advantages_to_highlight if bundle.inspiration else [])
             or bundle.review_merits
         )
         if merits and "<ul>" not in about_html:
-            items_html = "".join(f"<li>{m}</li>" for m in merits[:4])
+            items_html = "".join(f"<li>{html.escape(m)}</li>" for m in merits[:4])
             about_html += f"<h3>Pourquoi nous choisir</h3><ul>{items_html}</ul>"
+        # Explicit, clearly titled customer review section (never an unlabelled orphan quote at the bottom)
+        pos_rev = next(
+            (r for r in bundle.reviews if r.snippet and r.snippet.strip() and (r.rating is None or r.rating >= 4.0)),
+            bundle.reviews[0] if bundle.reviews else None,
+        )
+        raw_quote = str(
+            about_sec.get("quote")
+            or (pos_rev.snippet if pos_rev else "")
+            or (bundle.best_quotes[0] if bundle.best_quotes else "")
+            or ""
+        ).strip()
+        if raw_quote:
+            clean_q = raw_quote.rstrip(" .…")
+            if len(clean_q) > 220:
+                clean_q = clean_q[:220].rsplit(" ", 1)[0].rstrip(" ,;:.…") + "…"
+            src_name = (pos_rev.source_name if pos_rev and pos_rev.source_name else "Google").strip()
+            author_clean = _format_author(pos_rev.author if pos_rev else None)
+            if pos_rev and pos_rev.rating and pos_rev.rating >= 4.0:
+                st = round(pos_rev.rating)
+                stars_line = f"<p><strong>{'★' * st}{'☆' * (5 - st)}</strong> · Avis vérifié sur {html.escape(src_name)}</p>"
+            else:
+                stars_line = f"<p><strong>Avis vérifié sur {html.escape(src_name)}</strong></p>"
+            attrib = f" — {html.escape(author_clean)}" if author_clean else ""
+            about_html += f"<h3>Avis clients</h3>{stars_line}<p><em>« {html.escape(clean_q)} »</em>{attrib}</p>"
         socials = social_profiles(bundle)
         if socials:
-            soc_li = "".join(
-                f'<li><a href="{html.escape(so.url or "", quote=True)}">{html.escape(so.network.capitalize())}'
-                f'{" · " + html.escape(so.handle) if so.handle else ""}</a></li>'
-                for so in socials[:5]
-            )
-            about_html += f"<h3>Retrouvez-nous</h3><ul>{soc_li}</ul>"
+            soc_items: list[str] = []
+            for so in socials[:5]:
+                net_label = social_display_name(so.network)
+                raw_h = (so.handle or "").strip()
+                show_handle = bool(raw_h) and not re.match(r"^UC[A-Za-z0-9_-]{18,}$", raw_h)
+                label_txt = f"{net_label} · {raw_h}" if show_handle else net_label
+                soc_items.append(
+                    f'<li><a href="{html.escape(so.url or "", quote=True)}">{html.escape(label_txt)}</a></li>'
+                )
+            about_html += f"<h3>Retrouvez-nous</h3><ul>{''.join(soc_items)}</ul>"
         about_blocks.append({"kind": "text", "text": about_html})
-        quote = str(about_sec.get("quote") or (bundle.best_quotes[0] if bundle.best_quotes else "") or "").strip()
-        if quote:
-            about_blocks.append({"kind": "quote", "text": quote[:300]})
         await _mcp_call(
             session,
             "content_add",
@@ -1656,12 +1859,17 @@ async def _apply_content_and_home(
             f"Rédaction de la page « {about_tab} »",
         )
 
-    # Request page: GoodBarber's MCP cannot add form fields, so it is a content page with direct contact buttons.
+    # Request page: GoodBarber's MCP cannot add form fields, so it is a visual content page with hero photo & direct contact links.
     if form_page_id.isdigit():
+        form_blocks: list[dict[str, Any]] = []
+        form_img = all_asset_values[1] if len(all_asset_values) >= 2 else (all_asset_values[0] if all_asset_values else None)
+        if form_img:
+            form_blocks.append({"kind": "photo", "image": form_img, "is_thumbnail": True, "alt_text": f"{form_tab} — {bp.app_name}"[:120]})
+        form_blocks.append({"kind": "text", "text": request_page_html(bp.app_name, form_tab, phone, email, bundle)})
         await _mcp_call(
             session,
             "content_add",
-            {"type": "page", "content_id": int(form_page_id), "blocks": [{"kind": "text", "text": request_page_html(bp.app_name, form_tab, phone, email, bundle)}]},
+            {"type": "page", "content_id": int(form_page_id), "blocks": form_blocks},
             on_step,
             f"Rédaction de la page « {form_tab} »",
         )
@@ -1728,13 +1936,10 @@ async def _apply_content_and_home(
                         break
         if vid_cat_id:
             for v in bundle.media_videos[:4]:
-                embed_url = v.url
-                if "youtube.com/watch?v=" in embed_url:
-                    vid_code = embed_url.split("v=")[1].split("&")[0]
-                    embed_url = f"https://www.youtube.com/embed/{vid_code}"
-                elif "youtu.be/" in embed_url:
-                    vid_code = embed_url.split("youtu.be/")[1].split("?")[0]
-                    embed_url = f"https://www.youtube.com/embed/{vid_code}"
+                embed_info = extract_playable_video_embed(v.url)
+                if not embed_info:
+                    continue
+                embed_url, _thumb = embed_info
                 iframe = f'<iframe width="100%" height="315" src="{embed_url}" frameborder="0" allowfullscreen></iframe>'
                 _, f_vid = await _mcp_call(
                     session,
@@ -1742,6 +1947,7 @@ async def _apply_content_and_home(
                     {
                         "type": "video",
                         "title": (v.title or f"Vidéo {bp.app_name}")[:180],
+                        "author": bp.app_name[:80],
                         "category_ids": [vid_cat_id],
                         "player_embed": iframe,
                     },
@@ -1781,8 +1987,15 @@ async def _apply_content_and_home(
     )
     cta_page_id = live_pages.get(cta_key) or map_page_id
     published_by_page.update({"gallery": uploaded_photos, "events": published_events, "videos": published_videos})
+    is_light_primary = relative_luminance(palette.primary) > 0.42
+    btn_fg = palette.text_primary if is_light_primary else "#FFFFFF"
+    on_white_accent = (
+        palette.primary_dark
+        if (is_light_primary and relative_luminance(palette.primary_dark) <= 0.35)
+        else (palette.text_primary if is_light_primary else palette.primary)
+    )
     title_color = {"intent": "colors", "role": "titles", "item": "header", "detail": "color", "value": palette.text_primary}
-    view_all_color = {"intent": "colors", "item": "view_all", "detail": "color", "value": palette.primary}
+    view_all_color = {"intent": "colors", "item": "view_all", "detail": "color", "value": on_white_accent}
 
     async def _content_block(
         page_id: str, name: str, changes: list[dict[str, Any]], label: str, *, header: str = "", hide_meta: bool = False
@@ -1822,7 +2035,7 @@ async def _apply_content_and_home(
                         {"intent": "colors", "role": "titles", "item": "title", "detail": "color", "value": palette.text_primary},
                         {"intent": "colors", "role": "texts", "item": "description", "detail": "color", "value": muted_ink},
                         {"intent": "colors", "role": "buttons", "item": "button.background", "detail": "color", "value": palette.primary},
-                        {"intent": "colors", "role": "buttons", "item": "button.text", "detail": "color", "value": "#FFFFFF"},
+                        {"intent": "colors", "role": "buttons", "item": "button.text", "detail": "color", "value": btn_fg},
                     ],
                 },
                 on_step,
@@ -1832,7 +2045,7 @@ async def _apply_content_and_home(
     async def _social_block(profiles: list[Any]) -> bool:
         """Native GoodBarber social block: one icon per real account (links are set one element at a time)."""
         links = [(SOCIAL_BLOCK_NETWORKS[so.network.lower()], so.url) for so in profiles if so.network.lower() in SOCIAL_BLOCK_NETWORKS and so.url]
-        links = list(dict.fromkeys(links))[:6]
+        links = list(dict.fromkeys(links))[:5]
         if len(links) < 1:
             return False
         hb_id = await _add_home_block_and_get_id({"kind": "home_block", "type": "social", "name": "Suivez-nous"}, "Bloc d'accueil : réseaux sociaux")
@@ -1850,7 +2063,14 @@ async def _apply_content_and_home(
         )
         for _ in links:
             await _mcp_call(session, "myapp_add", {"add": {"kind": "block_link", "in": hb_id}}, on_step, None)
-        refs = element_refs(_result_json(await session.call_tool("myapp_get_app", {"target": block})), "link")
+        # intent="link" is required so GoodBarber returns `elements` with the real link refs.
+        refs = element_refs(
+            _result_json(await session.call_tool("myapp_get_app", {"target": block, "intent": "link"})),
+            "link",
+        )
+        if not refs:
+            await _mcp_call(session, "myapp_remove", {"target": block}, on_step, "Nettoyage bloc social non configuré")
+            return False
         for ref, (network, url) in zip(refs, links):
             await _mcp_call(
                 session, "myapp_change",
@@ -1860,7 +2080,7 @@ async def _apply_content_and_home(
                 ]},
                 on_step, f"Lien {network}",
             )
-        return bool(refs)
+        return True
 
     cover_layout = str(design_direction.get("home_articles_template") or "")
     # Only these templates accept fullscreen.enabled on a content block (checked live; Slideshow refuses it).
@@ -1896,22 +2116,23 @@ async def _apply_content_and_home(
                 {"url": booking} if booking else {"page": cta_page_id},  # the real booking tool beats our form
             )
         elif key == "reviews" and (highlight := review_highlight(bundle)):
+            target_page = about_page_id or cta_page_id
             await _text_block(
                 "Avis clients",
                 highlight["title"],
                 highlight["description"],
-                "Lire les avis" if highlight["link"] else titles.get(cta_key, art_tab),
-                {"url": highlight["link"]} if highlight["link"] else {"page": cta_page_id},
+                "Voir les avis" if about_page_id else titles.get(cta_key, art_tab),
+                {"page": target_page},  # internal page link always works in GoodBarber preview & app
             )
         elif key == "social" and socials and await _social_block(socials):
             pass
         elif key == "social" and socials:  # native block refused: one button to the main network
-            names = ", ".join(dict.fromkeys(so.network.capitalize() for so in socials[:4]))
+            names = ", ".join(dict.fromkeys(social_display_name(so.network) for so in socials[:4]))
             await _text_block(
                 "Suivez-nous",
                 "Suivez-nous",
                 f"Nos nouveautés au quotidien sur {names}.",
-                socials[0].network.capitalize(),
+                social_display_name(socials[0].network),
                 {"url": socials[0].url or ""},
             )
         elif key == "map":
@@ -1950,26 +2171,51 @@ async def _apply_content_and_home(
     return summary, created_pages
 
 def request_page_html(name: str, title: str, phone: str | None, email: str | None, bundle: OsintBundle) -> str:
-    """Body of the quote/booking page: what to send and how, with tap-to-call / tap-to-write links."""
-    asks, reports = "devis" in title.lower(), "signal" in title.lower()
-    intro = (
-        f"Un problème sur l'espace public (voirie, éclairage, propreté, dépôt sauvage) ? Signalez-le à <strong>{html.escape(name)}</strong>."
-        if reports
-        else f"{'Un projet ? Recevez votre devis' if asks else 'Une demande ? Réponse rapide'} de <strong>{html.escape(name)}</strong>."
-    )
+    """Body of the quote/booking page: what to send and how, with tap-to-call / tap-to-write / booking links."""
+    clean_name = name.strip()
+    low_title = title.lower()
+    asks = "devis" in low_title
+    reports = "signal" in low_title
+    books = "réserv" in low_title or "reserv" in low_title
+    if reports:
+        intro = (
+            f"Un problème sur l'espace public (voirie, éclairage, propreté, dépôt sauvage) ? "
+            f"Signalez-le à <strong>{html.escape(clean_name)}</strong>."
+        )
+    elif asks:
+        intro = f"Un projet ? Recevez votre devis de <strong>{html.escape(clean_name)}</strong>."
+    elif books:
+        intro = f"Préparez votre réservation auprès de <strong>{html.escape(clean_name)}</strong> en quelques instants."
+    else:
+        intro = f"Une demande ? Réponse rapide de <strong>{html.escape(clean_name)}</strong>."
     parts = [f"<p>{intro}</p>"]
     if asks:
         parts.append("<h3>Pour un devis précis, indiquez</h3><ul><li>la nature des travaux</li><li>les dimensions ou la surface</li>"
                      "<li>l'adresse du chantier</li><li>quelques photos si possible</li></ul>")
-    if reports:
+    elif reports:
         parts.append("<h3>Pour un signalement utile, indiquez</h3><ul><li>le lieu précis (adresse ou repère)</li>"
                      "<li>ce que vous constatez</li><li>une photo si possible</li><li>vos coordonnées si vous souhaitez une réponse</li></ul>")
-    links = []
+    elif books:
+        parts.append(
+            "<h3>Pour réserver facilement, préparez</h3><ul>"
+            "<li>la date et le créneau souhaités</li>"
+            "<li>le nombre de personnes et vos éventuelles options</li>"
+            "<li>vos coordonnées de contact pour la confirmation</li></ul>"
+        )
+    hours_raw = next((f.value.strip() for f in bundle.facts if f.field == "opening_hours" and f.value.strip()), "")
+    if hours_raw:
+        parts.append(f"<p><strong>Horaires :</strong> {html.escape(_fr_hours(hours_raw))}</p>")
+    addr = public_address(bundle)
+    if addr:
+        parts.append(f"<p><strong>Adresse :</strong> {html.escape(addr)}</p>")
+    links: list[str] = []
+    booking_url = bundle.booking_links[0] if bundle.booking_links else (bundle.website_url if books and bundle.website_url else None)
+    if booking_url:
+        links.append(f'<li><a href="{html.escape(booking_url, quote=True)}">Réserver en ligne</a></li>')
     if phone:
-        links.append(f'<li><a href="tel:{re.sub(r"[^0-9+]", "", phone)}">Appeler le {html.escape(phone)}</a></li>')
+        links.append(f'<li><a href="tel:{re.sub(r"[^0-9+]", "", phone)}">Appeler le {html.escape(phone.strip())}</a></li>')
     if email:
-        links.append(f'<li><a href="mailto:{html.escape(email, quote=True)}?subject={html.escape(title, quote=True)}">Écrire à {html.escape(email)}</a></li>')
-    links += [f'<li><a href="{html.escape(u, quote=True)}">Réserver en ligne</a></li>' for u in bundle.booking_links[:1]]
+        links.append(f'<li><a href="mailto:{html.escape(email.strip(), quote=True)}?subject={html.escape(title, quote=True)}">Écrire à {html.escape(email.strip())}</a></li>')
     if links:
         parts.append(f"<h3>Nous contacter</h3><ul>{''.join(links)}</ul>")
     return "".join(parts)
@@ -2145,7 +2391,13 @@ async def build_goodbarber_app(
         available["reviews"] = review_highlight(bundle) is not None
         available["social"] = bool(social_profiles(bundle))
         default_order = [k for k in recs["page_order"] if k != "form" or recs["include_form"]]
-        plan["_spec"] = build_spec(plan, available, default_order)
+        arch_prof = get_archetype_profile(archetype_id)
+        default_titles = {
+            **SPEC_DEFAULT_TITLES,
+            "articles": arch_prof.default_tab_title,
+            "form": recs["form_tab_title"],
+        }
+        plan["_spec"] = build_spec(plan, available, default_order, default_titles=default_titles)
         plan_step = on_step("", f"Plan : {' · '.join(t for _, t in plan['_spec']['pages'])} — accueil : {', '.join(plan['_spec']['home'])}", "")
         on_step(plan_step, "done", "")
         design_direction = _choose_design_direction(

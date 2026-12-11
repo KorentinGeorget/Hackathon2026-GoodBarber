@@ -887,6 +887,7 @@ def normalize_brandkit_json(payload: dict[str, Any]) -> OsintBundle:
                     snippet=str(r["text"]).strip(),
                     fetched_at=now,
                     rating=float(r["rating"]) if isinstance(r.get("rating"), (int, float)) else None,
+                    author=str(r.get("author") or "").strip() or None,
                 )
             )
 
@@ -1178,6 +1179,7 @@ def normalize_arbitrary_osint_json(payload: dict[str, Any]) -> OsintBundle:
                             snippet=snip,
                             fetched_at=str(r.get("fetched_at") or now),
                             rating=float(r["rating"]) if isinstance(r.get("rating"), (int, float)) else None,
+                            author=str(r.get("author") or r.get("auteur") or "").strip() or None,
                         )
                     )
 

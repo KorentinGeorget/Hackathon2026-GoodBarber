@@ -74,18 +74,75 @@ def dated_events(events: list[str], today: date | None = None) -> list[tuple[dat
 
 
 _SOCIAL_RANK = ("instagram", "facebook", "tiktok", "youtube", "linkedin", "x", "twitter")
+_SOCIAL_DISPLAY_NAMES: dict[str, str] = {
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "linkedin": "LinkedIn",
+    "x": "X",
+    "twitter": "X",
+    "pinterest": "Pinterest",
+    "whatsapp": "WhatsApp",
+    "threads": "Threads",
+}
+_YT_CHANNEL_ID_RE = re.compile(r"^UC[A-Za-z0-9_-]{22}$")
+_YT_VIDEO_RE = re.compile(
+    r"(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})",
+    re.IGNORECASE,
+)
+_VIMEO_VIDEO_RE = re.compile(r"vimeo\.com/(?:video/)?(\d+)", re.IGNORECASE)
+
+
+def social_display_name(network: str) -> str:
+    key = (network or "").strip().lower()
+    return _SOCIAL_DISPLAY_NAMES.get(key, (network or "").strip().capitalize())
+
+
+def extract_playable_video_embed(url: str) -> tuple[str, str | None] | None:
+    """Return (embed_url, thumbnail_url) ONLY for actual playable YouTube/Vimeo videos.
+
+    Rejects channel pages (/channel/, /@...), playlists, or bare youtube.com/ roots.
+    """
+    raw = (url or "").strip()
+    if not raw.startswith(("http://", "https://")):
+        return None
+    m_yt = _YT_VIDEO_RE.search(raw)
+    if m_yt:
+        vid = m_yt.group(1)
+        return f"https://www.youtube.com/embed/{vid}", f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+    m_vm = _VIMEO_VIDEO_RE.search(raw)
+    if m_vm:
+        vid = m_vm.group(1)
+        return f"https://player.vimeo.com/video/{vid}", None
+    return None
 
 
 def social_profiles(bundle: OsintBundle) -> list[OsintSocial]:
-    """Collected social profiles with a usable https URL, most useful network first."""
+    """Collected social profiles with a usable https URL, sanitized and ordered by usefulness."""
+    brand_tokens = {
+        tok for tok in re.findall(r"[a-z0-9]{4,}", (bundle.business_name or "").lower())
+        if tok not in ("sarl", "eurl", "sasu", "france", "corse")
+    }
     seen: set[str] = set()
-    out = []
+    out: list[OsintSocial] = []
     for s in bundle.social_links:
         url = (s.url or "").strip()
+        net = (s.network or "").strip().lower()
+        handle = (s.handle or "").strip() or None
+        # Repair truncated YouTube channel URLs when the handle carries the valid 24-char UC... channel ID.
+        if net == "youtube" and handle and _YT_CHANNEL_ID_RE.match(handle):
+            if "/channel/" in url and handle not in url:
+                url = f"https://www.youtube.com/channel/{handle}"
         if not url.startswith("https://") or url in seen:
             continue
+        # Drop obviously unrelated personal Pinterest accounts found via generic search.
+        if net == "pinterest" and brand_tokens:
+            check_blob = f"{url} {handle or ''}".lower()
+            if not any(tok in check_blob for tok in brand_tokens):
+                continue
         seen.add(url)
-        out.append(s)
+        out.append(OsintSocial(network=s.network, url=url, handle=handle))
     rank = {n: i for i, n in enumerate(_SOCIAL_RANK)}
     return sorted(out, key=lambda s: rank.get(s.network.strip().lower(), len(rank)))
 
@@ -362,7 +419,7 @@ def detect_site_archetype(bundle: OsintBundle, blueprint: AppBlueprint | None = 
         return "association_event"
     if any(k in blob for k in ("restaurant", "boulangerie", "pâtisserie", "patisserie", "pizzeria", "café", "bistrot", "brasserie", "traiteur", "bar ", "glacier")):
         return "restaurant_food"
-    if any(k in blob for k in ("hôtel", "hotel", "gîte", "gite", "camping", "chambre d'hôte", "tourisme", "excursion", "croisière", "location saisonnière")):
+    if any(k in blob for k in ("hôtel", "hotel", "gîte", "gite", "camping", "chambre d'hôte", "tourisme", "excursion", "croisière", "location saisonnière", "ferry", "ferries", "maritime", "traversée", "bateau", "navire", "compagnie")):
         return "hotel_tourism"
     if any(k in blob for k in ("menuiserie", "bois", "charpente", "artisan", "plombier", "électricien", "maçon", "atelier", "paysagiste", "peintre", "rénovation", "btp")):
         return "artisan_craft"
@@ -427,10 +484,7 @@ def recommend_osint_sections(bundle: OsintBundle, archetype_id: str) -> dict[str
         form_tab = "Demande"
 
     has_events = bool(dated_events(bundle.osint_events))
-    has_videos = any(
-        any(host in v.url.lower() for host in ("youtube.com", "youtu.be", "vimeo.com"))
-        for v in bundle.media_videos
-    )
+    has_videos = any(extract_playable_video_embed(v.url) is not None for v in bundle.media_videos)
     has_separate_news = (
         len(bundle.scraped_articles) >= 2
         and (len(bundle.services_detail) + len(bundle.portfolio_items)) >= 2
@@ -461,34 +515,64 @@ _HOME_LISTABLE = ("articles", "news", "portfolio", "gallery", "events", "videos"
 MAX_PAGES = 7  # beyond this the tab bar hides pages under "Plus"
 
 
+def _format_author(raw: str | None) -> str:
+    txt = (raw or "").strip()
+    if not txt:
+        return ""
+    if txt.isupper() or any(w.isupper() and len(w) > 2 for w in txt.split()):
+        return " ".join(w.capitalize() if w.isupper() and len(w) > 1 else w for w in txt.split())
+    return txt
+
+
 def review_highlight(bundle: OsintBundle) -> dict[str, str] | None:
-    """The home "Avis" block from real data: best public rating as title, a real quote, a link to the reviews."""
+    """The home "Avis" block from real data: highlight strong rating (>= 4.0) or positive verbatim quote."""
     rating = next((r for r in bundle.ratings if r.rating), None)
-    quote = (bundle.best_quotes or [r.snippet for r in bundle.reviews if r.snippet] or [""])[0].strip()
-    if not rating and not quote:
+    positive_review = next(
+        (r for r in bundle.reviews if r.snippet and r.snippet.strip() and (r.rating is None or r.rating >= 4.0)),
+        None,
+    )
+    quote = (
+        (bundle.best_quotes[0] if bundle.best_quotes else "")
+        or (positive_review.snippet if positive_review else "")
+        or ""
+    ).strip()
+    strong_rating = rating if (rating and rating.rating >= 4.0) else None
+    if not strong_rating and not quote:
         return None
-    # Explicit at a glance: what it is (customer reviews), the score, how many, where; then one real voice.
     title, proof = "Avis clients", ""
-    if rating:
-        platform = "Google" if "google" in rating.platform.lower() else rating.platform
-        stars = round(rating.rating)
-        title = f"Avis clients · {rating.rating:g}/5 sur {platform}"
-        count = f" · {rating.count:,} avis".replace(",", "\u202f") if rating.count else ""
+    if strong_rating:
+        platform = "Google" if "google" in strong_rating.platform.lower() else strong_rating.platform
+        stars = round(strong_rating.rating)
+        title = f"Avis clients · {strong_rating.rating:g}/5 sur {platform}"
+        count = f" · {strong_rating.count:,} avis".replace(",", "\u202f") if strong_rating.count else ""
         proof = f"{'★' * stars}{'☆' * (5 - stars)}{count}"
-    source = next((r for r in bundle.reviews if r.snippet and r.snippet.strip() == quote), None)
+    elif positive_review and positive_review.rating:
+        stars = round(positive_review.rating)
+        proof = f"{'★' * stars}{'☆' * (5 - stars)} · {positive_review.source_name or 'Google'}"
+    source = next((r for r in bundle.reviews if r.snippet and r.snippet.strip() == quote), positive_review)
     if quote:
-        quote = f"« {quote[:140].rstrip(' .…')}… »" if len(quote) > 140 else f"« {quote.rstrip()} »"
-        if source and source.source_name:
-            quote += f" — {source.source_name}"
+        clean_q = quote.rstrip(" .…")
+        if len(clean_q) > 140:
+            clean_q = clean_q[:140].rsplit(" ", 1)[0].rstrip(" ,;:.…") + "…"
+        quote = f"« {clean_q} »"
+        author_label = _format_author(source.author if source else None)
+        if author_label:
+            quote += f" — {author_label}"
     description = "\n".join(x for x in (proof, quote) if x) or "Merci à nos clients pour leur confiance."
-    link = (rating.url if rating else None) or (source.url if source else None) or ""
+    link = (strong_rating.url if strong_rating else None) or (source.url if source else None) or (rating.url if rating else None) or ""
     return {"title": title, "description": description, "link": link}
 
 
-def build_spec(plan: dict[str, Any], available: dict[str, bool], default_order: list[str]) -> dict[str, Any]:
+def build_spec(
+    plan: dict[str, Any],
+    available: dict[str, bool],
+    default_order: list[str],
+    default_titles: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Keep only what the engine can fill with real material; fall back to the archetype order.
 
     Returns {"pages": [(key, title)], "home": [block keys], "cta": page key}."""
+    eff_defaults = {**SPEC_DEFAULT_TITLES, **(default_titles or {})}
     raw_pages = plan.get("pages") if isinstance(plan.get("pages"), list) else []
     pages: list[tuple[str, str]] = []
     for p in raw_pages:
@@ -496,9 +580,12 @@ def build_spec(plan: dict[str, Any], available: dict[str, bool], default_order: 
         if key not in SPEC_PAGE_TYPES or not available.get(key) or key in dict(pages):
             continue
         title = str(p.get("title") or "").strip() if isinstance(p, dict) else ""
-        pages.append((key, title if 2 <= len(title) <= 14 else SPEC_DEFAULT_TITLES[key]))
+        if len(title) > 14:
+            first_word = title.split()[0].rstrip(",;:-")
+            title = first_word if 3 <= len(first_word) <= 14 else ""
+        pages.append((key, title if 2 <= len(title) <= 14 else eff_defaults[key]))
     if not pages:
-        pages = [(k, SPEC_DEFAULT_TITLES[k]) for k in default_order if available.get(k)]
+        pages = [(k, eff_defaults[k]) for k in default_order if available.get(k)]
     keys = [k for k, _ in pages]
     if "articles" not in keys:
         extra = next((k for k in keys if k in ("news", "portfolio")), None)
@@ -506,20 +593,20 @@ def build_spec(plan: dict[str, Any], available: dict[str, bool], default_order: 
             pages = [("articles", t) if k == extra else (k, t) for k, t in pages]
             main_from = extra
         else:
-            pages.insert(0, ("articles", SPEC_DEFAULT_TITLES["articles"]))
+            pages.insert(0, ("articles", eff_defaults["articles"]))
             main_from = None
     else:
         main_from = None
     for must in ("map", "about"):
         if must not in dict(pages):
-            pages.append((must, SPEC_DEFAULT_TITLES[must]))
+            pages.append((must, eff_defaults[must]))
     while len(pages) > MAX_PAGES:  # drop the last optional page
         drop = next(i for i in range(len(pages) - 1, -1, -1) if pages[i][0] not in ("articles", "map", "about"))
         pages.pop(drop)
     used: set[str] = set()
     for i, (key, title) in enumerate(pages):  # two tabs with the same name would be ambiguous (and break the id sync)
         if title.lower() in used:
-            title = SPEC_DEFAULT_TITLES[key] if SPEC_DEFAULT_TITLES[key].lower() not in used else f"{title} ({key})"[:14]
+            title = eff_defaults[key] if eff_defaults[key].lower() not in used else f"{title} ({key})"[:14]
         used.add(title.lower())
         pages[i] = (key, title)
     keys = [k for k, _ in pages]

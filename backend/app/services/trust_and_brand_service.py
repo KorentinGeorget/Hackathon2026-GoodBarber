@@ -225,6 +225,11 @@ def _darken_hex(hex_color: str, factor: float = 0.72) -> str:
     return _rgb_to_hex(int(r * factor), int(g * factor), int(b * factor))
 
 
+def _chroma(hex_color: str) -> int:
+    r, g, b = _hex_to_rgb(hex_color)
+    return max(r, g, b) - min(r, g, b)
+
+
 def _pick_light_bg(colors: list[str], fallback: str = "#FAF7F2") -> str:
     for c in colors:
         if relative_luminance(c) >= 0.85:
@@ -245,16 +250,61 @@ def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
         for c in bundle.brand_colors
         if isinstance(c, str) and c.startswith("#") and len(c) == 7
     ]
-    brand_only = [c for c in detected_colors if 0.04 < relative_luminance(c) < 0.82]
+    # Keep chromatic brand colors (deep navies like #252B6A AND bright yellows like #FFED00),
+    # while excluding pure white, pure black and neutral grays.
+    brand_only = [
+        c for c in detected_colors
+        if _chroma(c) >= 24 and 0.006 < relative_luminance(c) < 0.92
+    ]
+    dark_brand = [c for c in brand_only if relative_luminance(c) <= 0.35]
+    bright_brand = [c for c in brand_only if relative_luminance(c) > 0.35]
 
     if detected_colors:
-        raw_primary = brand_only[0] if brand_only else detected_colors[0]
-        raw_dark = brand_only[1] if len(brand_only) >= 2 else _darken_hex(raw_primary, 0.70)
-        raw_accent = brand_only[2] if len(brand_only) >= 3 else (brand_only[1] if len(brand_only) >= 2 else raw_primary)
         bg_1 = _pick_light_bg(detected_colors, "#FAF7F2")
         ink_1 = _pick_dark_ink(detected_colors, "#1C2A39")
         palette_1_name = "Charte officielle"
         palette_1_mood = "Fidèle aux vraies couleurs mesurées de votre marque"
+
+        if dark_brand:
+            # Brand has a dark chromatic anchor (e.g. Corsica Ferries #252B6A + #FFED00):
+            # keep the dark anchor as primary and preserve the vivid bright color as accent.
+            raw_primary = dark_brand[0]
+            raw_dark = dark_brand[1] if len(dark_brand) >= 2 else _darken_hex(raw_primary, 0.70)
+            before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
+            uplifted_1, after_1 = ensure_wcag_aa(raw_primary, "#FFFFFF", target_ratio=4.8)
+            dark_1, _ = ensure_wcag_aa(raw_dark, "#FFFFFF", target_ratio=6.0)
+            if bright_brand:
+                accent_1 = bright_brand[0]
+            else:
+                raw_accent = dark_brand[2] if len(dark_brand) >= 3 else raw_dark
+                accent_1, _ = ensure_wcag_aa(raw_accent, "#FFFFFF", target_ratio=4.6)
+            uplift_notes_1 = (
+                f"Couleur source {raw_primary} ({before_1}:1) calibrée à {uplifted_1} ({after_1}:1) "
+                f"sur fond {bg_1} avec encre {ink_1}."
+            )
+        elif bright_brand:
+            # Bright-only brand (e.g. pure yellow without dark partner): keep hue vivid with dark ink on top.
+            raw_primary = bright_brand[0]
+            uplifted_1 = raw_primary
+            before_1 = compute_wcag_contrast_ratio(raw_primary, ink_1)
+            after_1 = before_1
+            dark_1 = ink_1
+            accent_1 = bright_brand[1] if len(bright_brand) >= 2 else raw_primary
+            uplift_notes_1 = (
+                f"Couleur claire {raw_primary} conservée avec texte foncé {ink_1} ({after_1}:1) "
+                "pour préserver la marque et la lisibilité WCAG."
+            )
+        else:
+            raw_primary = detected_colors[0]
+            raw_dark = _darken_hex(raw_primary, 0.70)
+            before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
+            uplifted_1, after_1 = ensure_wcag_aa(raw_primary, "#FFFFFF", target_ratio=4.8)
+            dark_1, _ = ensure_wcag_aa(raw_dark, "#FFFFFF", target_ratio=6.0)
+            accent_1 = uplifted_1
+            uplift_notes_1 = (
+                f"Couleur source {raw_primary} ({before_1}:1) calibrée à {uplifted_1} ({after_1}:1) "
+                f"sur fond {bg_1} avec encre {ink_1}."
+            )
     else:
         raw_primary = brand_fact.value if (brand_fact and brand_fact.value.startswith("#")) else "#1B5E8A"
         raw_dark = _darken_hex(raw_primary, 0.72)
@@ -263,12 +313,14 @@ def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
         ink_1 = "#1C2A39"
         palette_1_name = "Azur Méditerranée"
         palette_1_mood = "Lumineux, maritime et lisible en plein soleil"
-
-    # Palette 1: True brand charte (uplifted to WCAG AA on white)
-    before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
-    uplifted_1, after_1 = ensure_wcag_aa(raw_primary, "#FFFFFF", target_ratio=4.8)
-    dark_1, _ = ensure_wcag_aa(raw_dark, "#FFFFFF", target_ratio=6.0)
-    accent_1, _ = ensure_wcag_aa(raw_accent, "#FFFFFF", target_ratio=4.6)
+        before_1 = compute_wcag_contrast_ratio(raw_primary, "#FFFFFF")
+        uplifted_1, after_1 = ensure_wcag_aa(raw_primary, "#FFFFFF", target_ratio=4.8)
+        dark_1, _ = ensure_wcag_aa(raw_dark, "#FFFFFF", target_ratio=6.0)
+        accent_1, _ = ensure_wcag_aa(raw_accent, "#FFFFFF", target_ratio=4.6)
+        uplift_notes_1 = (
+            f"Couleur source {raw_primary} ({before_1}:1) calibrée à {uplifted_1} ({after_1}:1) "
+            f"sur fond {bg_1} avec encre {ink_1}."
+        )
 
     # Palette 2: Warm craft / Terroir (no neon green!)
     raw_2 = "#974812"
@@ -294,10 +346,7 @@ def generate_brand_palettes(bundle: OsintBundle) -> list[ColorPalette6]:
             wcag_before_ratio=before_1,
             wcag_after_ratio=after_1,
             wcag_level="AAA" if after_1 >= 7.0 else "AA",
-            uplift_notes=(
-                f"Couleur source {raw_primary} ({before_1}:1) calibrée à {uplifted_1} ({after_1}:1) "
-                f"sur fond {bg_1} avec encre {ink_1}."
-            ),
+            uplift_notes=uplift_notes_1,
         ),
         ColorPalette6(
             id="palette_terroir",

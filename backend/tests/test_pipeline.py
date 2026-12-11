@@ -1244,3 +1244,99 @@ def test_town_hall_gets_its_own_profile_official_facts_and_report_page(monkeypat
         assert "Signaler" in _wait_for_blueprint(client, sid)["approach"] and enriched == ["COMMUNE D AJACCIO"]
     body = request_page_html("Mairie d'Ajaccio", "Signaler", "04 95 51 52 53", "mairie@ajaccio.fr", bundle)
     assert "Pour un signalement utile" in body and 'href="tel:0495515253"' in body
+
+
+def test_corsica_ferries_brand_palette_socials_videos_competitors_and_booking() -> None:
+    import json
+    from pathlib import Path
+    from app.services.goodbarber_agent import build_goodbarber_palette_changes, request_page_html
+    from app.services.goodbarber_design_playbook import (
+        extract_playable_video_embed,
+        recommend_osint_sections,
+        review_highlight,
+        social_display_name,
+        social_profiles,
+    )
+    from app.services.media_service import _competitor_block_tokens, _mentions_competitor
+    from app.services.osint_provider import normalize_brandkit_json
+    from app.services.trust_and_brand_service import generate_brand_palettes
+
+    raw = json.loads(
+        (Path(__file__).resolve().parents[1] / "dossiers" / "corsica-ferries-bastia.json").read_text(encoding="utf-8")
+    )
+    bundle = normalize_brandkit_json(raw)
+
+    # 1. Palette: keeps real Corsica Ferries navy #252B6A as primary and vivid yellow #FFED00 as accent (never olive!)
+    palettes = generate_brand_palettes(bundle)
+    p0 = palettes[0]
+    assert p0.primary == "#252B6A"
+    assert p0.accent == "#FFED00"
+    assert p0.wcag_after_ratio >= 7.0
+    assert p0.wcag_level == "AAA"
+
+    # 1B. Bright-only brand (pure yellow, no dark chromatic partner): keeps yellow vivid + dark ink on buttons
+    bright_bundle = bundle.model_copy(update={"brand_colors": ["#FFFFFF", "#FFED00", "#111111"]}, deep=True)
+    p_bright = generate_brand_palettes(bright_bundle)[0]
+    assert p_bright.primary == "#FFED00"
+    assert p_bright.wcag_after_ratio >= 4.5
+    gb_changes = {c["item"]: c["value"] for c in build_goodbarber_palette_changes(p_bright, has_light_logo=True)}
+    assert gb_changes["buttons.level1_text"] != "#FFFFFF"
+    assert gb_changes["menu.enabled"] != "#FFED00"
+
+    # 2. Videos: YouTube channel URL is rejected; playable YouTube/Vimeo URLs are accepted
+    assert extract_playable_video_embed("https://www.youtube.com/channel/UC5FfdNy8BbU0D3a1cX46Xbw") is None
+    assert extract_playable_video_embed("https://www.youtube.com/") is None
+    yt_ok = extract_playable_video_embed("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+    assert yt_ok is not None and yt_ok[0] == "https://www.youtube.com/embed/dQw4w9WgXcQ"
+    vm_ok = extract_playable_video_embed("https://vimeo.com/123456789")
+    assert vm_ok is not None and vm_ok[0] == "https://player.vimeo.com/video/123456789"
+    recs = recommend_osint_sections(bundle, "hotel_tourism")
+    assert recs["include_videos"] is False
+
+    # 3. Socials: truncated YouTube channel URL repaired, off-brand Pinterest filtered, proper casing
+    profs = social_profiles(bundle)
+    yt_prof = next((s for s in profs if s.network.lower() == "youtube"), None)
+    assert yt_prof is not None and yt_prof.url == "https://www.youtube.com/channel/UC5FfdNy8BbU0D3a1cX46Xbw"
+    assert not any(s.network.lower() == "pinterest" and "richardebben" in (s.url or "") for s in profs)
+    assert social_display_name("youtube") == "YouTube"
+    assert social_display_name("tiktok") == "TikTok"
+
+    # 4. Competitor media guard blocks competitor ship photos (both real dossier competitors and Corsica Linea)
+    extra_comp = bundle.competitors[0].model_copy(update={"name": "CORSICA linea"})
+    blocked = _competitor_block_tokens(
+        bundle.model_copy(update={"competitors": [*bundle.competitors, extra_comp]}, deep=True)
+    )
+    assert _mentions_competitor("https://upload.wikimedia.org/wikipedia/commons/Capu_Di_Muru_Corsica_Linea.jpg", blocked)
+    assert _mentions_competitor("https://upload.wikimedia.org/wikipedia/commons/La_Meridionale_Piana.jpg", blocked)
+    assert not _mentions_competitor("https://co.corsicaferries.com/html/2018/img/Slider_ME_Bastia.jpg", blocked)
+
+    # 5. Review highlight: does NOT plaster 3.7/5 in headline, preserves real Google author, no duplicate "— Google"
+    assert bundle.reviews and bundle.reviews[0].author == "Leo DECOSSE MARTIN"
+    hl = review_highlight(bundle)
+    assert hl is not None
+    assert "3.7" not in hl["title"]
+    assert "★★★★★" in hl["description"]
+    assert "Leo" in hl["description"]
+    assert "— Google" not in hl["description"]
+
+    # 6. Archetype & default tab title: maritime company is hotel_tourism (not generic "Produits")
+    from app.services.goodbarber_agent import _fr_hours
+    from app.services.goodbarber_design_playbook import build_spec, detect_site_archetype, get_archetype_profile
+
+    arch = detect_site_archetype(bundle)
+    assert arch == "hotel_tourism"
+    spec = build_spec(
+        {"pages": [{"key": "articles", "title": "Traversées maritimes"}, {"key": "map", "title": "Contact"}]},
+        {"articles": True, "map": True, "about": True},
+        ["articles", "map", "about"],
+        default_titles={"articles": get_archetype_profile(arch).default_tab_title},
+    )
+    assert dict(spec["pages"])["articles"] == "Traversées"
+    assert _fr_hours("Monday 09:00-19:00, Sunday 09:00-13:00") == "Lundi 09:00-19:00, Dimanche 09:00-13:00"
+
+    # 7. Booking page ("Réserver"): rich checklist + online booking link + French hours + no space before period
+    book_html = request_page_html("Corsica Ferries", "Réserver", "04 95 32 14 71", None, bundle)
+    assert "Pour réserver facilement" in book_html
+    assert "Réserver en ligne" in book_html
+    assert "Monday" not in book_html
+    assert " ." not in book_html

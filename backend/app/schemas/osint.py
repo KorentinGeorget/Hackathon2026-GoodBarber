@@ -38,6 +38,7 @@ class SourceSnippet(BaseModel):
     snippet: str
     fetched_at: str
     rating: float | None = None
+    author: str | None = None
 
 
 class ContradictionOption(BaseModel):

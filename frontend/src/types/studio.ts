@@ -56,6 +56,7 @@ export interface SourceSnippet {
   snippet: string;
   fetched_at: string;
   rating: number | null;
+  author?: string | null;
 }
 
 export interface ContradictionOption {
